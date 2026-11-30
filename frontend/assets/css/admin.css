@@ -1023,7 +1023,8 @@ textarea.field-input { resize: vertical; min-height: 80px; }
 .banner-position-editor__stage { position:relative; width:100%; max-width:700px; aspect-ratio:6.55/1; overflow:hidden; border-radius:7px; background:#f5f2e8; cursor:grab; touch-action:none; user-select:none; box-shadow:0 1px 6px #0002; }
 .banner-position-editor__stage[data-device="mobile"] { max-width:360px; aspect-ratio:360/140; }
 .banner-position-editor__stage.is-dragging { cursor:grabbing; }
-.banner-position-editor__stage img { display:block; pointer-events:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; max-width:none; max-height:none; transform-origin:center; }
+.banner-position-editor__stage img { display:block; pointer-events:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; max-width:none; max-height:none; transform-origin:center; }
+.banner-position-editor__mode { display:flex; align-items:center; min-height:42px; background:#eff7ee; color:#176a3a; font-weight:650; }
 .banner-position-editor__fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:15px 0; }
 .banner-position-editor__fields label { font-size:12px; font-weight:600; color:#385542; display:flex; flex-direction:column; gap:8px; min-width:0; }
 .banner-position-editor__fields input[type="range"] { width:100%; cursor:pointer; accent-color:#176a3a; }

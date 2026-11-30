@@ -1102,8 +1102,9 @@
         var n = typeof v === 'number' ? v : NaN;
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
-      return { fit: raw.fit === 'contain' ? 'contain' : 'cover',
-        zoom: bound(raw.zoom, 1, .6, 3),
+      // Below Featured banners are non-cropping on every device, including
+      // older records saved with cover or zoom above 100%.
+      return { fit: 'contain', zoom: bound(raw.zoom, 1, .6, 1),
         x: bound(raw.x, 0, -50, 50), y: bound(raw.y, 0, -50, 50) };
     }
     function bannerImageStyle(b) {

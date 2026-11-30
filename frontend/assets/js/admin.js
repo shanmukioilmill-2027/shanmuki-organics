@@ -3594,9 +3594,11 @@
       var n = typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
       return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
     }
+    // Always preserve the complete photograph inside the slim banner frame.
+    // The old cover mode and zoom > 100% clipped the photo when it was moved.
     return {
-      fit: value.fit === 'contain' ? 'contain' : 'cover',
-      zoom: bounded(value.zoom, 1, .6, 3),
+      fit: 'contain',
+      zoom: bounded(value.zoom, 1, .6, 1),
       x: bounded(value.x, 0, -50, 50),
       y: bounded(value.y, 0, -50, 50)
     };
@@ -3650,7 +3652,7 @@
       '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#92a096" stroke-width="1.5" style="margin-bottom:6px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>' +
       '<p style="margin:0;font-size:14px;font-weight:600;color:#4a5548">Click to upload or drag & drop</p>' +
       '<p style="margin:4px 0 0;font-size:12px;color:#92a096">PNG, JPG up to 5MB · ' +
-      (placement === 'sidebar' ? 'Below Featured: upload a wide photo; choose Fit (no crop) or Fill. Size: 192px desktop / 140px mobile.' :
+      (placement === 'sidebar' ? 'Below Featured: the whole photo stays visible (no crop). For edge-to-edge results use a wide photo; heights: 192px desktop / 140px mobile.' :
         'Hero: 1600×640px recommended. Keep important content centered for mobile.') + '</p>' +
       '</div>' +
       '<div id="bImgPreview" class="img-preview"' + (!b.image ? ' style="display:none"' : '') + '>' +
@@ -3667,10 +3669,10 @@
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
         '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
         '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">Drag the image to move it. Use Fit to show the entire photo without cutting it; Fill covers the full banner width.</p>' +
+        '<p class="banner-position-editor__tip">Move the PHOTO by dragging it inside the fixed frame. No edges will be cropped. If the photo and banner have different proportions, some background space will remain.</p>' +
         '<div class="banner-position-editor__fields">' +
-        '<label>Display Mode<select id="bAlignFit" class="field-input"><option value="cover">Fill Banner (may crop)</option><option value="contain">Fit Full Image (no crop)</option></select></label>' +
-        '<label>Size / Zoom <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="60" max="300" step="5" value="100"></label>' +
+        '<label>Display Mode<span class="field-input banner-position-editor__mode">Fit Full Image — No Crop</span><input id="bAlignFit" type="hidden" value="contain"></label>' +
+        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="60" max="100" step="1" value="100"></label>' +
         '<label>Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '<label>Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
@@ -3753,9 +3755,15 @@
     function paint() {
       var v = settings[device];
       stage.setAttribute('data-device', device);
-      img.style.objectFit = v.fit;
-      img.style.transform = 'translate(' + v.x + '%, ' + v.y + '%) scale(' + v.zoom + ')';
-      fit.value = v.fit;
+      // object-position moves the entire contained image through the FREE space;
+      // scaling the element down (never above 1) keeps every edge within frame.
+      // Match storefront object-fit, position and origin exactly.
+      var imagePosition = (50 + v.x) + '% ' + (50 + v.y) + '%';
+      img.style.objectFit = 'contain';
+      img.style.objectPosition = imagePosition;
+      img.style.transformOrigin = imagePosition;
+      img.style.transform = 'scale(' + v.zoom + ')';
+      fit.value = 'contain';
       zoom.value = String(Math.round(v.zoom * 100));
       x.value = String(v.x);
       y.value = String(v.y);
@@ -3771,7 +3779,6 @@
     Array.prototype.forEach.call(tabs, function (tab) {
       tab.addEventListener('click', function () { device = tab.getAttribute('data-banner-device'); paint(); });
     });
-    fit.addEventListener('change', function () { settings[device].fit = fit.value; paint(); });
     zoom.addEventListener('input', function () { settings[device].zoom = Number(zoom.value) / 100; paint(); });
     x.addEventListener('input', function () { settings[device].x = Number(x.value); paint(); });
     y.addEventListener('input', function () { settings[device].y = Number(y.value); paint(); });
