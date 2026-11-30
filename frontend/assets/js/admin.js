@@ -1461,8 +1461,12 @@
       ? product.variant_image_scales : {};
     function safeVariantScale(value) {
       var n = Number(value);
-      return Number.isFinite(n) ? Math.min(160, Math.max(50, Math.round(n / 5) * 5)) : 100;
+      return Number.isFinite(n) ? Math.min(300, Math.max(50, Math.round(n))) : 100;
     }
+    var savedMobileScales = product && product.variant_image_mobile_scales && typeof product.variant_image_mobile_scales === 'object'
+      ? product.variant_image_mobile_scales : {};
+    var savedMobilePositions = product && product.variant_image_mobile_positions && typeof product.variant_image_mobile_positions === 'object'
+      ? product.variant_image_mobile_positions : {};
     var savedPositions = product && product.variant_image_positions && typeof product.variant_image_positions === 'object'
       ? product.variant_image_positions : {};
     function safePhotoPosition(value) {
@@ -1485,14 +1489,22 @@
       var urls = Array.isArray(saved[label]) ? saved[label] : [];
       var scales = Array.isArray(savedScales[label]) ? savedScales[label] : [];
       var positions = Array.isArray(savedPositions[label]) ? savedPositions[label] : [];
+      var mobileScales = Array.isArray(savedMobileScales[label]) ? savedMobileScales[label] : [];
+      var mobilePositions = Array.isArray(savedMobilePositions[label]) ? savedMobilePositions[label] : [];
       block._variantPhotos = [];
       block._variantScales = [];
       block._variantPositions = [];
+      block._variantMobileScales = [];
+      block._variantMobilePositions = [];
       urls.forEach(function (url, index) {
         if (typeof url === 'string' && url.indexOf('https://') === 0) {
           block._variantPhotos.push(url);
-          block._variantScales.push(safeVariantScale(scales[index] == null ? 100 : scales[index]));
-          block._variantPositions.push(safePhotoPosition(positions[index]));
+          var desktopScale = safeVariantScale(scales[index] == null ? 100 : scales[index]);
+          var desktopPosition = safePhotoPosition(positions[index]);
+          block._variantScales.push(desktopScale);
+          block._variantPositions.push(desktopPosition);
+          block._variantMobileScales.push(safeVariantScale(mobileScales[index] == null ? desktopScale : mobileScales[index]));
+          block._variantMobilePositions.push(safePhotoPosition(mobilePositions[index] == null ? desktopPosition : mobilePositions[index]));
         }
       });
       drawBlock(block);
@@ -1508,8 +1520,8 @@
           '<div style="height:104px;background:#f2f9ee;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">' +
           '<img class="variant-scale-preview" src="' + escHtml(url) + '" loading="lazy" alt="' + escHtml(label + ' image ' + (index + 1)) + '" title="Double-click to adjust size and position" style="max-width:100%;width:100%;height:94px;object-fit:contain;display:block;cursor:zoom-in;transform:' + imageTransform(scale, position) + ';transform-origin:center center">' +
           '</div>' +
-          '<label style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;font-size:11px;color:#176b37;font-weight:600">Image Size <span class="variant-scale-value">' + scale + '%</span></label>' +
-          '<input type="range" class="variant-image-scale" min="50" max="160" step="5" value="' + scale + '" aria-label="Image size percentage for ' + escHtml(label) + ' photo ' + (index + 1) + '" style="width:100%;accent-color:#176b37">' +
+          '<label style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;font-size:11px;color:#176b37;font-weight:600">Desktop Image Size <span class="variant-scale-value">' + scale + '%</span></label>' +
+          '<input type="range" class="variant-image-scale" min="50" max="300" step="1" value="' + scale + '" aria-label="Desktop image size percentage for ' + escHtml(label) + ' photo ' + (index + 1) + '" style="width:100%;accent-color:#176b37">' +
           '<button type="button" class="variant-open-align" style="width:100%;margin-top:5px;border:1px solid #a0bdaa;background:#f5fbf5;padding:5px;border-radius:5px;color:#176b37;cursor:pointer;font-size:11px" title="Open large product alignment preview">↗ Adjust position / Double-click image</button>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;gap:2px">' +
           (index === 0 ? '<strong style="font-size:10px;color:#176b37">Main</strong>' : '<button type="button" class="variant-make-main" style="font-size:10px;color:#176b37;border:0;background:none;cursor:pointer;padding:2px" title="Set as main photo">Make main</button>') +
@@ -1552,20 +1564,28 @@
         block._variantPhotos.splice(index, 1);
         block._variantScales.splice(index, 1);
         block._variantPositions.splice(index, 1);
+        block._variantMobileScales.splice(index, 1);
+        block._variantMobilePositions.splice(index, 1);
         drawBlock(block); return;
       }
       if (event.target.closest('.variant-reset-scale')) {
         block._variantScales[index] = 100;
         block._variantPositions[index] = { x: 0, y: 0 };
+        block._variantMobileScales[index] = 100;
+        block._variantMobilePositions[index] = { x: 0, y: 0 };
         drawBlock(block); return;
       }
       if (event.target.closest('.variant-make-main')) {
         var selected = block._variantPhotos.splice(index, 1)[0];
         var selectedScale = block._variantScales.splice(index, 1)[0];
         var selectedPosition = block._variantPositions.splice(index, 1)[0];
+        var selectedMobileScale = block._variantMobileScales.splice(index, 1)[0];
+        var selectedMobilePosition = block._variantMobilePositions.splice(index, 1)[0];
         block._variantPhotos.unshift(selected);
         block._variantScales.unshift(selectedScale);
         block._variantPositions.unshift(selectedPosition);
+        block._variantMobileScales.unshift(selectedMobileScale);
+        block._variantMobilePositions.unshift(selectedMobilePosition);
         drawBlock(block);
       }
     });
@@ -1595,44 +1615,60 @@
       if (!block || !block._variantPhotos || !block._variantPhotos[index]) return;
       if (document.querySelector('[data-variant-alignment-editor]')) return;
       var url = block._variantPhotos[index];
-      var scale = safeVariantScale(block._variantScales[index]);
-      var position = safePhotoPosition(block._variantPositions[index]);
+      var variants = {
+        desktop: { scale: safeVariantScale(block._variantScales[index]), position: safePhotoPosition(block._variantPositions[index]) },
+        mobile: { scale: safeVariantScale(block._variantMobileScales[index]), position: safePhotoPosition(block._variantMobilePositions[index]) }
+      };
+      var device = 'desktop';
       var sizeLabel = block.querySelector('.pSizeUnit').value.trim() || 'Pack';
       var layer = document.createElement('div');
       layer.setAttribute('data-variant-alignment-editor', '');
       layer.setAttribute('role', 'dialog');
       layer.setAttribute('aria-modal', 'true');
       layer.setAttribute('aria-label', 'Adjust product image alignment');
-      layer.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;';
+      layer.className = 'product-photo-editor-layer';
       layer.innerHTML =
-        '<div style="background:#fff;border-radius:14px;max-width:940px;width:100%;max-height:95vh;overflow:auto;padding:20px;box-shadow:0 20px 70px #0005">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><h3 style="margin:0;font-size:20px">' + escHtml(sizeLabel) + ' — Product Image Alignment</h3><button type="button" data-align-cancel aria-label="Close" style="font-size:24px;border:0;background:transparent;cursor:pointer">×</button></div>' +
-        '<p style="margin:0 0 12px;color:#647468;font-size:13px">Drag the bottle inside the white product gallery to position it. Adjust size and fine-tune horizontal / vertical alignment.</p>' +
-        '<div data-align-stage style="background:#fff;border:1px solid #d7e2d4;border-radius:14px;overflow:hidden;width:min(100%,460px);margin:0 auto;aspect-ratio:460 / 420;cursor:grab;touch-action:none;user-select:none">' +
-          '<img data-align-image src="' + escHtml(url) + '" alt="' + escHtml(sizeLabel) + ' product alignment preview" draggable="false" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transform-origin:center center;background:#fff">' +
+        '<div class="product-photo-editor-panel">' +
+        '<div class="product-photo-editor-head"><h3>' + escHtml(sizeLabel) + ' — Product Image Alignment</h3><button type="button" data-align-cancel aria-label="Close">×</button></div>' +
+        '<p class="product-photo-editor-note">Choose Desktop or Mobile. Adjust this photo in 1% steps, then Apply Alignment and Save Product. The same settings appear on the Product Card, Quick View and Product Details gallery.</p>' +
+        '<div class="product-photo-editor-tabs" role="tablist" aria-label="Product image preview device">' +
+        '<button type="button" class="is-active" data-photo-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
+        '<button type="button" data-photo-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
+        '<div data-align-stage class="product-photo-editor-stage" data-device="desktop" aria-label="Drag image to move it" tabindex="0">' +
+          '<img data-align-image src="' + escHtml(url) + '" alt="' + escHtml(sizeLabel) + ' product alignment preview" draggable="false">' +
         '</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0">' +
-        '<label style="display:grid;gap:6px;font-size:13px">Image Size <output data-align-size-label></output><input data-align-scale type="range" min="50" max="160" step="5"></label>' +
-        '<label style="display:grid;gap:6px;font-size:13px">Left / Right <output data-align-x-label></output><input data-align-x type="range" min="-50" max="50" step="1"></label>' +
-        '<label style="display:grid;gap:6px;font-size:13px">Up / Down <output data-align-y-label></output><input data-align-y type="range" min="-50" max="50" step="1"></label>' +
-        '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button type="button" data-align-reset style="background:#fff;border:1px solid #b8c9b6;padding:9px 16px;border-radius:7px;cursor:pointer">Reset</button><button type="button" data-align-cancel style="background:#fff;border:1px solid #b8c9b6;padding:9px 16px;border-radius:7px;cursor:pointer">Cancel</button><button type="button" data-align-apply style="background:#176b37;color:#fff;border:1px solid #176b37;padding:9px 16px;border-radius:7px;cursor:pointer">Apply Alignment</button></div>' +
-        '<p style="margin:10px 0 0;font-size:12px;color:#647468">To publish this alignment, click the original Edit Product form’s Save button after Apply Alignment.</p>' +
+        '<div class="product-photo-editor-controls">' +
+        '<label>Image Zoom <output data-align-size-label></output><input data-align-scale type="range" min="50" max="300" step="1"></label>' +
+        '<div class="product-photo-editor-zoomsteps"><button type="button" data-align-step="-2">−2%</button><button type="button" data-align-step="-1">−1%</button><button type="button" data-align-step="1">+1%</button><button type="button" data-align-step="2">+2%</button><input type="number" data-align-zoom-number min="50" max="300" step="1" aria-label="Zoom percentage" inputmode="numeric"></div>' +
+        '<label>Left / Right <output data-align-x-label></output><input data-align-x type="range" min="-50" max="50" step="1"></label>' +
+        '<label>Up / Down <output data-align-y-label></output><input data-align-y type="range" min="-50" max="50" step="1"></label></div>' +
+        '<div class="product-photo-editor-actions"><button type="button" data-align-reset>Reset this device</button><button type="button" data-align-cancel>Cancel</button><button type="button" data-align-apply>Apply Alignment</button></div>' +
+        '<p class="product-photo-editor-note">Desktop and mobile settings are independent. Apply updates the product form only; click the main Save button to publish.</p>' +
         '</div>';
       document.body.appendChild(layer);
       var stage = layer.querySelector('[data-align-stage]');
       var preview = layer.querySelector('[data-align-image]');
       var scaleInput = layer.querySelector('[data-align-scale]');
+      var scaleNumber = layer.querySelector('[data-align-zoom-number]');
       var xInput = layer.querySelector('[data-align-x]');
       var yInput = layer.querySelector('[data-align-y]');
+      function current() { return variants[device]; }
       function paint() {
-        preview.style.transform = imageTransform(scale, position);
-        scaleInput.value = String(scale);
-        xInput.value = String(position.x);
-        yInput.value = String(position.y);
-        layer.querySelector('[data-align-size-label]').textContent = scale + '%';
-        layer.querySelector('[data-align-x-label]').textContent = position.x + '%';
-        layer.querySelector('[data-align-y-label]').textContent = position.y + '%';
+        var v = current();
+        stage.setAttribute('data-device', device);
+        preview.style.transform = imageTransform(v.scale, v.position);
+        scaleInput.value = String(v.scale);
+        scaleNumber.value = String(v.scale);
+        xInput.value = String(v.position.x);
+        yInput.value = String(v.position.y);
+        layer.querySelector('[data-align-size-label]').textContent = v.scale + '%';
+        layer.querySelector('[data-align-x-label]').textContent = v.position.x + '%';
+        layer.querySelector('[data-align-y-label]').textContent = v.position.y + '%';
+        layer.querySelectorAll('[data-photo-device]').forEach(function (tab) {
+          var active = tab.getAttribute('data-photo-device') === device;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
       }
       function close() {
         document.removeEventListener('keydown', onKey);
@@ -1641,43 +1677,55 @@
       function onKey(event) { if (event.key === 'Escape') close(); }
       document.addEventListener('keydown', onKey);
       layer.addEventListener('click', function (event) {
-        if (event.target === layer || event.target.closest('[data-align-cancel]')) { close(); return; }
+        var tab = event.target.closest('[data-photo-device]');
+        if (tab) { device = tab.getAttribute('data-photo-device'); paint(); return; }
+        var step = event.target.closest('[data-align-step]');
+        if (step) { current().scale = safeVariantScale(current().scale + Number(step.getAttribute('data-align-step'))); paint(); return; }
         if (event.target.closest('[data-align-reset]')) {
-          scale = 100; position = { x: 0, y: 0 }; paint(); return;
+          variants[device] = { scale: 100, position: { x: 0, y: 0 } }; paint(); return;
         }
         if (event.target.closest('[data-align-apply]')) {
-          // Prevent applying a stale image if product rows were changed during editing.
           if (block._variantPhotos[index] !== url) { close(); return; }
-          block._variantScales[index] = scale;
-          block._variantPositions[index] = safePhotoPosition(position);
+          block._variantScales[index] = variants.desktop.scale;
+          block._variantPositions[index] = safePhotoPosition(variants.desktop.position);
+          block._variantMobileScales[index] = variants.mobile.scale;
+          block._variantMobilePositions[index] = safePhotoPosition(variants.mobile.position);
           drawBlock(block);
-          close();
+          close(); return;
         }
+        if (event.target === layer || event.target.closest('[data-align-cancel]')) close();
       });
-      scaleInput.addEventListener('input', function () { scale = safeVariantScale(scaleInput.value); paint(); });
-      xInput.addEventListener('input', function () { position.x = safePhotoPosition({ x: xInput.value, y: position.y }).x; paint(); });
-      yInput.addEventListener('input', function () { position.y = safePhotoPosition({ x: position.x, y: yInput.value }).y; paint(); });
+      scaleInput.addEventListener('input', function () { current().scale = safeVariantScale(scaleInput.value); paint(); });
+      scaleNumber.addEventListener('change', function () { current().scale = safeVariantScale(scaleNumber.value); paint(); });
+      xInput.addEventListener('input', function () { current().position.x = safePhotoPosition({ x: xInput.value, y: current().position.y }).x; paint(); });
+      yInput.addEventListener('input', function () { current().position.y = safePhotoPosition({ x: current().position.x, y: yInput.value }).y; paint(); });
       var drag = null;
       stage.addEventListener('pointerdown', function (event) {
-        if (event.button !== 0) return;
-        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: position.x, y: position.y };
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
+          x: current().position.x, y: current().position.y, device: device };
         stage.setPointerCapture(event.pointerId);
-        stage.style.cursor = 'grabbing';
+        stage.classList.add('is-dragging');
       });
       stage.addEventListener('pointermove', function (event) {
         if (!drag || drag.id !== event.pointerId) return;
         var bounds = stage.getBoundingClientRect();
-        position = safePhotoPosition({
+        if (!bounds.width || !bounds.height) return;
+        variants[drag.device].position = safePhotoPosition({
           x: drag.x + (event.clientX - drag.startX) * 100 / bounds.width,
           y: drag.y + (event.clientY - drag.startY) * 100 / bounds.height
         });
         paint();
       });
-      function endDrag() { drag = null; stage.style.cursor = 'grab'; }
+      function endDrag(event) {
+        if (!drag || drag.id !== event.pointerId) return;
+        drag = null; stage.classList.remove('is-dragging');
+        if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+      }
       stage.addEventListener('pointerup', endDrag);
       stage.addEventListener('pointercancel', endDrag);
       paint();
-      layer.querySelector('[data-align-scale]').focus();
+      layer.querySelector('[data-photo-device="desktop"]').focus();
     }
     container.addEventListener('dblclick', function (event) {
       var photo = event.target.closest('[data-variant-index]');
@@ -1748,6 +1796,8 @@
             block._variantPhotos.push(result.url);
             block._variantScales.push(100);
             block._variantPositions.push({ x: 0, y: 0 });
+            block._variantMobileScales.push(100);
+            block._variantMobilePositions.push({ x: 0, y: 0 });
             savedCount++;
             drawBlock(block);
           }
@@ -1762,6 +1812,13 @@
         }
       })();
     });
+  }
+
+  function safeProductPhotoPositionForSave(entry) {
+    entry = entry || { x: 0, y: 0 };
+    var x = Number(entry.x), y = Number(entry.y);
+    return { x: Number.isFinite(x) ? Math.max(-50, Math.min(50, Math.round(x))) : 0,
+      y: Number.isFinite(y) ? Math.max(-50, Math.min(50, Math.round(y))) : 0 };
   }
 
   function readProductForm(modal) {
@@ -1789,6 +1846,8 @@
     var variantImages = {};
     var variantImageScales = {};
     var variantImagePositions = {};
+    var variantImageMobileScales = {};
+    var variantImageMobilePositions = {};
     sizeRows.forEach(function (row) {
       var block = row.closest('.size-block');
       if (!block) return;
@@ -1797,15 +1856,16 @@
       if (urls.length) {
         variantImages[key] = urls.slice();
         variantImageScales[key] = urls.map(function (_, index) {
-          return Math.max(50, Math.min(160, Number((block._variantScales || [])[index]) || 100));
+          return Math.max(50, Math.min(300, Math.round(Number((block._variantScales || [])[index]) || 100)));
         });
         variantImagePositions[key] = urls.map(function (_, index) {
-          var entry = (block._variantPositions || [])[index] || { x: 0, y: 0 };
-          var x = Number(entry.x), y = Number(entry.y);
-          return {
-            x: Number.isFinite(x) ? Math.max(-50, Math.min(50, Math.round(x))) : 0,
-            y: Number.isFinite(y) ? Math.max(-50, Math.min(50, Math.round(y))) : 0
-          };
+          return safeProductPhotoPositionForSave((block._variantPositions || [])[index]);
+        });
+        variantImageMobileScales[key] = urls.map(function (_, index) {
+          return Math.max(50, Math.min(300, Math.round(Number((block._variantMobileScales || [])[index]) || 100)));
+        });
+        variantImageMobilePositions[key] = urls.map(function (_, index) {
+          return safeProductPhotoPositionForSave((block._variantMobilePositions || [])[index]);
         });
       }
     });
@@ -1847,6 +1907,8 @@
       variant_images: variantImages,
       variant_image_scales: variantImageScales,
       variant_image_positions: variantImagePositions,
+      variant_image_mobile_scales: variantImageMobileScales,
+      variant_image_mobile_positions: variantImageMobilePositions,
       desc: modal.querySelector('#pDesc').value.trim() || '',
       desc_ta: modal.querySelector('#pDescTa').value.trim() || '',
       stock: modal.querySelector('#pStock').checked,
@@ -1904,6 +1966,24 @@
       })) {
         throw new Error('Image position settings were NOT saved. Deploy the updated demo-payment-kit Edge Function before saving alignments.');
       }
+      var expectedMobileScales = p.variant_image_mobile_scales || {};
+      var actualMobileScales = details && details.variant_image_mobile_scales;
+      if (Object.keys(expectedMobileScales).some(function (key) {
+        var exp = expectedMobileScales[key], got = actualMobileScales && actualMobileScales[key];
+        return !Array.isArray(got) || got.length !== exp.length || exp.some(function (n, i) { return Number(n) !== Number(got[i]); });
+      })) {
+        throw new Error('Mobile image zoom was NOT saved. Deploy the updated demo-payment-kit Edge Function and try again.');
+      }
+      var expectedMobilePositions = p.variant_image_mobile_positions || {};
+      var actualMobilePositions = details && details.variant_image_mobile_positions;
+      if (Object.keys(expectedMobilePositions).some(function (key) {
+        var exp = expectedMobilePositions[key], got = actualMobilePositions && actualMobilePositions[key];
+        return !Array.isArray(got) || got.length !== exp.length || exp.some(function (pos, i) {
+          return !got[i] || Number(got[i].x) !== pos.x || Number(got[i].y) !== pos.y;
+        });
+      })) {
+        throw new Error('Mobile image position was NOT saved. Deploy the updated demo-payment-kit Edge Function and try again.');
+      }
       return response;
     });
   }
@@ -1932,6 +2012,8 @@
           variant_images: meta.variant_images && typeof meta.variant_images === 'object' ? meta.variant_images : {},
           variant_image_scales: meta.variant_image_scales && typeof meta.variant_image_scales === 'object' ? meta.variant_image_scales : {},
           variant_image_positions: meta.variant_image_positions && typeof meta.variant_image_positions === 'object' ? meta.variant_image_positions : {},
+          variant_image_mobile_scales: meta.variant_image_mobile_scales && typeof meta.variant_image_mobile_scales === 'object' ? meta.variant_image_mobile_scales : {},
+          variant_image_mobile_positions: meta.variant_image_mobile_positions && typeof meta.variant_image_mobile_positions === 'object' ? meta.variant_image_mobile_positions : {},
           highlights: Array.isArray(meta.highlights) ? meta.highlights : [],
           highlights_ta: Array.isArray(meta.highlights_ta) ? meta.highlights_ta : [],
           custom: !!meta.custom

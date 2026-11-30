@@ -562,3 +562,25 @@ html body .so-exact-card .so-exact-card__photo-link img[data-so-card-image] {
     font-weight: 600;
   }
 }
+
+/* Product image alignment v22: one shared responsive transform across cards,
+   Quick View and product detail; original pixels/ratio stay unchanged. */
+html body img.so-product-photo {
+  --so-photo-active-scale: var(--so-photo-scale-desktop, 1);
+  --so-photo-active-x: var(--so-photo-x-desktop, 0%);
+  --so-photo-active-y: var(--so-photo-y-desktop, 0%);
+  transform: translate(var(--so-photo-active-x), var(--so-photo-active-y)) scale(var(--so-photo-active-scale));
+  transform-origin: center center;
+}
+/* Preserve saved zoom while hovering over a card; never overwrite the
+   merchant's transform with the generic 1.02 hover animation. */
+html body .so-exact-card .so-exact-card__photo-link:hover img.so-product-photo {
+  transform: translate(var(--so-photo-active-x), var(--so-photo-active-y)) scale(var(--so-photo-active-scale));
+}
+@media (max-width: 600px) {
+  html body img.so-product-photo {
+    --so-photo-active-scale: var(--so-photo-scale-mobile, var(--so-photo-scale-desktop, 1));
+    --so-photo-active-x: var(--so-photo-x-mobile, var(--so-photo-x-desktop, 0%));
+    --so-photo-active-y: var(--so-photo-y-mobile, var(--so-photo-y-desktop, 0%));
+  }
+}

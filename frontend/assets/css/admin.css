@@ -1011,43 +1011,32 @@ textarea.field-input { resize: vertical; min-height: 80px; }
   .page-toolbar { gap: 10px; }
 }
 
-/* Admin > Banners > Below Featured: viewport-specific drag/zoom image editor. */
-.banner-position-editor { margin-top:18px; border:1px solid #cddfca; background:#f8faf5; padding:16px; border-radius:12px; }
-.banner-position-editor[hidden] { display:none !important; }
-.banner-position-editor__head { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; color:#1e422d; }
-.banner-position-editor__head span, .banner-position-editor__tip { color:#596b5c; font-size:12px; line-height:1.5; }
-.banner-position-editor__tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-.banner-position-editor__tabs button { padding:9px 14px; background:white; border:1px solid #cadcc8; border-radius:8px; cursor:pointer; color:#205534; font:inherit; font-size:13px; }
-.banner-position-editor__tabs button.is-active { background:#176a3a; border-color:#176a3a; color:white; }
-.banner-position-editor__stage-wrap { display:flex; align-items:center; justify-content:center; padding:12px 4px; background:#eaf1e5; border-radius:9px; }
-.banner-position-editor__stage { position:relative; width:100%; max-width:700px; aspect-ratio:6.55/1; overflow:hidden; border-radius:7px; background:#f5f2e8; cursor:grab; touch-action:none; user-select:none; box-shadow:0 1px 6px #0002; }
-.banner-position-editor__stage[data-device="mobile"] { max-width:360px; aspect-ratio:360/140; }
-.banner-position-editor__stage.is-dragging { cursor:grabbing; }
-.banner-position-editor__stage img { display:block; pointer-events:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 50%; max-width:none; max-height:none; transform-origin:center; }
-.banner-position-editor__fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:15px 0; }
-.banner-position-editor__fields label { font-size:12px; font-weight:600; color:#385542; display:flex; flex-direction:column; gap:8px; min-width:0; }
-.banner-position-editor__fields input[type="range"] { width:100%; cursor:pointer; accent-color:#176a3a; }
-.banner-position-editor__fields output { font-weight:700; color:#176a3a; }
-.banner-position-editor__fields select.field-input { width:100%; min-width:0; }
-@media (max-width:600px) { .banner-position-editor { padding:12px; } .banner-position-editor__fields { grid-template-columns:1fr; } }
-
-.banner-position-editor__mode { width:100%; min-height:42px; display:flex; align-items:center; padding:0 14px; border:1px solid #cadcc8; border-radius:10px; background:#edf5ea; color:#176a3a; font-weight:700; }
-.banner-position-editor__field--span2 { grid-column:1 / -1; }
-
-/* Same image editor adapted to the real Hero and Promo card proportions. */
-.banner-position-editor__stage[data-placement="hero"][data-device="desktop"] {
-  max-width: 700px;
-  aspect-ratio: 1200 / 480;
-}
-.banner-position-editor__stage[data-placement="hero"][data-device="mobile"] {
-  max-width: 360px;
-  aspect-ratio: 360 / 350;
-}
-.banner-position-editor__stage[data-placement="promo"][data-device="desktop"] {
-  max-width: 420px;
-  aspect-ratio: 400 / 170;
-}
-.banner-position-editor__stage[data-placement="promo"][data-device="mobile"] {
-  max-width: 360px;
-  aspect-ratio: 360 / 155;
+/* Product variant photo editor — separate desktop/mobile live previews. */
+.product-photo-editor-layer { position:fixed; inset:0; z-index:2147483000; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; padding:16px; }
+.product-photo-editor-panel { background:#fff; border-radius:14px; max-width:940px; width:100%; max-height:95dvh; overflow:auto; padding:20px; box-shadow:0 20px 70px #0005; }
+.product-photo-editor-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+.product-photo-editor-head h3 { margin:0; font-size:20px; }
+.product-photo-editor-head button { font-size:24px; border:0; background:transparent; cursor:pointer; }
+.product-photo-editor-note { margin:8px 0 12px; color:#647468; font-size:12.5px; line-height:1.5; }
+.product-photo-editor-tabs { display:flex; justify-content:center; gap:8px; margin:12px 0; }
+.product-photo-editor-tabs button { border:1px solid #bad0bc; background:#fff; padding:10px 16px; border-radius:8px; cursor:pointer; font-size:13px; }
+.product-photo-editor-tabs button.is-active { background:#176b37; color:#fff; border-color:#176b37; }
+.product-photo-editor-stage { background:#fff; border:1px solid #d7e2d4; border-radius:14px; overflow:hidden; width:min(100%,460px); height:auto; margin:0 auto; aspect-ratio:460/420; cursor:grab; touch-action:none; user-select:none; }
+.product-photo-editor-stage[data-device="mobile"] { width:min(100%,350px); aspect-ratio:350/480; }
+.product-photo-editor-stage.is-dragging { cursor:grabbing; }
+.product-photo-editor-stage img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; transform-origin:center center; background:#fff; max-height:none; }
+.product-photo-editor-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; margin:16px 0; }
+.product-photo-editor-controls label { display:grid; gap:6px; font-size:13px; min-width:0; }
+.product-photo-editor-controls input[type="range"] { width:100%; accent-color:#176b37; cursor:pointer; }
+.product-photo-editor-controls output { font-weight:700; color:#176b37; }
+.product-photo-editor-zoomsteps { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.product-photo-editor-zoomsteps button { padding:7px 10px; border:1px solid #c2d3c4; border-radius:7px; background:#f5fbf5; color:#176b37; cursor:pointer; }
+.product-photo-editor-zoomsteps input { width:78px; height:34px; border:1px solid #c2d3c4; border-radius:7px; padding:6px; }
+.product-photo-editor-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.product-photo-editor-actions button { padding:9px 16px; border:1px solid #b8c9b6; background:#fff; cursor:pointer; border-radius:7px; }
+.product-photo-editor-actions button[data-align-apply] { background:#176b37; color:#fff; border-color:#176b37; }
+@media (max-width:600px) {
+  .product-photo-editor-panel { padding:14px; }
+  .product-photo-editor-controls { grid-template-columns:1fr; }
+  .product-photo-editor-head h3 { font-size:17px; }
 }

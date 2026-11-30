@@ -705,23 +705,8 @@
       return unique;
     };
 
-    const scaleForPhoto = function (variant, index) {
-      const group = p.variant_image_scales && p.variant_image_scales[variant];
-      const n = Array.isArray(group) ? Number(group[index]) : 100;
-      return Number.isFinite(n) && n >= 50 && n <= 160 ? n : 100;
-    };
-    const positionForPhoto = function (variant, index) {
-      const group = p.variant_image_positions && p.variant_image_positions[variant];
-      const point = Array.isArray(group) ? group[index] : null;
-      const x = point && Number(point.x), y = point && Number(point.y);
-      return {
-        x: Number.isFinite(x) && Math.abs(x) <= 50 ? x : 0,
-        y: Number.isFinite(y) && Math.abs(y) <= 50 ? y : 0
-      };
-    };
-    const transformForPhoto = function (variant, index) {
-      const position = positionForPhoto(variant, index);
-      return 'translate(' + position.x + '%, ' + position.y + '%) scale(' + (scaleForPhoto(variant, index) / 100) + ')';
+    const imageStyle = function (variant, index) {
+      return SITE.productPhotoStyle(p, variant, index);
     };
     const draw = function () {
       const gallerySrcs = galleryForSize(size);
@@ -734,10 +719,10 @@
       host.innerHTML =
         '<div class="pdp">' +
         /* gallery — only the product's uploaded images become thumbnails */
-        '<div><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="transform:' + transformForPhoto(size, 0) + ';transform-origin:center center"></div>' +
+        '<div><div class="gallery__main"><img class="so-product-photo" src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="' + imageStyle(size, 0) + '"></div>' +
         (gallerySrcs.length ? '<div class="gallery__thumbs">' +
         gallerySrcs.map(function (src, i) {
-          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="transform:' + transformForPhoto(size, i) + ';transform-origin:center center"></button>';
+          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img class="so-product-photo" src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="' + imageStyle(size, i) + '"></button>';
         }).join('') + '</div>' : '') + '</div>' +
 
         /* main column */
@@ -897,7 +882,7 @@
         var imageEl = $('.gallery__main img');
         if (imageEl) {
           imageEl.src = th.getAttribute('data-thumb');
-          imageEl.style.transform = transformForPhoto(size, Number(th.getAttribute('data-thumb-index')));
+          imageEl.style.cssText = imageStyle(size, Number(th.getAttribute('data-thumb-index')));
         }
         $$('.gallery__thumbs button').forEach(function (b) { b.classList.toggle('is-on', b === th); });
         return;

@@ -109,7 +109,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       let body: Record<string, unknown>;
       try { body = JSON.parse(raw || '{}'); } catch { return reply({ error: 'Invalid JSON' }, 400, cors); }
       const list = async () => {
-        const { data, error } = await client.from('banners').select('slug,title,link,image,position,"order",active,image_settings')
+        const { data, error } = await client.from('banners').select('slug,title,link,image,position,"order",active')
           .order('order', { ascending: true }).order('slug', { ascending: true });
         if (error) { console.error('[admin-banners] list', error.code); return reply({ error: 'Banners table is not ready. Apply the secure banners SQL migration.' }, 503, cors); }
         return reply({ banners: data || [] }, 200, cors);
@@ -120,27 +120,6 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         (v === '' || /^(?:[a-z0-9_-]+\.html(?:\?[a-z0-9_=&%-]+)?|https:\/\/[^\s"'<>]+)$/i.test(v));
       const validImage = (v: unknown) => typeof v === 'string' && v.length <= 1600 &&
         (/^assets\/img\/[a-z0-9_./-]+\.(?:png|jpg|jpeg|webp|svg)$/i.test(v) || /^https:\/\/[^\s"'<>]+$/i.test(v));
-      const cleanImageSettings = (value: unknown): Record<string, unknown> | null => {
-        if (value === undefined || value === null) return {};
-        if (typeof value !== 'object' || Array.isArray(value)) return null;
-        const obj = value as Record<string, unknown>;
-        if (Object.keys(obj).some(key => !['desktop', 'mobile'].includes(key))) return null;
-        const result: Record<string, unknown> = {};
-        for (const device of ['desktop', 'mobile']) {
-          const raw = obj[device];
-          if (raw === undefined) continue;
-          if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-          const settings = raw as Record<string, unknown>;
-          if (Object.keys(settings).some(key => !['fit', 'zoom', 'x', 'y'].includes(key))) return null;
-          const fit = settings.fit === 'contain' ? 'contain' : settings.fit === 'cover' ? 'cover' : null;
-          const zoom = settings.zoom, x = settings.x, y = settings.y;
-          if (!fit || typeof zoom !== 'number' || !Number.isFinite(zoom) || zoom < .6 || zoom > 3 ||
-              typeof x !== 'number' || !Number.isFinite(x) || x < -50 || x > 50 ||
-              typeof y !== 'number' || !Number.isFinite(y) || y < -50 || y > 50) return null;
-          result[device] = { fit, zoom, x, y };
-        }
-        return result;
-      };
       const clean = (value: unknown) => {
         if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
         const b = value as Record<string, unknown>;
@@ -148,13 +127,10 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         const title = safe(b.title, 120);
         const position = String(b.position || '');
         const order = Number(b.order);
-        const imageSettings = cleanImageSettings(b.image_settings);
-        if (imageSettings === null) return null;
         if (!validSlug(slug) || !title || title.length > 120 || /[<>]/.test(title) ||
             !validImage(b.image) || !validLink(b.link) || !['hero', 'promo', 'sidebar'].includes(position) ||
             !Number.isInteger(order) || order < 1 || order > 100 || typeof b.active !== 'boolean') return null;
         return { slug, title, link: b.link || '', image: b.image, position, order, active: b.active,
-          image_settings: imageSettings,
           updated_at: new Date().toISOString() };
       };
       if (body.action === 'upsert') {
@@ -432,8 +408,8 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         if (!allowedSizes.has(label) || !Array.isArray(rawScales) || rawScales.length !== photos.length)
           return reply({ error: 'Image sizes must match uploaded photos for each variant' }, 400, cors);
         const scales = rawScales.map((value: unknown) => Number(value));
-        if (scales.some((n: number) => !Number.isInteger(n) || n < 50 || n > 160 || n % 5 !== 0))
-          return reply({ error: 'Image size must be 50–160% in 5% steps' }, 400, cors);
+        if (scales.some((n: number) => !Number.isInteger(n) || n < 50 || n > 300))
+          return reply({ error: 'Image size must be 50–300% in 1% steps' }, 400, cors);
         variant_image_scales[label] = scales;
       }
       // Per-size per-photo alignment, not an image upload/transformation.
@@ -456,11 +432,45 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         }
         variant_image_positions[label] = positions;
       }
+      // Mobile variants are optional for backwards compatibility. When not
+      // specified, storefront styling falls back to the desktop values.
+      const mobileScaleInput = p.variant_image_mobile_scales === undefined ? {} : p.variant_image_mobile_scales;
+      if (!mobileScaleInput || typeof mobileScaleInput !== 'object' || Array.isArray(mobileScaleInput))
+        return reply({ error: 'Invalid mobile image sizes' }, 400, cors);
+      const variant_image_mobile_scales: Record<string, number[]> = {};
+      for (const [label, rawScales] of Object.entries(mobileScaleInput)) {
+        const photos = variant_images[label] || [];
+        if (!allowedSizes.has(label) || !Array.isArray(rawScales) || rawScales.length !== photos.length)
+          return reply({ error: 'Mobile image sizes must match uploaded photos' }, 400, cors);
+        const scales = rawScales.map((value: unknown) => Number(value));
+        if (scales.some((n: number) => !Number.isInteger(n) || n < 50 || n > 300))
+          return reply({ error: 'Mobile image zoom must be 50–300% in 1% steps' }, 400, cors);
+        variant_image_mobile_scales[label] = scales;
+      }
+      const mobilePositionInput = p.variant_image_mobile_positions === undefined ? {} : p.variant_image_mobile_positions;
+      if (!mobilePositionInput || typeof mobilePositionInput !== 'object' || Array.isArray(mobilePositionInput))
+        return reply({ error: 'Invalid mobile image positions' }, 400, cors);
+      const variant_image_mobile_positions: Record<string, { x: number; y: number }[]> = {};
+      for (const [label, rawPositions] of Object.entries(mobilePositionInput)) {
+        const photos = variant_images[label] || [];
+        if (!allowedSizes.has(label) || !Array.isArray(rawPositions) || rawPositions.length !== photos.length)
+          return reply({ error: 'Mobile image positions must match uploaded photos' }, 400, cors);
+        const positions: { x: number; y: number }[] = [];
+        for (const position of rawPositions) {
+          if (!position || typeof position !== 'object' || Array.isArray(position) ||
+              !Number.isInteger((position as any).x) || !Number.isInteger((position as any).y) ||
+              Math.abs((position as any).x) > 50 || Math.abs((position as any).y) > 50)
+            return reply({ error: 'Mobile image alignment must be between -50% and 50%' }, 400, cors);
+          positions.push({ x: (position as any).x, y: (position as any).y });
+        }
+        variant_image_mobile_positions[label] = positions;
+      }
       const rating = Number(p.rating);
       const details = {
         ta: safe(p.ta, 150), badge: safe(p.badge, 80),
         desc_ta: safe(p.desc_ta, 10000), highlights_ta: hlTa.map(item => item.trim()).filter(Boolean),
         images: p.images, img, sizes, variant_images, variant_image_scales, variant_image_positions,
+        variant_image_mobile_scales, variant_image_mobile_positions,
         highlights: hl, rating: Number.isFinite(rating) ? Math.max(1, Math.min(5, rating)) : 4.5,
         reviews: Math.max(0, Math.min(1000000, Number(p.reviews) || 0)),
         custom: p.custom === true
@@ -544,7 +554,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         if (typeof v !== 'number' || !Number.isFinite(v) || !Number.isInteger(v) || v < min || v > max) return null;
         return v;
       }
-      const scale = alignValue(align?.scale, 1, 160, 100);
+      const scale = alignValue(align?.scale, 50, 160, 100);
       const x = alignValue(align?.x, -50, 50, 0);
       const y = alignValue(align?.y, -50, 50, 0);
       if (scale === null || x === null || y === null) return reply({ error: 'Category image alignment out of range' }, 400, cors);

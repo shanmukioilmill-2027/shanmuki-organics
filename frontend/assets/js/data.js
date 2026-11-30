@@ -550,7 +550,7 @@
       n = Number(n);
       return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;
     }
-    return { scale:clamp(v.scale,1,160,100),x:clamp(v.x,-50,50,0),y:clamp(v.y,-50,50,0) };
+    return { scale:clamp(v.scale,50,160,100),x:clamp(v.x,-50,50,0),y:clamp(v.y,-50,50,0) };
   }
   function categoryImageTransform(v) {
     var a = categoryAlignment(v);
@@ -610,7 +610,7 @@
         var scales = detail.variant_image_scales[label];
         if (Array.isArray(scales)) variantImageScales[label] = photos.map(function (_, index) {
           var n = Number(scales[index]);
-          return Number.isFinite(n) && n >= 50 && n <= 160 ? n : 100;
+          return Number.isFinite(n) && n >= 50 && n <= 300 ? n : 100;
         });
       });
     }
@@ -629,6 +629,24 @@
         });
       });
     }
+    var variantImageMobileScales = {};
+    var variantImageMobilePositions = {};
+    sizes.forEach(function (sizeRow) {
+      var label = sizeRow[0], photos = variantImages[label] || [];
+      var mobileScales = detail.variant_image_mobile_scales && detail.variant_image_mobile_scales[label];
+      var mobilePositions = detail.variant_image_mobile_positions && detail.variant_image_mobile_positions[label];
+      if (Array.isArray(mobileScales)) variantImageMobileScales[label] = photos.map(function (_, i) {
+        var n = Number(mobileScales[i]);
+        var legacy = (variantImageScales[label] || [])[i];
+        return Number.isFinite(n) && n >= 50 && n <= 300 ? n : (legacy == null ? 100 : legacy);
+      });
+      if (Array.isArray(mobilePositions)) variantImageMobilePositions[label] = photos.map(function (_, i) {
+        var pos = mobilePositions[i] || {}, x = Number(pos.x), y = Number(pos.y);
+        var legacy = (variantImagePositions[label] || [])[i] || { x: 0, y: 0 };
+        return { x: Number.isInteger(x) && Math.abs(x) <= 50 ? x : legacy.x,
+          y: Number.isInteger(y) && Math.abs(y) <= 50 ? y : legacy.y };
+      });
+    });
     var firstPackImages = variantImages[sizes[0][0]] || [];
     var primaryImage = firstPackImages[0] || imageList[0] || catalogImage(old.img || '');
     if (!primaryImage) primaryImage = catalogImage('assets/img/categories/' + cat + '.svg') || 'assets/img/categories/cold-pressed-oils.svg';
@@ -652,6 +670,8 @@
       img: primaryImage, images: imageList, variant_images: variantImages,
       variant_image_scales: variantImageScales,
       variant_image_positions: variantImagePositions,
+      variant_image_mobile_scales: variantImageMobileScales,
+      variant_image_mobile_positions: variantImageMobilePositions,
       sku: old.sku || ('SO-' + (SKU_PREFIX[cat] || 'CUS') + '-' + String(i + 1).padStart(3, '0')),
       badge: badge, tags: tags,
       featured: tags.indexOf('featured') >= 0,
@@ -670,7 +690,7 @@
    * new storefront 0.9 * sliderSize inner-photo rendering. 50% then
    * filled the Admin circle but shrank the same photo to 45% in storefront.
    * This function is the SINGLE source of truth for both views.
-   * 50% is the smallest legacy fill; 1%-49% zooms out within the same fixed circle.
+   * Slider minimum 50 = minimum zoom needed to cover the fixed circle.
    * No inner round photo, duplicate image, blur, or change to the original file.
    */
   function fitCategoryImage(img, alignment, circle) {
@@ -699,25 +719,22 @@
     var iw = img.naturalWidth, ih = img.naturalHeight;
     var w, h, left, top;
     if (circle) {
-      // Preserve all saved 50%-160% alignments precisely. Below 50%, shrink
-      // the photo within the white circle without altering the frame or file.
+      // Cover fit at the MINIMUM zoom (50). Every subsequent slider point
+      // zooms only the photo; the outer white circle stays the same size.
+      // Aspect-ratio remains intact in both Admin (large) and Frontend (small).
       var cover = Math.max(frameW / iw, frameH / ih);
-      var zoom = a.scale < 50
-        ? a.scale / 50
-        : 1 + (a.scale - 50) * (0.58 / 110);
+      var zoom = 1 + (a.scale - 50) * (0.58 / 110);
       w = iw * cover * zoom;
       h = ih * cover * zoom;
-      // Travel also works when the photo is smaller than the frame.
-      var travelX = Math.abs(w - frameW);
-      var travelY = Math.abs(h - frameH);
-      left = (frameW - w) / 2 + (a.x / 50) * travelX / 2;
-      top = (frameH - h) / 2 + (a.y / 50) * travelY / 2;
+      var rangeX = Math.max(0, w - frameW);
+      var rangeY = Math.max(0, h - frameH);
+      // x/y are percentages of available crop travel, not circle movement.
+      left = (frameW - w) / 2 + (a.x / 50) * rangeX / 2;
+      top = (frameH - h) / 2 + (a.y / 50) * rangeY / 2;
     } else {
       // Non-circular category cards retain the existing contain behavior.
       var base = Math.min(frameW * 0.96 / iw, frameH * 0.96 / ih);
-      var factor = a.scale < 50
-        ? 0.55 * a.scale / 50
-        : 0.55 + (a.scale - 50) * 0.45 / 110;
+      var factor = 0.55 + (a.scale - 50) * 0.45 / 110;
       w = iw * base * factor;
       h = ih * base * factor;
       left = (frameW - w) / 2 + (frameW - w) / 2 * a.x / 50;
@@ -748,9 +765,37 @@
     img.style.pointerEvents = 'none';
     img.style.userSelect = 'none';
     img.style.transition = 'none';
-    img.dataset.categoryPhotoRenderer = 'v10';
+    img.dataset.categoryPhotoRenderer = 'v9';
   }
-  window.SITE.categoryPhotoRendererVersion = 'v10-zoom-1-20261130';
+  // Shared image positioning model. Both responsive viewports use the same
+  // normalized percentage transform in Product Card, Quick View and Product Page.
+  // Existing products without mobile data inherit their desktop alignment.
+  window.SITE.productPhotoStyle = function (product, pack, imageIndex) {
+    var i = Math.max(0, Math.floor(Number(imageIndex) || 0));
+    var sizes = product.variant_image_scales || {};
+    var positions = product.variant_image_positions || {};
+    var mobileSizes = product.variant_image_mobile_scales || {};
+    var mobilePositions = product.variant_image_mobile_positions || {};
+    var desktopScale = Array.isArray(sizes[pack]) ? sizes[pack][i] : 100;
+    var desktopPosition = Array.isArray(positions[pack]) ? positions[pack][i] : null;
+    var mobileScale = Array.isArray(mobileSizes[pack]) ? mobileSizes[pack][i] : desktopScale;
+    var mobilePosition = Array.isArray(mobilePositions[pack]) ? mobilePositions[pack][i] : desktopPosition;
+    function scale(n) {
+      n = Number(n);
+      return Number.isFinite(n) && n >= 50 && n <= 300 ? n / 100 : 1;
+    }
+    function point(value, key) {
+      var n = value && Number(value[key]);
+      return Number.isFinite(n) && Math.abs(n) <= 50 ? n : 0;
+    }
+    return '--so-photo-scale-desktop:' + scale(desktopScale) + ';' +
+      '--so-photo-x-desktop:' + point(desktopPosition, 'x') + '%;' +
+      '--so-photo-y-desktop:' + point(desktopPosition, 'y') + '%;' +
+      '--so-photo-scale-mobile:' + scale(mobileScale) + ';' +
+      '--so-photo-x-mobile:' + point(mobilePosition, 'x') + '%;' +
+      '--so-photo-y-mobile:' + point(mobilePosition, 'y') + '%;';
+  };
+  window.SITE.categoryPhotoRendererVersion = 'v9-fixed-frame-20261127';
   window.SITE.fitCategoryImage = fitCategoryImage;
   window.SITE.categoryImageTransform = categoryImageTransform;
   window.SITE.loadCatalog = function () {

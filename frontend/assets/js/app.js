@@ -479,23 +479,8 @@
 
       Modal.mount();
       let size = p.sizes[0][0], price = p.sizes[0][1], selectedPhotoIndex = 0;
-      const scaleForPhoto = function (variant, index) {
-        const group = p.variant_image_scales && p.variant_image_scales[variant];
-        const n = Array.isArray(group) ? Number(group[index]) : 100;
-        return Number.isFinite(n) && n >= 50 && n <= 160 ? n : 100;
-      };
-      const positionForPhoto = function (variant, index) {
-        const group = p.variant_image_positions && p.variant_image_positions[variant];
-        const point = Array.isArray(group) ? group[index] : null;
-        const x = point && Number(point.x), y = point && Number(point.y);
-        return {
-          x: Number.isFinite(x) && Math.abs(x) <= 50 ? x : 0,
-          y: Number.isFinite(y) && Math.abs(y) <= 50 ? y : 0
-        };
-      };
-      const transformForPhoto = function (variant, index) {
-        const position = positionForPhoto(variant, index);
-        return 'translate(' + position.x + '%, ' + position.y + '%) scale(' + (scaleForPhoto(variant, index) / 100) + ')';
+      const imageStyle = function (variant, index) {
+        return SITE.productPhotoStyle(p, variant, index);
       };
       const render = function () {
         const mrp = mrpOf(size, price);
@@ -506,7 +491,7 @@
         // No product image for this size: show a clear message instead of
         // silently displaying a photo belonging to another size.
         const mainPhotoMarkup = activePhoto
-          ? '<img data-qv-main-image src="' + esc(activePhoto) + '" alt="' + esc(p.name + ' ' + size) + '" style="transform:' + transformForPhoto(size, selectedPhotoIndex) + ';transform-origin:center center">'
+          ? '<img class="so-product-photo" data-qv-main-image src="' + esc(activePhoto) + '" alt="' + esc(p.name + ' ' + size) + '" style="' + imageStyle(size, selectedPhotoIndex) + '">'
           : '<div class="so-qv-empty" role="status">' + ic('info') +
             '<span>No product photos uploaded for ' + esc(size) + ' yet.</span></div>';
         const thumbnailMarkup = photos.length > 1
@@ -515,7 +500,7 @@
               return '<button type="button" data-qv-thumb="' + idx + '" class="' +
                 (idx === selectedPhotoIndex ? 'is-on' : '') +
                 '" aria-label="Show ' + esc(size) + ' photo ' + (idx + 1) + '">' +
-                '<img src="' + esc(src) + '" alt="" style="transform:' + transformForPhoto(size, idx) + ';transform-origin:center center"></button>';
+                '<img class="so-product-photo" src="' + esc(src) + '" alt="" style="' + imageStyle(size, idx) + '"></button>';
             }).join('') + '</div>' : '';
         $('[data-modal-in]', Modal.el).innerHTML =
           '<div class="modal__in"><div class="so-qv-gallery">' +
@@ -649,30 +634,22 @@
     // get a wider image box without changing frame proportions.
     const bottleLike = /oil|ghee|hair|honey|juice|syrup/i.test(name);
     const imageScales = p.variant_image_scales && p.variant_image_scales[p.unit];
-    const savedScale = Array.isArray(imageScales) ? Number(imageScales[0]) : 100;
-    const scale = Number.isFinite(savedScale) && savedScale >= 50 && savedScale <= 160 ? savedScale : 100;
     const imagePositions = p.variant_image_positions && p.variant_image_positions[p.unit];
-    const imagePosition = Array.isArray(imagePositions) ? imagePositions[0] : null;
-    const x = imagePosition && Number(imagePosition.x), y = imagePosition && Number(imagePosition.y);
-    const shiftX = Number.isFinite(x) && Math.abs(x) <= 50 ? x : 0;
-    const shiftY = Number.isFinite(y) && Math.abs(y) <= 50 ? y : 0;
-    // The admin alignment editor uses a full 460:420 image stage and applies
-    // translate(x%, y%) scale(size%). The older product card made bottles tiny:
-    // it resized the PHOTO CONTAINER to 24.94% before applying the saved scale.
-    // For photos with saved admin alignment, recreate that full stage in the
-    // existing card artwork. 79.5% card width / 48.9% card height ~= 460:420.
-    // Legacy cards without per-photo metadata retain their original geometry.
+    const imageMobileScales = p.variant_image_mobile_scales && p.variant_image_mobile_scales[p.unit];
+    const imageMobilePositions = p.variant_image_mobile_positions && p.variant_image_mobile_positions[p.unit];
     const hasSavedPhotoLayout = Boolean(photo) && (
       (Array.isArray(imageScales) && imageScales.length > 0) ||
-      (Array.isArray(imagePositions) && imagePositions.length > 0)
+      (Array.isArray(imagePositions) && imagePositions.length > 0) ||
+      (Array.isArray(imageMobileScales) && imageMobileScales.length > 0) ||
+      (Array.isArray(imageMobilePositions) && imageMobilePositions.length > 0)
     );
     const baseImageWidth = bottleLike ? 24.94 : 40;
-    const imageWidth = hasSavedPhotoLayout ? '79.5%' : baseImageWidth + '%';
-    const imageTransform = 'translate(' + shiftX + '%, ' + shiftY + '%) scale(' + (scale / 100) + ')';
-    // The original mobile design has a width:52% !important override. Only
-    // aligned photos override that rule, so desktop AND mobile use one stage.
+    // Enlarging the fitted canvas, not the actual photo bytes, lets even
+    // small 1% zoom changes be reflected in the card artwork.
+    const imageWidth = hasSavedPhotoLayout ? '88%' : baseImageWidth + '%';
     const alignedPhotoStyle = hasSavedPhotoLayout
-      ? ' style="left:50%;width:79.5% !important;overflow:hidden"' : '';
+      ? ' style="left:50%;width:88% !important;overflow:hidden"' : '';
+    const imageStyle = SITE.productPhotoStyle(p, p.unit, 0);
     const fallback = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36M22 65h36"/><path d="M40 48c-7 1-10 5-9 12 9 0 13-5 9-12zm0 0c6 1 11 6 10 12-7 0-12-4-10-12z"/></svg>';
     const frame = '<svg class="so-exact-card__frame" viewBox="0 0 1163 1080" preserveAspectRatio="none" aria-hidden="true"><path d="M 126 35 L 1026 35 C 1082 35 1127 80 1127 136 L 1127 958 L 433 958 L 357 1034 L 36 1034 L 36 136 C 36 80 81 35 126 35 Z"/></svg>';
     const heart = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42.5 6.9 26.8C-1.6 18.9 4 6.8 14.2 6.8c4.4 0 7.6 2.3 9.8 5.8 2.2-3.5 5.4-5.8 9.8-5.8 10.2 0 15.8 12.1 7.3 20L24 42.5Z"/></svg>';
@@ -682,7 +659,7 @@
     return '<article class="so-exact-card" data-slug="' + slug + '" style="--so-image-width:' + imageWidth + '" aria-label="' + esc(name) + '">' +
       frame +
       '<a class="so-exact-card__photo-link' + (photo ? '' : ' is-broken') + '"' + alignedPhotoStyle + ' href="' + url + '" aria-label="View ' + esc(name) + '">' +
-      (photo ? '<img data-so-card-image src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy" style="transform:' + imageTransform + ';transform-origin:center center">' : '') +
+      (photo ? '<img class="so-product-photo" data-so-card-image src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy" style="' + imageStyle + '">' : '') +
       '<span class="so-exact-card__fallback">' + fallback + '<span>Product photo coming soon</span></span></a>' +
       (badge ? '<span class="so-exact-card__discount' + (!p.stock ? ' so-exact-card__discount--out' : '') + '">' + esc(badge) + '</span>' : '') +
       '<button type="button" class="so-exact-card__wish" data-wish="' + slug + '" aria-label="Add ' + esc(name) + ' to wishlist">' + heart + '</button>' +
