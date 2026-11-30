@@ -556,7 +556,7 @@
           const syncQVPhotoShape = function () {
             const ratio = qvMainImg.naturalHeight > 0
               ? qvMainImg.naturalWidth / qvMainImg.naturalHeight : 0;
-            qvMainImg.classList.toggle('so-qv-photo--square', ratio >= 0.76 && ratio <= 1.15);
+            qvMainImg.classList.toggle('so-qv-photo--square', ratio >= 0.58 && ratio <= 1.15);
           };
           qvMainImg.addEventListener('load', syncQVPhotoShape);
           if (qvMainImg.complete) syncQVPhotoShape();
