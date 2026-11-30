@@ -135,20 +135,47 @@
         const imgSrc = c.img ? c.img : 'assets/img/categories/' + c.slug + '.svg';
         const imgStyle = c.img ? 'width:100%;height:100%;object-fit:contain;object-position:center;transform:none;background:transparent' : '';
         const fallback = 'assets/img/categories/' + c.slug + '.svg';
+        // The category title is already visible in <b> inside the link.
+        // For the animated circles, a decorative image must never paint its
+        // alt text while loading/failing: that was the flash seen on scroll.
         return '<a class="catcard" href="products.html?cat=' + c.slug + '" data-cat-slug="' + c.slug + '">' +
-          '<span class="catcard__img"><img src="' + imgSrc + '" alt="' + esc(c.name) + '" loading="lazy" style="' + imgStyle + '" data-category-fit="' + (c.img ? esc(c.slug) : '') + '" data-fallback="' + fallback + '"></span>' +
+          '<span class="catcard__img"><img src="' + imgSrc + '" alt="' + (slides ? '' : esc(c.name)) + '" loading="' + (slides ? 'eager' : 'lazy') + '" decoding="async" data-category-state="loading" style="' + imgStyle + '" data-category-fit="' + (c.img ? esc(c.slug) : '') + '" data-fallback="' + fallback + '"></span>' +
           '<b>' + esc(c.name) + '</b><span>' + esc(c.ta) + '</span>' +
           (withCount ? '<span class="catcard__count">' + n + ' products</span>' : '') + '</a>';
       }).join('');
-      /* safe fallback: if uploaded image fails, revert to the SVG icon */
+      /* A category may not yet have an uploaded image or a matching
+         /assets/img/categories/<slug>.svg. The previous error handler kept
+         reassigning the SAME missing URL, repeatedly exposing broken-image
+         alt text as the carousel moved. Load each fallback at most once. */
+      const genericCategoryImage = 'assets/img/categories/category-placeholder.svg';
       track.querySelectorAll('img[data-fallback]').forEach(function (img) {
-        img.addEventListener('error', function () {
+        let fallbackStep = 0;
+        const fallback = img.getAttribute('data-fallback');
+        function ready() { img.setAttribute('data-category-state', 'ready'); }
+        function failed() {
+          img.setAttribute('data-category-state', 'loading');
           img.removeAttribute('data-category-fit');
-          var ambient = img.parentElement && img.parentElement.querySelector('[data-category-ambient]');
+          const ambient = img.parentElement && img.parentElement.querySelector('[data-category-ambient]');
           if (ambient) ambient.remove();
-          img.src = img.getAttribute('data-fallback');
           img.style.cssText = '';
-        });
+          // Skip any candidate that is already the failed src; never retry.
+          const candidates = [fallback, genericCategoryImage];
+          while (fallbackStep < candidates.length) {
+            const next = candidates[fallbackStep++];
+            if (next && img.getAttribute('src') !== next) {
+              img.src = next;
+              return;
+            }
+          }
+          // A deployed static asset may also be unavailable. Stop cleanly.
+          img.removeAttribute('src');
+        }
+        img.addEventListener('load', ready);
+        img.addEventListener('error', failed);
+        if (img.complete) {
+          if (img.naturalWidth) ready();
+          else failed();
+        }
       });
 
       /* Fit the entire uploaded category image, even after resize. */

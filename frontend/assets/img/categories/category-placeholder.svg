@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Category image placeholder">
+  <circle cx="120" cy="120" r="116" fill="#eff5e9"/>
+  <g fill="none" stroke="#588453" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 175v-88"/>
+    <path d="M118 142c-37-1-58-20-59-51 34-1 60 16 59 51Z" fill="#c8dfaf"/>
+    <path d="M122 120c38-3 62-23 62-54-39 0-61 21-62 54Z" fill="#a9ce8d"/>
+    <path d="M70 178h100"/>
+  </g>
+</svg>

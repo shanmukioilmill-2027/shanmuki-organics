@@ -1495,6 +1495,11 @@ html.lang-ta .sec-head .ta { font-size: 1em; color: inherit; }
   transition: transform .16s ease, background .25s ease, box-shadow .16s ease;
 }
 
+/* Category carousel: never expose broken-image glyphs or alt text during
+   an animated slide while category pictures are loading / falling back. */
+.catrail--circle .catcard__img > img[data-category-state="loading"] { opacity: 0; }
+.catrail--circle .catcard__img > img[data-category-state="ready"] { opacity: 1; }
+
 /* Home category carousel: keep a perfect inner circle after the 5px white gap. */
 .catrail--circle .catcard__img img {
   display: block;
