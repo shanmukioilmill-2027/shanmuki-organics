@@ -1104,12 +1104,14 @@
       }
       return { fit: 'cover',
         zoom: bound(raw.zoom, 1, 1, 2),
-        x: 0, y: bound(raw.y, 0, -50, 50) };
+        x: bound(raw.x, 0, -50, 50), y: bound(raw.y, 0, -50, 50) };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
       return '--banner-zoom-desktop:' + d.zoom + ';--banner-y-desktop:' + d.y + '%;' +
-        '--banner-zoom-mobile:' + m.zoom + ';--banner-y-mobile:' + m.y + '%;';
+        '--banner-pan-x-desktop:' + (d.x * (d.zoom - 1)) + '%;' +
+        '--banner-zoom-mobile:' + m.zoom + ';--banner-y-mobile:' + m.y + '%;' +
+        '--banner-pan-x-mobile:' + (m.x * (m.zoom - 1)) + '%;';
     }
     function renderBelowFeatured(banners) {
       if (!sidebarZone || !belowTrack || !belowDots) return;

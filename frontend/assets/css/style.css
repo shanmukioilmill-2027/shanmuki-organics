@@ -5333,26 +5333,26 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 .hero__slide .hero__bg {
   object-fit: cover;
   object-position: 50% calc(50% + var(--banner-y-desktop, 0%));
-  transform: scale(var(--banner-zoom-desktop, 1));
+  transform: translateX(var(--banner-pan-x-desktop, 0%)) scale(var(--banner-zoom-desktop, 1));
   transition: none;
 }
 .hero__slide.is-active .hero__bg {
-  transform: scale(var(--banner-zoom-desktop, 1));
+  transform: translateX(var(--banner-pan-x-desktop, 0%)) scale(var(--banner-zoom-desktop, 1));
 }
 .promos .admin-banner-promo .admin-banner-promo__image {
   object-fit: cover;
   object-position: 50% calc(50% + var(--banner-y-desktop, 0%));
   transform-origin: center;
-  transform: scale(var(--banner-zoom-desktop, 1));
+  transform: translateX(var(--banner-pan-x-desktop, 0%)) scale(var(--banner-zoom-desktop, 1));
 }
 @media (max-width: 540px) {
   .hero__slide .hero__bg,
   .hero__slide.is-active .hero__bg {
     object-position: 50% calc(50% + var(--banner-y-mobile, 0%));
-    transform: scale(var(--banner-zoom-mobile, 1));
+    transform: translateX(var(--banner-pan-x-mobile, 0%)) scale(var(--banner-zoom-mobile, 1));
   }
   .promos .admin-banner-promo .admin-banner-promo__image {
     object-position: 50% calc(50% + var(--banner-y-mobile, 0%));
-    transform: scale(var(--banner-zoom-mobile, 1));
+    transform: translateX(var(--banner-pan-x-mobile, 0%)) scale(var(--banner-zoom-mobile, 1));
   }
 }

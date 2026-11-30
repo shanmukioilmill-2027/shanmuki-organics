@@ -3597,7 +3597,7 @@
     return {
       fit: 'cover',
       zoom: bounded(value.zoom, 1, 1, 2),
-      x: 0,
+      x: bounded(value.x, 0, -50, 50),
       y: bounded(value.y, 0, -50, 50)
     };
   }
@@ -3667,13 +3667,14 @@
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
         '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-placement="' + escHtml(placement) + '" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
         '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">Image fills this banner area without stretching. Drag the photo up or down, or use the sliders below. Desktop and mobile preview shapes match their banner areas.</p>' +
+        '<p class="banner-position-editor__tip">Image fills the frame without stretching. Drag to adjust ' + (placement === 'sidebar' ? 'Up / Down' : 'Left / Right and Up / Down') + '. Desktop and mobile settings are separate.</p>' +
         '<div class="banner-position-editor__fields">' +
         '<label>Display Mode<div class="banner-position-editor__mode">Full Width — No Stretch</div></label>' +
         '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="5" value="100"></label>' +
+        (placement !== 'sidebar' ? '<label class="banner-position-editor__field--span2">Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' : '') +
         '<label class="banner-position-editor__field--span2">Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">Desktop and mobile settings save separately. Zoom and vertical position are applied to this banner on the storefront after Save.</p>' +
+        '<p class="banner-position-editor__tip">' + (placement === 'sidebar' ? 'Desktop and mobile settings save separately.' : 'Left / Right automatically sets 125% image size if needed to avoid empty edges. Drag both directions or use the sliders.') + ' Save to publish both desktop and mobile positions.</p>' +
         '</div>') +
       '</div>' +
       '</div>';
@@ -3744,7 +3745,9 @@
     var stage = modal.querySelector('#bAlignStage');
     var img = modal.querySelector('#bAlignImage');
     var zoom = modal.querySelector('#bAlignZoom');
+    var x = modal.querySelector('#bAlignX');
     var y = modal.querySelector('#bAlignY');
+    var canMoveX = stage.getAttribute('data-placement') !== 'sidebar';
     var tabs = modal.querySelectorAll('[data-banner-device]');
     var dragging = null;
     function paint() {
@@ -3752,10 +3755,15 @@
       stage.setAttribute('data-device', device);
       img.style.objectFit = 'cover';
       img.style.objectPosition = '50% ' + (50 + v.y) + '%';
-      img.style.transform = 'scale(' + v.zoom + ')';
+      // The photo remains cover-fitted. Horizontal pan only uses the extra width from zoom;
+      // full content never slides out far enough to reveal blank side edges.
+      var panX = canMoveX ? v.x * (v.zoom - 1) : 0;
+      img.style.transform = 'translateX(' + panX + '%) scale(' + v.zoom + ')';
       zoom.value = String(Math.round(v.zoom * 100));
+      if (x) x.value = String(v.x);
       y.value = String(v.y);
       modal.querySelector('#bAlignZoomValue').textContent = Math.round(v.zoom * 100) + '%';
+      if (x) modal.querySelector('#bAlignXValue').textContent = v.x + '%';
       modal.querySelector('#bAlignYValue').textContent = v.y + '%';
       Array.prototype.forEach.call(tabs, function (tab) {
         var active = tab.getAttribute('data-banner-device') === device;
@@ -3767,6 +3775,12 @@
       tab.addEventListener('click', function () { device = tab.getAttribute('data-banner-device'); paint(); });
     });
     zoom.addEventListener('input', function () { settings[device].zoom = Number(zoom.value) / 100; paint(); });
+    if (x) x.addEventListener('input', function () {
+      var v = settings[device];
+      v.x = Number(x.value);
+      if (v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
+      paint();
+    });
     y.addEventListener('input', function () { settings[device].y = Number(y.value); paint(); });
     modal.querySelector('#bAlignReset').addEventListener('click', function () {
       settings[device] = bannerImageView(null); paint();
@@ -3774,7 +3788,8 @@
     stage.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
       event.preventDefault();
-      dragging = { id: event.pointerId, clientY: event.clientY, y: settings[device].y, device: device };
+      dragging = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY,
+        x: settings[device].x, y: settings[device].y, device: device };
       stage.setPointerCapture(event.pointerId);
       stage.classList.add('is-dragging');
     });
@@ -3783,6 +3798,10 @@
       var bounds = stage.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       var v = settings[dragging.device];
+      if (canMoveX) {
+        v.x = Math.max(-50, Math.min(50, Math.round(dragging.x + (event.clientX - dragging.clientX) / bounds.width * 100)));
+        if (v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
+      }
       v.y = Math.max(-50, Math.min(50, Math.round(dragging.y + (event.clientY - dragging.clientY) / bounds.height * 100)));
       paint();
     });
