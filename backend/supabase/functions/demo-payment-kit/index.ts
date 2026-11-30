@@ -544,7 +544,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         if (typeof v !== 'number' || !Number.isFinite(v) || !Number.isInteger(v) || v < min || v > max) return null;
         return v;
       }
-      const scale = alignValue(align?.scale, 50, 160, 100);
+      const scale = alignValue(align?.scale, 1, 160, 100);
       const x = alignValue(align?.x, -50, 50, 0);
       const y = alignValue(align?.y, -50, 50, 0);
       if (scale === null || x === null || y === null) return reply({ error: 'Category image alignment out of range' }, 400, cors);

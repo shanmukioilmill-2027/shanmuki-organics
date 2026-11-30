@@ -550,7 +550,7 @@
       n = Number(n);
       return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;
     }
-    return { scale:clamp(v.scale,50,160,100),x:clamp(v.x,-50,50,0),y:clamp(v.y,-50,50,0) };
+    return { scale:clamp(v.scale,1,160,100),x:clamp(v.x,-50,50,0),y:clamp(v.y,-50,50,0) };
   }
   function categoryImageTransform(v) {
     var a = categoryAlignment(v);
@@ -670,7 +670,7 @@
    * new storefront 0.9 * sliderSize inner-photo rendering. 50% then
    * filled the Admin circle but shrank the same photo to 45% in storefront.
    * This function is the SINGLE source of truth for both views.
-   * Slider minimum 50 = minimum zoom needed to cover the fixed circle.
+   * 50% is the smallest legacy fill; 1%-49% zooms out within the same fixed circle.
    * No inner round photo, duplicate image, blur, or change to the original file.
    */
   function fitCategoryImage(img, alignment, circle) {
@@ -699,22 +699,25 @@
     var iw = img.naturalWidth, ih = img.naturalHeight;
     var w, h, left, top;
     if (circle) {
-      // Cover fit at the MINIMUM zoom (50). Every subsequent slider point
-      // zooms only the photo; the outer white circle stays the same size.
-      // Aspect-ratio remains intact in both Admin (large) and Frontend (small).
+      // Preserve all saved 50%-160% alignments precisely. Below 50%, shrink
+      // the photo within the white circle without altering the frame or file.
       var cover = Math.max(frameW / iw, frameH / ih);
-      var zoom = 1 + (a.scale - 50) * (0.58 / 110);
+      var zoom = a.scale < 50
+        ? a.scale / 50
+        : 1 + (a.scale - 50) * (0.58 / 110);
       w = iw * cover * zoom;
       h = ih * cover * zoom;
-      var rangeX = Math.max(0, w - frameW);
-      var rangeY = Math.max(0, h - frameH);
-      // x/y are percentages of available crop travel, not circle movement.
-      left = (frameW - w) / 2 + (a.x / 50) * rangeX / 2;
-      top = (frameH - h) / 2 + (a.y / 50) * rangeY / 2;
+      // Travel also works when the photo is smaller than the frame.
+      var travelX = Math.abs(w - frameW);
+      var travelY = Math.abs(h - frameH);
+      left = (frameW - w) / 2 + (a.x / 50) * travelX / 2;
+      top = (frameH - h) / 2 + (a.y / 50) * travelY / 2;
     } else {
       // Non-circular category cards retain the existing contain behavior.
       var base = Math.min(frameW * 0.96 / iw, frameH * 0.96 / ih);
-      var factor = 0.55 + (a.scale - 50) * 0.45 / 110;
+      var factor = a.scale < 50
+        ? 0.55 * a.scale / 50
+        : 0.55 + (a.scale - 50) * 0.45 / 110;
       w = iw * base * factor;
       h = ih * base * factor;
       left = (frameW - w) / 2 + (frameW - w) / 2 * a.x / 50;
@@ -745,9 +748,9 @@
     img.style.pointerEvents = 'none';
     img.style.userSelect = 'none';
     img.style.transition = 'none';
-    img.dataset.categoryPhotoRenderer = 'v9';
+    img.dataset.categoryPhotoRenderer = 'v10';
   }
-  window.SITE.categoryPhotoRendererVersion = 'v9-fixed-frame-20261127';
+  window.SITE.categoryPhotoRendererVersion = 'v10-zoom-1-20261130';
   window.SITE.fitCategoryImage = fitCategoryImage;
   window.SITE.categoryImageTransform = categoryImageTransform;
   window.SITE.loadCatalog = function () {

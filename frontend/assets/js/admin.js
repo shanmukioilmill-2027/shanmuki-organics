@@ -2197,7 +2197,7 @@
       n = Number(n);
       return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
     }
-    return { scale: bound(value.scale, 50, 160, 100), x: bound(value.x, -50, 50, 0), y: bound(value.y, -50, 50, 0) };
+    return { scale: bound(value.scale, 1, 160, 100), x: bound(value.x, -50, 50, 0), y: bound(value.y, -50, 50, 0) };
   }
   function categoryImageTransform(value) {
     var a = safeCategoryAlignment(value);
@@ -2505,13 +2505,18 @@
       layer.innerHTML =
         '<div style="background:#fff;border-radius:14px;max-width:940px;width:100%;max-height:95vh;overflow:auto;padding:20px;box-shadow:0 20px 70px #0005">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><h3 style="margin:0;font-size:20px">Category Image Alignment</h3><button type="button" data-cat-align-cancel aria-label="Close" style="font-size:24px;border:0;background:transparent;cursor:pointer">×</button></div>' +
-          '<p style="margin:0 0 12px;color:#647468;font-size:13px">Fixed Circle Frame (v9): The border and circle never move or resize. Drag or adjust the sliders to move and zoom ONLY the photo behind the fixed circular mask. 50% = minimum fill zoom. Apply Alignment, then Save.</p>' +
+          '<p style="margin:0 0 12px;color:#647468;font-size:13px">Fixed Circle Frame (v9): The border and circle never move or resize. Drag or adjust the sliders to move and zoom ONLY the photo behind the fixed circular mask. 1%–160% image size (50% fills the circle). Pick 1%, 3%, 5%, 10% or enter any number. Apply Alignment, then Save.</p>' +
           '<div style="text-align:center;font-size:12px;font-weight:600;color:#526c56;margin-bottom:8px">Fixed outer circle — only PHOTO can zoom / move (v9)</div>' +
           '<div data-cat-align-stage data-category-fixed-frame style="position:relative;isolation:isolate;contain:layout paint;background:#fff;overflow:hidden;border-radius:50%;width:min(100%,420px);aspect-ratio:1/1;margin:0 auto;cursor:grab;touch-action:none;user-select:none;box-shadow:0 0 0 1px #d7e2d4"><img data-cat-align-image src="' + escHtml(imgUrl) + '" alt="Photo moving inside fixed circular frame" draggable="false" style="position:absolute;display:block;pointer-events:none;user-select:none;max-width:none;max-height:none;border-radius:0;transform:none;object-fit:fill"><span data-cat-align-fixed-ring aria-hidden="true" style="position:absolute;inset:0;z-index:3;border-radius:50%;box-shadow:inset 0 0 0 1px #d7e2d4;pointer-events:none"></span></div>' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0">' +
-            '<label style="display:grid;gap:6px;font-size:13px">Image Size <output data-cat-align-scale-label></output><input data-cat-align-scale type="range" min="50" max="160" step="1"></label>' +
+            '<label style="display:grid;gap:6px;font-size:13px">Image Size <output data-cat-align-scale-label></output><input data-cat-align-scale type="range" min="1" max="160" step="1" aria-label="Category image size slider"></label>' +
             '<label style="display:grid;gap:6px;font-size:13px">Left / Right <output data-cat-align-x-label></output><input data-cat-align-x type="range" min="-50" max="50" step="1"></label>' +
             '<label style="display:grid;gap:6px;font-size:13px">Up / Down <output data-cat-align-y-label></output><input data-cat-align-y type="range" min="-50" max="50" step="1"></label>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-5px 0 15px;font-size:13px">' +
+            '<label for="catAlignmentSizeNumber">Size %</label><input id="catAlignmentSizeNumber" data-cat-align-size-number type="number" min="1" max="160" step="1" inputmode="numeric" style="width:74px;padding:7px;border:1px solid #b8c9b6;border-radius:6px">' +
+            '<span style="color:#647468">Quick sizes:</span>' +
+            [1, 3, 5, 10, 25, 50, 100].map(function (size) { return '<button type="button" data-cat-align-zoom="' + size + '" aria-label="Set image size to ' + size + ' percent" style="background:#fff;border:1px solid #b8c9b6;border-radius:6px;padding:6px 9px;cursor:pointer">' + size + '%</button>'; }).join('') +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button type="button" data-cat-align-reset style="background:#fff;border:1px solid #b8c9b6;padding:9px 16px;border-radius:7px;cursor:pointer">Reset</button><button type="button" data-cat-align-cancel style="background:#fff;border:1px solid #b8c9b6;padding:9px 16px;border-radius:7px;cursor:pointer">Cancel</button><button type="button" data-cat-align-apply style="background:#176b37;color:#fff;border:1px solid #176b37;padding:9px 16px;border-radius:7px;cursor:pointer">Apply Alignment</button></div>' +
           '<p style="margin:10px 0 0;font-size:12px;color:#647468">After Apply Alignment, click the original Edit Category form’s Save button to publish.</p>' +
@@ -2520,14 +2525,15 @@
       var stage = layer.querySelector('[data-cat-align-stage]');
       // Do not transform or resize stage: it is the immovable circular clipping frame.
       stage.style.transform = 'none';
-      if (!SITE || SITE.categoryPhotoRendererVersion !== 'v9-fixed-frame-20261127') {
+      if (!SITE || SITE.categoryPhotoRendererVersion !== 'v10-zoom-1-20261130') {
         var message = document.createElement('p');
         message.style.cssText = 'color:#b42318;background:#fff2f0;padding:9px;border-radius:6px;margin:6px 0';
-        message.textContent = 'Category preview version mismatch. Refresh this Admin page and verify data.js/admin.js have both been deployed (v9).';
+        message.textContent = 'Category preview version mismatch. Refresh this Admin page and verify data.js/admin.js have both been deployed (v10).';
         layer.querySelector('[data-cat-align-stage]').parentElement.insertBefore(message, layer.querySelector('[data-cat-align-stage]'));
       }
       var image = layer.querySelector('[data-cat-align-image]');
       var s = layer.querySelector('[data-cat-align-scale]');
+      var sizeNumber = layer.querySelector('[data-cat-align-size-number]');
       var x = layer.querySelector('[data-cat-align-x]');
       var y = layer.querySelector('[data-cat-align-y]');
       function paint() {
@@ -2535,6 +2541,13 @@
           SITE.fitCategoryImage(image, alignment, true);
         }
         s.value = alignment.scale;
+        sizeNumber.value = alignment.scale;
+        layer.querySelectorAll('[data-cat-align-zoom]').forEach(function (button) {
+          var selected = Number(button.dataset.catAlignZoom) === alignment.scale;
+          button.setAttribute('aria-pressed', String(selected));
+          button.style.background = selected ? '#176b37' : '#fff';
+          button.style.color = selected ? '#fff' : '#23352a';
+        });
         x.value = alignment.x;
         y.value = alignment.y;
         layer.querySelector('[data-cat-align-scale-label]').textContent = alignment.scale + '%';
@@ -2551,6 +2564,8 @@
       document.addEventListener('keydown', onEscape, true);
       layer.addEventListener('click', function (event) {
         if (event.target === layer || event.target.closest('[data-cat-align-cancel]')) { close(); return; }
+        var quickSize = event.target.closest('[data-cat-align-zoom]');
+        if (quickSize) { setScale(quickSize.dataset.catAlignZoom); return; }
         if (event.target.closest('[data-cat-align-reset]')) { alignment = { scale:100, x:0, y:0 }; paint(); return; }
         if (event.target.closest('[data-cat-align-apply]')) {
           if (hiddenInput.value !== imgUrl) { close(); return; } // stale image guard
@@ -2567,7 +2582,17 @@
         categoryPreviewResizeObserver = new ResizeObserver(paint);
         categoryPreviewResizeObserver.observe(stage);
       }
-      s.addEventListener('input', function () { alignment = safeCategoryAlignment({scale:s.value,x:alignment.x,y:alignment.y}); paint(); });
+      function setScale(value) {
+        alignment = safeCategoryAlignment({ scale:value, x:alignment.x, y:alignment.y });
+        paint();
+      }
+      s.addEventListener('input', function () { setScale(s.value); });
+      sizeNumber.addEventListener('input', function () {
+        if (sizeNumber.value === '' || !Number.isFinite(Number(sizeNumber.value))) return;
+        // Avoid fighting the user while typing an out-of-range intermediate value.
+        if (Number(sizeNumber.value) >= 1 && Number(sizeNumber.value) <= 160) setScale(sizeNumber.value);
+      });
+      sizeNumber.addEventListener('change', function () { setScale(sizeNumber.value || alignment.scale); });
       x.addEventListener('input', function () { alignment = safeCategoryAlignment({scale:alignment.scale,x:x.value,y:alignment.y}); paint(); });
       y.addEventListener('input', function () { alignment = safeCategoryAlignment({scale:alignment.scale,x:alignment.x,y:y.value}); paint(); });
       var drag = null;
