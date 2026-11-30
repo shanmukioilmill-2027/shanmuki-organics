@@ -3650,31 +3650,31 @@
       '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#92a096" stroke-width="1.5" style="margin-bottom:6px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>' +
       '<p style="margin:0;font-size:14px;font-weight:600;color:#4a5548">Click to upload or drag & drop</p>' +
       '<p style="margin:4px 0 0;font-size:12px;color:#92a096">PNG, JPG up to 5MB · ' +
-      (placement === 'sidebar' ? 'Below Featured: upload a wide photo; choose Fit (no crop) or Fill. Size: 192px desktop / 140px mobile.' :
-        'Hero: 1600×640px recommended. Keep important content centered for mobile.') + '</p>' +
+      (placement === 'sidebar' ? 'Below Featured: wide photo, 192px desktop / 140px mobile.' :
+        placement === 'hero' ? 'Hero: 1600×640px recommended; preview and adjust desktop/mobile separately.' :
+        'Promo: image fills the promotional card without stretching; preview desktop/mobile separately.') + '</p>' +
       '</div>' +
       '<div id="bImgPreview" class="img-preview"' + (!b.image ? ' style="display:none"' : '') + '>' +
-      '<img id="bImgThumb" src="' + escHtml(b.image || '') + '" title="Double-click to adjust the image position" style="max-height:140px;border-radius:8px;object-fit:cover;cursor:' + (placement === 'sidebar' ? 'zoom-in' : 'default') + '">' +
+      '<img id="bImgThumb" src="' + escHtml(b.image || '') + '" title="Double-click to adjust the image position" style="max-height:140px;border-radius:8px;object-fit:cover;cursor:zoom-in">' +
       '<span id="bImgInfo" style="font-size:12px;color:#6f7d72;margin-top:6px">Current image</span>' +
       '<button type="button" id="bImgRemove" class="btn-sm btn-sm--danger" style="margin-top:8px">Remove Image</button>' +
       '</div>' +
-      (placement === 'sidebar' ?
-        '<div id="bAlignEditor" class="banner-position-editor"' + (!b.image ? ' hidden' : '') + '>' +
+      ('<div id="bAlignEditor" class="banner-position-editor" data-placement="' + escHtml(placement) + '"' + (!b.image ? ' hidden' : '') + '>' +
         '<div class="banner-position-editor__head"><strong>Image Size &amp; Position</strong>' +
         '<span>Preview updates immediately. Save to publish on the website.</span></div>' +
         '<div class="banner-position-editor__tabs" role="tablist" aria-label="Banner preview device">' +
         '<button type="button" class="is-active" data-banner-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
-        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
+        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-placement="' + escHtml(placement) + '" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
         '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">The banner always fills the full width without stretching. Move the photo up or down inside the fixed banner frame.</p>' +
+        '<p class="banner-position-editor__tip">Image fills this banner area without stretching. Drag the photo up or down, or use the sliders below. Desktop and mobile preview shapes match their banner areas.</p>' +
         '<div class="banner-position-editor__fields">' +
         '<label>Display Mode<div class="banner-position-editor__mode">Full Width — No Stretch</div></label>' +
         '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="5" value="100"></label>' +
         '<label class="banner-position-editor__field--span2">Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">Desktop and mobile settings are separate. At 100% the photo fills the full width; increase Image Size to zoom in, then move Up / Down to choose the visible area.</p>' +
-        '</div>' : '') +
+        '<p class="banner-position-editor__tip">Desktop and mobile settings save separately. Zoom and vertical position are applied to this banner on the storefront after Save.</p>' +
+        '</div>') +
       '</div>' +
       '</div>';
   }
@@ -3690,7 +3690,7 @@
     var editor = modal.querySelector('#bAlignEditor');
     var editorPreview = modal.querySelector('#bAlignImage');
     if (editor) {
-      initBelowFeaturedImageEditor(modal, previousBanner && previousBanner.image_settings);
+      initBannerImageEditor(modal, previousBanner && previousBanner.image_settings);
       thumb.addEventListener('dblclick', function () {
         editor.hidden = false;
         editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3737,7 +3737,7 @@
     });
   }
 
-  function initBelowFeaturedImageEditor(modal, original) {
+  function initBannerImageEditor(modal, original) {
     var settings = bannerImageSettings(original);
     modal._bannerImageSettings = settings;
     var device = 'desktop';
@@ -3808,8 +3808,7 @@
       position: modal.querySelector('#bPosition').value,
       order: parseInt(modal.querySelector('#bOrder').value) || 1,
       active: modal.querySelector('#bActive').checked,
-      image_settings: modal.querySelector('#bPosition').value === 'sidebar' ?
-        bannerImageSettings(modal._bannerImageSettings) : {}
+      image_settings: bannerImageSettings(modal._bannerImageSettings)
     };
   }
 
@@ -3848,9 +3847,9 @@
       return bannerApi('upsert', { banner: {
         slug: banner.id, title: banner.title, link: banner.link, image: banner.image,
         position: banner.position, order: banner.order, active: banner.active,
-        image_settings: banner.position === 'sidebar' ? banner.image_settings : {}
+        image_settings: banner.image_settings
       } }).then(function () {
-        if (banner.position !== 'sidebar') return;
+        // Confirm hero, promo and below-featured settings are all persisted.
         // Old Edge Functions silently ignore unknown settings. Check persistence
         // before reporting success rather than showing a misleading Saved toast.
         return bannerApi('list').then(function (result) {

@@ -1193,7 +1193,10 @@
           slide.className = 'hero__slide' + (index === 0 ? ' is-active' : '');
           slide.setAttribute('data-slide', String(index));
           var bg = slide.querySelector('.hero__bg');
-          if (bg) { bg.src = b.image; bg.alt = b.title || ''; bg.loading = index === 0 ? 'eager' : 'lazy'; }
+          if (bg) {
+            bg.src = b.image; bg.alt = b.title || ''; bg.loading = index === 0 ? 'eager' : 'lazy';
+            bg.setAttribute('style', bannerImageStyle(b));
+          }
           var title = slide.querySelector('.hero__title');
           if (title) {
             // Keep original Tamil subheading and original hero styling.
@@ -1227,7 +1230,7 @@
           var colors = ['promo--dark', 'promo--cream', 'promo--light'];
           return '<a class="promo admin-banner-promo ' + colors[index % colors.length] +
             '" href="' + esc(bannerHref(b.link)) + '">' +
-            '<img class="admin-banner-promo__image" src="' + esc(b.image) + '" alt="' + esc(b.title) + '" loading="lazy">' +
+            '<img class="admin-banner-promo__image" src="' + esc(b.image) + '" alt="' + esc(b.title) + '" style="' + bannerImageStyle(b) + '" loading="lazy">' +
             '<span class="admin-banner-promo__shade"></span><span class="admin-banner-promo__title">' + esc(b.title) + '</span></a>';
         }).join('');
         if (promoSection) { promoSection.style.display = promos.length ? '' : 'none'; promoSection.style.visibility = 'visible'; }

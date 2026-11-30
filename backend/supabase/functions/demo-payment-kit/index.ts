@@ -154,7 +154,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
             !validImage(b.image) || !validLink(b.link) || !['hero', 'promo', 'sidebar'].includes(position) ||
             !Number.isInteger(order) || order < 1 || order > 100 || typeof b.active !== 'boolean') return null;
         return { slug, title, link: b.link || '', image: b.image, position, order, active: b.active,
-          image_settings: position === 'sidebar' ? imageSettings : {},
+          image_settings: imageSettings,
           updated_at: new Date().toISOString() };
       };
       if (body.action === 'upsert') {
