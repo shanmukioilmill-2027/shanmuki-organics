@@ -3594,14 +3594,11 @@
       var n = typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
       return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
     }
-    // Legacy 'contain' / narrow-photo settings had a different scale meaning.
-    // The banner now uses undistorted 'cover': minimum zoom is always 100%.
-    var modern = value.fit === 'cover';
     return {
       fit: 'cover',
-      zoom: modern ? bounded(value.zoom, 1, 1, 2) : 1,
-      x: modern ? bounded(value.x, 0, -50, 50) : 0,
-      y: modern ? bounded(value.y, 0, -50, 50) : 0
+      zoom: bounded(value.zoom, 1, 1, 2),
+      x: 0,
+      y: bounded(value.y, 0, -50, 50)
     };
   }
   function bannerImageSettings(raw) {
@@ -3653,7 +3650,7 @@
       '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#92a096" stroke-width="1.5" style="margin-bottom:6px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>' +
       '<p style="margin:0;font-size:14px;font-weight:600;color:#4a5548">Click to upload or drag & drop</p>' +
       '<p style="margin:4px 0 0;font-size:12px;color:#92a096">PNG, JPG up to 5MB · ' +
-      (placement === 'sidebar' ? 'Below Featured: 192px desktop / 140px mobile. Image keeps its original proportions, filling the width without blur. Adjust the visible crop by dragging.' :
+      (placement === 'sidebar' ? 'Below Featured: upload a wide photo; choose Fit (no crop) or Fill. Size: 192px desktop / 140px mobile.' :
         'Hero: 1600×640px recommended. Keep important content centered for mobile.') + '</p>' +
       '</div>' +
       '<div id="bImgPreview" class="img-preview"' + (!b.image ? ' style="display:none"' : '') + '>' +
@@ -3668,16 +3665,15 @@
         '<div class="banner-position-editor__tabs" role="tablist" aria-label="Banner preview device">' +
         '<button type="button" class="is-active" data-banner-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
-        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag the image to choose the visible portion of the banner" tabindex="0">' +
-        '<img id="bAlignImage" class="banner-position-editor__photo" src="' + escHtml(b.image || '') + '" alt="Full image banner preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">The preview matches the website banner. The photo keeps its natural proportions (no stretch or blur). Drag it up or down to choose which part appears; the short banner hides any image area outside its frame.</p>' +
+        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
+        '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
+        '<p class="banner-position-editor__tip">The banner always fills the full width without stretching. Move the photo up or down inside the fixed banner frame.</p>' +
         '<div class="banner-position-editor__fields">' +
-        '<label>Display Mode<span class="field-input banner-position-editor__mode">Fill Width — Original Proportions</span><input id="bAlignFit" type="hidden" value="cover"></label>' +
-        '<label>Image Size / Zoom <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="1" value="100"></label>' +
-        '<label>Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' +
-        '<label>Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
+        '<label>Display Mode<div class="banner-position-editor__mode">Full Width — No Stretch</div></label>' +
+        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="5" value="100"></label>' +
+        '<label class="banner-position-editor__field--span2">Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">At 100%, move up/down to choose the visible area. To move left/right, zoom above 100% if needed. The banner dimensions remain fixed; desktop and mobile positions are saved separately.</p>' +
+        '<p class="banner-position-editor__tip">Desktop and mobile settings are separate. At 100% the photo fills the full width; increase Image Size to zoom in, then move Up / Down to choose the visible area.</p>' +
         '</div>' : '') +
       '</div>' +
       '</div>';
@@ -3747,33 +3743,19 @@
     var device = 'desktop';
     var stage = modal.querySelector('#bAlignStage');
     var img = modal.querySelector('#bAlignImage');
-    var fit = modal.querySelector('#bAlignFit');
     var zoom = modal.querySelector('#bAlignZoom');
-    var x = modal.querySelector('#bAlignX');
     var y = modal.querySelector('#bAlignY');
     var tabs = modal.querySelectorAll('[data-banner-device]');
     var dragging = null;
     function paint() {
       var v = settings[device];
       stage.setAttribute('data-device', device);
-      // Match the storefront: cover preserves the original photo aspect ratio.
-      // Object-position selects the portion of the image visible in this frame;
-      // zoom scales around that same focal point without exposing empty edges.
-      var xPos = (v.x + 50) + '%', yPos = (v.y + 50) + '%';
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.left = '0';
-      img.style.top = '0';
       img.style.objectFit = 'cover';
-      img.style.objectPosition = xPos + ' ' + yPos;
-      img.style.transformOrigin = xPos + ' ' + yPos;
+      img.style.objectPosition = '50% ' + (50 + v.y) + '%';
       img.style.transform = 'scale(' + v.zoom + ')';
-      fit.value = 'cover';
       zoom.value = String(Math.round(v.zoom * 100));
-      x.value = String(v.x);
       y.value = String(v.y);
       modal.querySelector('#bAlignZoomValue').textContent = Math.round(v.zoom * 100) + '%';
-      modal.querySelector('#bAlignXValue').textContent = v.x + '%';
       modal.querySelector('#bAlignYValue').textContent = v.y + '%';
       Array.prototype.forEach.call(tabs, function (tab) {
         var active = tab.getAttribute('data-banner-device') === device;
@@ -3785,7 +3767,6 @@
       tab.addEventListener('click', function () { device = tab.getAttribute('data-banner-device'); paint(); });
     });
     zoom.addEventListener('input', function () { settings[device].zoom = Number(zoom.value) / 100; paint(); });
-    x.addEventListener('input', function () { settings[device].x = Number(x.value); paint(); });
     y.addEventListener('input', function () { settings[device].y = Number(y.value); paint(); });
     modal.querySelector('#bAlignReset').addEventListener('click', function () {
       settings[device] = bannerImageView(null); paint();
@@ -3793,8 +3774,7 @@
     stage.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
       event.preventDefault();
-      dragging = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY,
-        x: settings[device].x, y: settings[device].y, device: device };
+      dragging = { id: event.pointerId, clientY: event.clientY, y: settings[device].y, device: device };
       stage.setPointerCapture(event.pointerId);
       stage.classList.add('is-dragging');
     });
@@ -3803,16 +3783,7 @@
       var bounds = stage.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       var v = settings[dragging.device];
-      var nw = img.naturalWidth || bounds.width, nh = img.naturalHeight || bounds.height;
-      var cover = Math.max(bounds.width / nw, bounds.height / nh) * v.zoom;
-      var extraX = Math.max(0, nw * cover - bounds.width);
-      var extraY = Math.max(0, nh * cover - bounds.height);
-      // Increasing object-position moves the photo in the opposite direction.
-      // Guard empty overflow to avoid a jumping horizontal slider at 100%.
-      if (extraX > 1) v.x = Math.max(-50, Math.min(50,
-        Math.round(dragging.x - (event.clientX - dragging.clientX) / extraX * 100)));
-      if (extraY > 1) v.y = Math.max(-50, Math.min(50,
-        Math.round(dragging.y - (event.clientY - dragging.clientY) / extraY * 100)));
+      v.y = Math.max(-50, Math.min(50, Math.round(dragging.y + (event.clientY - dragging.clientY) / bounds.height * 100)));
       paint();
     });
     function endDrag(event) {

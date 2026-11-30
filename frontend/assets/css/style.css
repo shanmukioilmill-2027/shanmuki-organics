@@ -5232,38 +5232,27 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 }
 .below-featured-slider__track {
   display: flex;
-  /* The original slim banner size is fixed. */
-  width: 100%;
   height: 192px;
+  width: 100%;
   transition: transform .6s ease;
   will-change: transform;
 }
 .below-featured-slider__slide {
-  position: relative;
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
   min-width: 0;
   display: block;
   overflow: hidden;
-  background: #f5f2e8;
 }
-/* Below Featured banner: full-width cover without distortion or blur.
-   A source photo that is taller than this panoramic frame will have its top /
-   bottom outside the visible frame. Object-position + zoom select the focal crop. */
-.below-featured-slider__slide .below-featured-slider__photo {
+.below-featured-slider__slide img {
   display: block;
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
-  max-height: none;
   object-fit: cover;
-  object-position: var(--banner-position-x-desktop, 50%) var(--banner-position-y-desktop, 50%);
-  transform-origin: var(--banner-position-x-desktop, 50%) var(--banner-position-y-desktop, 50%);
+  object-position: 50% calc(50% + var(--banner-y-desktop, 0%));
+  transform-origin: center;
   transform: scale(var(--banner-zoom-desktop, 1));
-  pointer-events: none;
 }
 .below-featured-slider__arrow {
   position: absolute;
@@ -5312,9 +5301,9 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   .admin-banner-below-featured { padding-block: 12px; }
   .below-featured-slider { border-radius: 11px; }
   .below-featured-slider__track { height: 140px; }
-  .below-featured-slider__slide .below-featured-slider__photo {
-    object-position: var(--banner-position-x-mobile, 50%) var(--banner-position-y-mobile, 50%);
-    transform-origin: var(--banner-position-x-mobile, 50%) var(--banner-position-y-mobile, 50%);
+  .below-featured-slider__slide img {
+    object-fit: cover;
+    object-position: 50% calc(50% + var(--banner-y-mobile, 0%));
     transform: scale(var(--banner-zoom-mobile, 1));
   }
   .below-featured-slider__arrow { width: 30px; height: 30px; font-size: 16px; }

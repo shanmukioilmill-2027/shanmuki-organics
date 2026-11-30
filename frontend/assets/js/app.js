@@ -556,7 +556,7 @@
           const syncQVPhotoShape = function () {
             const ratio = qvMainImg.naturalHeight > 0
               ? qvMainImg.naturalWidth / qvMainImg.naturalHeight : 0;
-            qvMainImg.classList.toggle('so-qv-photo--square', ratio >= 0.58 && ratio <= 1.15);
+            qvMainImg.classList.toggle('so-qv-photo--square', ratio >= 0.76 && ratio <= 1.15);
           };
           qvMainImg.addEventListener('load', syncQVPhotoShape);
           if (qvMainImg.complete) syncQVPhotoShape();
@@ -1102,21 +1102,14 @@
         var n = typeof v === 'number' ? v : NaN;
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
-      // Older settings may be below 100% (previous contain/stretch modes).
-      // Upgrade them safely to a full-width undistorted image.
-      var modern = raw.fit === 'cover';
-      return { zoom: modern ? bound(raw.zoom, 1, 1, 2) : 1,
-        x: modern ? bound(raw.x, 0, -50, 50) : 0,
-        y: modern ? bound(raw.y, 0, -50, 50) : 0 };
+      return { fit: 'cover',
+        zoom: bound(raw.zoom, 1, 1, 2),
+        x: 0, y: bound(raw.y, 0, -50, 50) };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
-      function output(v, suffix) {
-        return '--banner-zoom-' + suffix + ':' + v.zoom + ';' +
-          '--banner-position-x-' + suffix + ':' + (v.x + 50) + '%;' +
-          '--banner-position-y-' + suffix + ':' + (v.y + 50) + '%;';
-      }
-      return output(d, 'desktop') + output(m, 'mobile');
+      return '--banner-zoom-desktop:' + d.zoom + ';--banner-y-desktop:' + d.y + '%;' +
+        '--banner-zoom-mobile:' + m.zoom + ';--banner-y-mobile:' + m.y + '%;';
     }
     function renderBelowFeatured(banners) {
       if (!sidebarZone || !belowTrack || !belowDots) return;
@@ -1134,7 +1127,7 @@
       belowTrack.innerHTML = banners.map(function (b, index) {
         return '<a class="below-featured-slider__slide" href="' + esc(bannerHref(b.link)) +
           '" aria-label="' + esc(b.title || 'View collection') + '">' +
-          '<img class="below-featured-slider__photo" src="' + esc(b.image) + '" alt="' + esc(b.title || '') +
+          '<img src="' + esc(b.image) + '" alt="' + esc(b.title || '') +
           '" style="' + bannerImageStyle(b) + '" loading="' + (index ? 'lazy' : 'eager') + '"></a>';
       }).join('');
       belowDots.innerHTML = banners.map(function (b, index) {
@@ -1142,6 +1135,7 @@
           '" data-below-dot="' + index + '" aria-label="Show banner ' + (index + 1) +
           ': ' + esc(b.title || 'Collection') + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>';
       }).join('');
+      belowTrack.style.transform = 'translateX(0%)';
       if (belowPrevious) belowPrevious.hidden = belowCount < 2;
       if (belowNext) belowNext.hidden = belowCount < 2;
       belowDots.hidden = belowCount < 2;
