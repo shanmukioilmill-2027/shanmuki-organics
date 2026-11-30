@@ -663,3 +663,30 @@ body[data-page="product"] .pdp-gallery__counter {
 @media (prefers-reduced-motion: reduce) {
   body[data-page="product"] .pdp-gallery__main > img.so-product-photo { transition: none; }
 }
+
+/* V30 — card second-photo preview, only when hovering the product IMAGE.
+   The next photo uses the same per-variant Desktop/Mobile admin alignment. */
+.so-exact-card__photo-link { position: absolute; }
+.so-exact-card__photo-link > img[data-so-card-image],
+.so-exact-card__photo-link > img[data-so-card-hover-image] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.so-exact-card__photo-link > img[data-so-card-hover-image] {
+  opacity: 0;
+  z-index: 1;
+  transition: opacity .24s ease-in-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .so-exact-card__photo-link:hover > img[data-so-card-hover-image].is-ready,
+  .so-exact-card__photo-link:focus-visible > img[data-so-card-hover-image].is-ready {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-exact-card__photo-link > img[data-so-card-hover-image] { transition: none; }
+}

@@ -919,13 +919,25 @@
       if (e.target.closest('[data-buynow]')) { A.Cart.add(p.slug, size, +q.value); location.href = 'checkout.html'; }
     });
 
-    // Hover magnifier for desktop pointers only. It is temporary and leaves
-    // saved per-variant/per-device zoom and positions untouched.
+    // Mouse magnifier belongs exclusively to the main PHOTO, not the gallery
+    // container or the overlaid Previous / Next controls. Clear zoom as soon
+    // as the pointer goes onto a control, even without leaving the gallery.
+    const clearGalleryZoom = function (gallery) {
+      if (!gallery) return;
+      gallery.classList.remove('is-zoomed');
+      gallery.style.removeProperty('--gallery-zoom-origin-x');
+      gallery.style.removeProperty('--gallery-zoom-origin-y');
+    };
     host.addEventListener('pointermove', function (event) {
       if (event.pointerType && event.pointerType !== 'mouse') return;
       if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       const gallery = event.target.closest('.pdp-gallery__main');
-      if (!gallery || !host.contains(gallery) || event.target.closest('.pdp-gallery__arrow')) return;
+      if (!gallery || !host.contains(gallery)) return;
+      const mainPhoto = gallery.querySelector(':scope > img.so-product-photo');
+      if (event.target !== mainPhoto) {
+        clearGalleryZoom(gallery);
+        return;
+      }
       const r = gallery.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const px = Math.max(0, Math.min(100, (event.clientX - r.left) / r.width * 100));
@@ -934,10 +946,18 @@
       gallery.style.setProperty('--gallery-zoom-origin-y', py + '%');
       gallery.classList.add('is-zoomed');
     });
+    host.addEventListener('pointerover', function (event) {
+      const control = event.target.closest('.pdp-gallery__arrow');
+      if (control) clearGalleryZoom(control.closest('.pdp-gallery__main'));
+    });
     host.addEventListener('pointerout', function (event) {
       const gallery = event.target.closest('.pdp-gallery__main');
-      if (!gallery || !host.contains(gallery) || gallery.contains(event.relatedTarget)) return;
-      gallery.classList.remove('is-zoomed');
+      if (!gallery || !host.contains(gallery)) return;
+      // Switching from the photo to an arrow counts as leaving the PHOTO.
+      const mainPhoto = gallery.querySelector(':scope > img.so-product-photo');
+      if (event.target === mainPhoto || !gallery.contains(event.relatedTarget)) {
+        clearGalleryZoom(gallery);
+      }
     });
 
     /* related rails */

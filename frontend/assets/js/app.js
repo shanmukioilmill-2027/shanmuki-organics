@@ -650,6 +650,20 @@
     const alignedPhotoStyle = hasSavedPhotoLayout
       ? ' style="left:50%;width:88% !important;overflow:hidden"' : '';
     const imageStyle = SITE.productPhotoStyle(p, p.unit, 0);
+    // Only use another photo belonging to this SAME pack size. Never switch a
+    // 200 ml card to a 1 L image just because another variant has more photos.
+    const groupedPhotos = p.variant_images && typeof p.variant_images === 'object' ? p.variant_images : {};
+    const sizedPhotos = Array.isArray(groupedPhotos[p.unit]) ? groupedPhotos[p.unit] : [];
+    const anySizedPhotos = Object.keys(groupedPhotos).some(function (key) {
+      return Array.isArray(groupedPhotos[key]) && groupedPhotos[key].length > 0;
+    });
+    const cardPhotos = anySizedPhotos ? sizedPhotos :
+      (Array.isArray(p.images) ? p.images : []);
+    const nextIndex = cardPhotos.findIndex(function (src) {
+      return typeof src === 'string' && src.trim() !== '' && src.trim() !== photo;
+    });
+    const hoverPhoto = nextIndex >= 0 ? cardPhotos[nextIndex].trim() : '';
+    const hoverPhotoStyle = hoverPhoto ? SITE.productPhotoStyle(p, p.unit, nextIndex) : '';
     const fallback = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36M22 65h36"/><path d="M40 48c-7 1-10 5-9 12 9 0 13-5 9-12zm0 0c6 1 11 6 10 12-7 0-12-4-10-12z"/></svg>';
     const frame = '<svg class="so-exact-card__frame" viewBox="0 0 1163 1080" preserveAspectRatio="none" aria-hidden="true"><path d="M 126 35 L 1026 35 C 1082 35 1127 80 1127 136 L 1127 958 L 433 958 L 357 1034 L 36 1034 L 36 136 C 36 80 81 35 126 35 Z"/></svg>';
     const heart = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42.5 6.9 26.8C-1.6 18.9 4 6.8 14.2 6.8c4.4 0 7.6 2.3 9.8 5.8 2.2-3.5 5.4-5.8 9.8-5.8 10.2 0 15.8 12.1 7.3 20L24 42.5Z"/></svg>';
@@ -660,6 +674,9 @@
       frame +
       '<a class="so-exact-card__photo-link' + (photo ? '' : ' is-broken') + '"' + alignedPhotoStyle + ' href="' + url + '" aria-label="View ' + esc(name) + '">' +
       (photo ? '<img class="so-product-photo" data-so-card-image src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy" style="' + imageStyle + '">' : '') +
+      // Crossfade only when there is a real second image for the selected pack.
+      // The original remains underneath and returns when the pointer leaves.
+      (hoverPhoto ? '<img class="so-product-photo so-exact-card__hover-image" data-so-card-hover-image src="' + esc(hoverPhoto) + '" alt="" aria-hidden="true" loading="lazy" style="' + hoverPhotoStyle + '">' : '') +
       '<span class="so-exact-card__fallback">' + fallback + '<span>Product photo coming soon</span></span></a>' +
       (badge ? '<span class="so-exact-card__discount' + (!p.stock ? ' so-exact-card__discount--out' : '') + '">' + esc(badge) + '</span>' : '') +
       '<button type="button" class="so-exact-card__wish" data-wish="' + slug + '" aria-label="Add ' + esc(name) + ' to wishlist">' + heart + '</button>' +
@@ -676,9 +693,22 @@
       '</article>';
   }
 
+  // Wait until the second card photo has loaded successfully to fade it in;
+  // a missing image must leave the original visible, without a broken icon.
+  document.addEventListener('load', function (event) {
+    const img = event.target;
+    if (img && img.matches && img.matches('img[data-so-card-hover-image]')) {
+      img.classList.add('is-ready');
+    }
+  }, true);
+
   // Broken private/removed image URLs should not expose broken-image glyphs.
   document.addEventListener('error', function (event) {
     const img = event.target;
+    if (img && img.matches && img.matches('img[data-so-card-hover-image]')) {
+      img.hidden = true; // keep the first uploaded photo on display
+      return;
+    }
     if (!img || !img.matches || !img.matches('img[data-so-card-image]')) return;
     const link = img.closest('.so-exact-card__photo-link');
     if (link) link.classList.add('is-broken');
