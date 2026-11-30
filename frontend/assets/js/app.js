@@ -777,17 +777,71 @@
     { key: 'contact', label: 'Contact Us', ta: 'தொடர்பு கொள்ள', href: 'contact.html' }
   ];
 
-  /* Products menu uses the exact same live catalog as Shop by Category.
-     It is rebuilt after the public Supabase categories have loaded. */
-  function megaProducts() {
-    var cats = Array.isArray(SITE.categories) ? SITE.categories.filter(function (c) {
+  /* Products navigation mirrors Admin > Categories using parent_slug.
+     Show main categories first and expand their live subcategories on click.
+     Missing/legacy parents are displayed as roots rather than hidden. */
+  function navCategoryTree() {
+    var all = Array.isArray(SITE.categories) ? SITE.categories.filter(function (c) {
       return c && c.slug && c.name;
     }) : [];
-    var links = cats.map(function (c) {
-      return '<a class="mega__category-link" href="products.html?cat=' + encodeURIComponent(String(c.slug)) + '">' +
-        '<b>' + esc(c.name) + '</b>' +
-        (c.ta ? '<span class="ta">' + esc(c.ta) + '</span>' : '') + '</a>';
-    }).join('');
+    var bySlug = new Map();
+    all.forEach(function (c) { if (!bySlug.has(String(c.slug))) bySlug.set(String(c.slug), c); });
+    var children = new Map();
+    var roots = [];
+    bySlug.forEach(function (c) {
+      var parent = c.parent_slug && String(c.parent_slug);
+      if (parent && parent !== String(c.slug) && bySlug.has(parent)) {
+        if (!children.has(parent)) children.set(parent, []);
+        children.get(parent).push(c);
+      } else roots.push(c);
+    });
+    // Guard against malformed legacy cycles so every category stays reachable.
+    if (!roots.length && bySlug.size) roots = Array.from(bySlug.values());
+    return { roots: roots, children: children, all: Array.from(bySlug.values()) };
+  }
+
+  function navCategoryName(c) {
+    return '<span class="so-nav-category-label"><b>' + esc(c.name) + '</b>' +
+      (c.ta ? '<span class="ta">' + esc(c.ta) + '</span>' : '') + '</span>';
+  }
+
+  function navCategoryNodes(tree, mobile) {
+    var rendered = new Set(), serial = 0;
+    function node(c, depth) {
+      if (rendered.has(String(c.slug))) return '';
+      rendered.add(String(c.slug));
+      var kids = (tree.children.get(String(c.slug)) || []).filter(function (child) {
+        return !rendered.has(String(child.slug));
+      });
+      var url = 'products.html?cat=' + encodeURIComponent(String(c.slug));
+      var cls = mobile ? 'so-drawer__cat' : 'mega__category-link';
+      if (!kids.length) {
+        return '<a class="' + cls + (mobile && depth ? ' so-drawer__cat--child' : '') +
+          '" href="' + url + '">' + navCategoryName(c) + '</a>';
+      }
+      var id = (mobile ? 'so-mobile-cat-' : 'so-desktop-cat-') + (++serial);
+      var toggleCls = mobile ? 'so-drawer__cat-toggle' : 'mega__category-toggle';
+      var groupCls = mobile ? 'so-drawer__cat-group' : 'mega__category-group';
+      var panelCls = mobile ? 'so-drawer__cat-children' : 'mega__category-children';
+      return '<div class="' + groupCls + '" data-nav-cat-node>' +
+        '<button type="button" class="' + toggleCls + '" data-nav-cat-toggle aria-expanded="false"' +
+        ' aria-controls="' + id + '" aria-label="Show subcategories of ' + esc(c.name) + '">' +
+        navCategoryName(c) + '<span class="so-nav-category-chevron" aria-hidden="true">' + ic('chevD') + '</span></button>' +
+        '<div class="' + panelCls + '" data-nav-cat-panel id="' + id + '" hidden>' +
+        '<a class="' + (mobile ? 'so-drawer__cat so-drawer__cat--child' : 'mega__subcategory-link') +
+        ' so-nav-category-view-all" href="' + url + '">View all ' + esc(c.name) + '</a>' +
+        kids.map(function (child) { return node(child, depth + 1); }).join('') +
+        '</div></div>';
+    }
+    var markup = tree.roots.map(function (c) { return node(c, 0); }).join('');
+    // Orphaned/cyclic legacy records remain accessible without infinite loops.
+    tree.all.forEach(function (c) { if (!rendered.has(String(c.slug))) markup += node(c, 0); });
+    return markup;
+  }
+
+  function megaProducts() {
+    var tree = navCategoryTree();
+    var links = navCategoryNodes(tree, false);
     return '<div class="mega mega--categories" id="products-category-dropdown" aria-label="Shop by Category">' +
       '<div class="mega__categories-heading"><h5>Shop by Category <span class="ta">வகைகளின் தேர்வு</span></h5>' +
       '<a class="mega__view-all" href="products.html">View All Products ' + ic('arrowR') + '</a></div>' +
@@ -806,13 +860,11 @@
     }).join('') + '</div>';
   }
 
-  /* Mobile navigation: categories are links into the live storefront catalog. */
+  /* Mobile drawer also presents main categories before nested subcategories. */
   function mobileCategoryLinks() {
+    var links = navCategoryNodes(navCategoryTree(), true);
     return '<a class="so-drawer__cat-all" href="products.html"><b>All Products</b><span>அனைத்து பொருட்கள்</span>' + ic('chevR') + '</a>' +
-      SITE.categories.map(function (c) {
-        return '<a class="so-drawer__cat" href="products.html?cat=' + encodeURIComponent(c.slug) + '">' +
-          '<span class="so-drawer__cat-label"><b>' + esc(c.name) + '</b><span>' + esc(c.ta || c.name) + '</span></span>' + ic('chevR') + '</a>';
-      }).join('');
+      (links || '<p class="so-drawer__categories-empty">No categories available</p>');
   }
 
   function headerHTML(active) {
@@ -1423,6 +1475,35 @@
       if (isMobile()) setCategories(categoryArea.hidden);
       else setDesktopCategories(!productItem.classList.contains('is-open'));
     }
+    // Nested category accordion (desktop mega + mobile drawer). Delegation
+    // keeps working after the public Supabase catalog refresh replaces markup.
+    nav.addEventListener('click', function (event) {
+      var toggle = event.target.closest('[data-nav-cat-toggle]');
+      if (!toggle || !nav.contains(toggle)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      var node = toggle.closest('[data-nav-cat-node]');
+      if (!node) return;
+      var panel = Array.prototype.find.call(node.children, function (child) {
+        return child.hasAttribute('data-nav-cat-panel');
+      });
+      if (!panel) return;
+      var open = panel.hidden;
+      // Keep one sibling submenu open at a time; leave other levels intact.
+      Array.prototype.forEach.call(node.parentElement.children, function (sibling) {
+        if (sibling === node || !sibling.hasAttribute('data-nav-cat-node')) return;
+        Array.prototype.forEach.call(sibling.querySelectorAll('[data-nav-cat-panel]'), function (other) { other.hidden = true; });
+        Array.prototype.forEach.call(sibling.querySelectorAll('[data-nav-cat-toggle]'), function (button) {
+          button.setAttribute('aria-expanded', 'false');
+          button.closest('[data-nav-cat-node]').classList.remove('is-expanded');
+        });
+      });
+      panel.hidden = !open;
+      node.classList.toggle('is-expanded', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' subcategories of ' +
+        (toggle.querySelector('b') ? toggle.querySelector('b').textContent : 'category'));
+    });
     if (productLink) productLink.addEventListener('click', toggleCategories);
     if (productToggle) productToggle.addEventListener('click', toggleCategories);
     document.addEventListener('click', function (event) {
