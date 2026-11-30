@@ -708,7 +708,32 @@
     const imageStyle = function (variant, index) {
       return SITE.productPhotoStyle(p, variant, index);
     };
+    // Gallery navigation follows the currently selected pack size. Do not
+    // pull photos from another variant (200 ml / 500 ml / 1 L, etc.).
+    let galleryIndex = 0;
+    const showGalleryImage = function (nextIndex) {
+      const photos = galleryForSize(size);
+      if (!photos.length) return;
+      galleryIndex = (nextIndex % photos.length + photos.length) % photos.length;
+      const gallery = host.querySelector('.gallery__main');
+      const main = gallery && gallery.querySelector('img.so-product-photo');
+      if (!main) return;
+      gallery.classList.remove('is-zoomed');
+      gallery.style.removeProperty('--gallery-zoom-origin-x');
+      gallery.style.removeProperty('--gallery-zoom-origin-y');
+      main.src = photos[galleryIndex];
+      main.style.cssText = imageStyle(size, galleryIndex);
+      main.alt = p.name + ' — ' + size + ' photo ' + (galleryIndex + 1) + ' of ' + photos.length;
+      host.querySelectorAll('.gallery__thumbs [data-thumb-index]').forEach(function (button) {
+        const selected = Number(button.getAttribute('data-thumb-index')) === galleryIndex;
+        button.classList.toggle('is-on', selected);
+        button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      const counter = gallery.querySelector('[data-gallery-count]');
+      if (counter) counter.textContent = (galleryIndex + 1) + ' / ' + photos.length;
+    };
     const draw = function () {
+      galleryIndex = 0;
       const gallerySrcs = galleryForSize(size);
       const hasMappedImages = p.variant_images && Object.keys(p.variant_images).some(function (key) {
         return Array.isArray(p.variant_images[key]) && p.variant_images[key].length;
@@ -719,10 +744,16 @@
       host.innerHTML =
         '<div class="pdp">' +
         /* gallery — only the product's uploaded images become thumbnails */
-        '<div><div class="gallery__main"><img class="so-product-photo" src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="' + imageStyle(size, 0) + '"></div>' +
+        '<div><div class="gallery__main pdp-gallery__main" aria-label="' + esc(p.name) + ' photos">' +
+        '<img class="so-product-photo" src="' + esc(mainImage) + '" alt="' + esc(p.name + ' — ' + size + ' photo 1') + '" style="' + imageStyle(size, 0) + '" draggable="false">' +
+        (gallerySrcs.length > 1 ?
+          '<button type="button" class="pdp-gallery__arrow pdp-gallery__arrow--prev" data-gallery-step="-1" aria-label="Previous product photo">' + ic('chevL') + '</button>' +
+          '<button type="button" class="pdp-gallery__arrow pdp-gallery__arrow--next" data-gallery-step="1" aria-label="Next product photo">' + ic('chevR') + '</button>' +
+          '<span class="pdp-gallery__counter" data-gallery-count aria-live="polite">1 / ' + gallerySrcs.length + '</span>' : '') +
+        '</div>' +
         (gallerySrcs.length ? '<div class="gallery__thumbs">' +
         gallerySrcs.map(function (src, i) {
-          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img class="so-product-photo" src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="' + imageStyle(size, i) + '"></button>';
+          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img class="so-product-photo" src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="' + imageStyle(size, i) + '"></button>';
         }).join('') + '</div>' : '') + '</div>' +
 
         /* main column */
@@ -877,21 +908,36 @@
     host.addEventListener('click', function (e) {
       const s = e.target.closest('[data-size]');
       if (s) { size = s.getAttribute('data-size'); draw(); return; }
+      const stepButton = e.target.closest('[data-gallery-step]');
+      if (stepButton) { showGalleryImage(galleryIndex + Number(stepButton.getAttribute('data-gallery-step'))); return; }
       const th = e.target.closest('[data-thumb]');
-      if (th) {
-        var imageEl = $('.gallery__main img');
-        if (imageEl) {
-          imageEl.src = th.getAttribute('data-thumb');
-          imageEl.style.cssText = imageStyle(size, Number(th.getAttribute('data-thumb-index')));
-        }
-        $$('.gallery__thumbs button').forEach(function (b) { b.classList.toggle('is-on', b === th); });
-        return;
-      }
+      if (th) { showGalleryImage(Number(th.getAttribute('data-thumb-index'))); return; }
       const q = $('[data-qty]');
       if (e.target.closest('[data-minus]')) { q.value = Math.max(1, +q.value - 1); return; }
       if (e.target.closest('[data-plus]')) { q.value = Math.min(99, +q.value + 1); return; }
       if (e.target.closest('[data-buy]')) { A.Cart.add(p.slug, size, +q.value); A.Drawer.open(); return; }
       if (e.target.closest('[data-buynow]')) { A.Cart.add(p.slug, size, +q.value); location.href = 'checkout.html'; }
+    });
+
+    // Hover magnifier for desktop pointers only. It is temporary and leaves
+    // saved per-variant/per-device zoom and positions untouched.
+    host.addEventListener('pointermove', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const gallery = event.target.closest('.pdp-gallery__main');
+      if (!gallery || !host.contains(gallery) || event.target.closest('.pdp-gallery__arrow')) return;
+      const r = gallery.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = Math.max(0, Math.min(100, (event.clientX - r.left) / r.width * 100));
+      const py = Math.max(0, Math.min(100, (event.clientY - r.top) / r.height * 100));
+      gallery.style.setProperty('--gallery-zoom-origin-x', px + '%');
+      gallery.style.setProperty('--gallery-zoom-origin-y', py + '%');
+      gallery.classList.add('is-zoomed');
+    });
+    host.addEventListener('pointerout', function (event) {
+      const gallery = event.target.closest('.pdp-gallery__main');
+      if (!gallery || !host.contains(gallery) || gallery.contains(event.relatedTarget)) return;
+      gallery.classList.remove('is-zoomed');
     });
 
     /* related rails */
