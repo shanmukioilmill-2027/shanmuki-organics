@@ -209,12 +209,11 @@
   .modal { width: calc(100vw - 24px); max-width: none; max-height: calc(100dvh - 28px); }
   .modal__in { grid-template-columns: 1fr; gap: 12px; padding: 15px; }
   .modal__in img { max-height: 220px; object-fit: contain; }
-  /* Quick View only: the generic 220px modal-image limit made tall oil
-     bottles tiny on phones. Give the photo the same generous portrait
-     presentation as desktop without stretching/cropping the uploaded photo.
-     This does not change product-details galleries or admin image settings. */
+  /* Mobile Quick View: enlarge the bottle by about 10% versus V6,
+     maintaining full-image visibility without cropping or stretching.
+     Keep desktop and product-detail gallery sizing unchanged. */
   .modal .so-qv-gallery__main {
-    height: min(110vw, 420px);
+    height: clamp(285px, 90vw, 370px);
     min-height: 0;
   }
   .modal .so-qv-gallery__main img {
