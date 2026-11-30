@@ -800,6 +800,42 @@
   window.SITE.categoryPhotoRendererVersion = 'v9-fixed-frame-20261127';
   window.SITE.fitCategoryImage = fitCategoryImage;
   window.SITE.categoryImageTransform = categoryImageTransform;
+  // Product ratings are calculated exclusively from APPROVED public customer
+  // reviews. This protects the storefront from stale cached aggregate fields if
+  // moderation has just changed a review status. RLS hides pending reviews.
+  async function readApprovedCustomerRatingTotals(client, productId) {
+    var totals = new Map();
+    // PostgREST pages results; never mistake its default 1000-row limit for
+    // the complete review count. A very large catalog falls back to the
+    // database-maintained products.rating/reviews_count aggregate instead.
+    var pageSize = 1000;
+    for (var page = 0; page < 20; page += 1) {
+      var query = client.from('reviews').select('product_id,rating').eq('approved', true);
+      if (productId) query = query.eq('product_id', productId);
+      var result = await query.order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(page * pageSize, (page + 1) * pageSize - 1);
+      if (result.error) throw result.error;
+      var reviews = result.data || [];
+      reviews.forEach(function (review) {
+        var id = review && String(review.product_id || '');
+        var stars = Number(review && review.rating);
+        if (!id || !Number.isFinite(stars) || stars < 1 || stars > 5) return;
+        var current = totals.get(id) || { sum: 0, count: 0 };
+        current.sum += stars;
+        current.count += 1;
+        totals.set(id, current);
+      });
+      if (reviews.length < pageSize) return totals;
+    }
+    throw new Error('Approved review count exceeds public-page reconciliation limit');
+  }
+  window.SITE.approvedRatingForProduct = async function (client, productId) {
+    var totals = await readApprovedCustomerRatingTotals(client, productId);
+    var stat = totals.get(String(productId));
+    return { rating: stat && stat.count ? Math.round(stat.sum / stat.count * 10) / 10 : 0,
+      reviews_count: stat ? stat.count : 0 };
+  };
   window.SITE.loadCatalog = function () {
     if (catalogPromise) return catalogPromise;
     catalogPromise = (async function () {
@@ -834,6 +870,22 @@
         return catalogProduct(r, i, categoryMap);
       }).filter(Boolean);
       if (!liveProducts.length) throw new Error('No usable products in public catalog.');
+      // Read only public approved-review ratings. These same values drive the
+      // numeric ★ badges on product cards, including newly approved reviews.
+      // If the review endpoint is temporarily unavailable, retain the genuine
+      // product aggregate fields rather than inventing any star rating.
+      try {
+        var totals = await readApprovedCustomerRatingTotals(client);
+        liveProducts.forEach(function (product) {
+          var stat = totals.get(String(product.dbId));
+          product.reviews = stat ? stat.count : 0;
+          product.rating = stat && stat.count
+            ? Math.round(stat.sum / stat.count * 10) / 10 : 0;
+        });
+      } catch (reviewError) {
+        console.warn('[SO] Approved rating reconciliation unavailable; using product aggregates.',
+          reviewError && reviewError.code || 'temporary error');
+      }
       // Mutate existing arrays so SITE.cat(), SITE.incat() and App references
       // continue to use the SAME catalogs. Never merge browser-local admin edits.
       categories.splice.apply(categories, [0, categories.length].concat(liveCategories));

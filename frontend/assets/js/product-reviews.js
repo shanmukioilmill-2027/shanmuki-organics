@@ -105,10 +105,19 @@
       .eq('product_id', product.id).eq('approved', true)
       .order('created_at', {ascending:false}).limit(30);
     if (query.error) throw query.error;
-    // Refresh the aggregate in products, which only changes after approval.
-    var refreshed = await api.from('products').select('id,rating,reviews_count').eq('id', product.id).single();
-    if (refreshed.error) throw refreshed.error;
-    showResults(panel, refreshed.data, query.data || []);
+    // Use the same approved-only review average as Product Cards and Quick
+    // View, instead of an aggregate that may still be stale after moderation.
+    var summary;
+    if (window.SITE && typeof window.SITE.approvedRatingForProduct === 'function') {
+      try { summary = await window.SITE.approvedRatingForProduct(api, product.id); }
+      catch (err) { console.warn('[Customer Reviews] Approved totals unavailable; using product summary.'); }
+    }
+    if (!summary) {
+      var refreshed = await api.from('products').select('id,rating,reviews_count').eq('id', product.id).single();
+      if (refreshed.error) throw refreshed.error;
+      summary = refreshed.data;
+    }
+    showResults(panel, summary, query.data || []);
   }
 
   function bindForm(panel, api, product, user) {
