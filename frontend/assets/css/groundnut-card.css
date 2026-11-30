@@ -113,20 +113,22 @@
 .so-exact-card__wish.is-on svg { fill: currentColor; }
 .so-exact-card__wish:focus-visible,.so-exact-card__add:focus-visible,.so-exact-card__photo-link:focus-visible,
 .so-exact-card__name:focus-visible { outline:3px solid #ffb900;outline-offset:3px; }
+/* V33: readable approved-review badge, 3px in from the frame's green left edge. */
 .so-exact-card__rating {
   position:absolute; z-index:3;
-  left:9.45%; top:52.7%;
+  left:calc(3.1% + 3px); top:calc(52.7% - 14px);
   display:inline-flex;align-items:center;justify-content:center;
-  gap:1.10cqw;
-  min-width:16.45cqw;min-height:7.4cqw;
-  padding:.7cqw 1.7cqw;
+  gap:clamp(4px,1.15cqw,6px);
+  min-width:0;min-height:0;
+  padding:7px 10px;
   border-radius:999px;
-  background:white;color:#205b3a;
-  box-shadow:.9cqw 1.0cqw 1.1cqw rgba(22,77,32,.38);
-  font:700 4.15cqw/1 'Poppins',sans-serif;
+  background:#fff;color:#205b3a;
+  box-shadow:.9cqw 1.0cqw 1.1cqw rgba(22,77,32,.28);
+  font:750 clamp(16px,4.7cqw,21px)/1.1 'Poppins',sans-serif;
   white-space:nowrap;
 }
-.so-exact-card__rating svg { width:4.35cqw;height:4.35cqw;flex:none;fill:#ffb900; }
+.so-exact-card__rating svg { width:clamp(16px,4.7cqw,20px);height:clamp(16px,4.7cqw,20px);flex:none;fill:#ffb900; }
+.so-exact-card__review-count { font:650 clamp(12px,3.55cqw,15px)/1.1 'Poppins',sans-serif; color:#4b735a; margin-left:2px; }
 .so-exact-card__category {
   position:absolute;z-index:2;
   top:57.63%;right:4.25%;
@@ -305,14 +307,15 @@ html.lang-ta .so-exact-card__name.so-exact-card__ta { display:block;font-family:
     background: rgba(255,255,255,.7);
   }
   html body .so-exact-card__rating {
-    top: 52.5%; left: 7.5%;
+    top: calc(52.5% - 9cqw - 6px); left: calc(3.1% + 3px);
     gap: 3px;
     min-width: 0; min-height: 0;
-    padding: 4px 7px;
-    font-size: clamp(9px,2.9vw,12px);
+    padding: 5px 7px;
+    font-size: clamp(12px,3.15vw,15px);
     box-shadow: 1px 3px 7px rgba(22,77,32,.2);
   }
-  html body .so-exact-card__rating svg { width: 12px; height: 12px; }
+  html body .so-exact-card__rating svg { width: 13px; height: 13px; }
+  html body .so-exact-card__review-count { font-size: clamp(10px,2.75vw,12px); margin-left: 1px; }
   html body .so-exact-card__quick {
     display: inline-flex !important;
     right: 6.2%; bottom: 45%;
