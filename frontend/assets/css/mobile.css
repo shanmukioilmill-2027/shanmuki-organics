@@ -209,16 +209,24 @@
   .modal { width: calc(100vw - 24px); max-width: none; max-height: calc(100dvh - 28px); }
   .modal__in { grid-template-columns: 1fr; gap: 12px; padding: 15px; }
   .modal__in img { max-height: 220px; object-fit: contain; }
-  /* Mobile Quick View: show the complete bottle at a balanced size.
-     The former 420px image made the modal unnecessarily tall on phones.
-     Keep desktop and product-detail gallery sizing unchanged. */
+  /* Mobile Quick View: a large, scrollable product gallery. The old gallery
+     kept square product photos small even when the outer box grew. This portrait
+     viewport fills square/near-square photos vertically (trimming only their
+     side margins), while narrow portrait and wide photos keep object-fit:contain.
+     Desktop and full product-detail galleries are untouched. */
   .modal .so-qv-gallery__main {
-    height: clamp(330px, 94vw, 440px);
+    height: clamp(520px, 160vw, 680px);
     min-height: 0;
   }
   .modal .so-qv-gallery__main img {
     max-height: none;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+    object-position: center;
+  }
+  .modal .so-qv-gallery__main img.so-qv-photo--square {
+    object-fit: cover;
     object-position: center;
   }
   .auth-wrapper { padding: 24px 12px !important; }

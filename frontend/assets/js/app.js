@@ -548,6 +548,19 @@
           }).join('') + '</div>' +
           '<a class="linkish" href="product.html?p=' + encodeURIComponent(p.slug) +
           '">View full details →</a></div></div>';
+        // Only on narrow mobile screens, square/near-square source photos need
+        // their empty side margins trimmed to make the pack itself larger.
+        // Leave portrait/wide photos fully visible; never change admin zoom/position.
+        const qvMainImg = $('[data-qv-main-image]', Modal.el);
+        if (qvMainImg) {
+          const syncQVPhotoShape = function () {
+            const ratio = qvMainImg.naturalHeight > 0
+              ? qvMainImg.naturalWidth / qvMainImg.naturalHeight : 0;
+            qvMainImg.classList.toggle('so-qv-photo--square', ratio >= 0.76 && ratio <= 1.15);
+          };
+          qvMainImg.addEventListener('load', syncQVPhotoShape);
+          if (qvMainImg.complete) syncQVPhotoShape();
+        }
         Wish.sync();
       };
       render();
