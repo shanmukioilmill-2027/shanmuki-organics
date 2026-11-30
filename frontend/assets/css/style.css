@@ -5367,3 +5367,82 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
     transform: translateX(var(--banner-pan-x-mobile, 0%)) scale(var(--banner-zoom-mobile, 1));
   }
 }
+
+/* Products navigation: live Shop by Category menu (desktop).
+   Categories come from SITE.categories (public Supabase catalog), not a fixed list. */
+.masthead__in .mainnav__in .mega--categories {
+  top: 100%; /* no pointer gap between Products and its dropdown */
+  width: min(820px, calc(100vw - 450px));
+  min-width: min(620px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: min(68vh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 19px 22px 22px;
+  scrollbar-width: thin;
+}
+.navitem--drop.is-open > .mega--categories { display: grid; }
+.mega--categories .mega__categories-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.mega--categories .mega__categories-heading h5 {
+  font-family: var(--font-en);
+  color: var(--green-800);
+  letter-spacing: .3px;
+  text-transform: none;
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0;
+}
+.mega--categories .mega__categories-heading h5 .ta {
+  display: inline;
+  margin-left: 7px;
+  color: var(--tamil);
+  font-family: var(--font-ta);
+  font-weight: 500;
+  font-size: 12px;
+}
+.mega--categories .mega__view-all {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  color: var(--green-700);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mega--categories .mega__view-all svg { width: 15px; height: 15px; }
+.mega--categories .mega__categories-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  min-width: 0;
+}
+.mega--categories .mega__category-link {
+  min-width: 0;
+  padding: 11px 12px;
+  background: var(--cream-050, #fbfaf6);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.mega--categories .mega__category-link b { font-weight: 600; font-size: 13px; line-height: 1.4; }
+.mega--categories .mega__category-link .ta { margin-top: 3px; font-size: 11px; line-height: 1.4; }
+.mega--categories .mega__category-link:hover,
+.mega--categories .mega__category-link:focus-visible {
+  border-color: var(--green-500);
+  background: var(--green-050);
+}
+.mega--categories .mega__categories-empty { grid-column: 1 / -1; margin: 4px; color: var(--muted); }
+@media (min-width: 1181px) and (max-width: 1350px) {
+  .mega--categories .mega__categories-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}

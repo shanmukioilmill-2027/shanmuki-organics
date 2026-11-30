@@ -777,16 +777,23 @@
     { key: 'contact', label: 'Contact Us', ta: 'தொடர்பு கொள்ள', href: 'contact.html' }
   ];
 
+  /* Products menu uses the exact same live catalog as Shop by Category.
+     It is rebuilt after the public Supabase categories have loaded. */
   function megaProducts() {
-    const groups = [
-      ['Shop by need', [['Bestsellers', 'products.html?tag=bestseller', 'அதிகம் விற்பனையானவை'], ['New Arrivals', 'products.html?tag=new', 'புதிய வரவுகள்'], ['Combo & Gift Packs', 'products.html?q=combo', 'காம்போ பேக்குகள்'], ['Under ₹150', 'products.html?max=150', '₹150க்கு கீழ்']]],
-      ['Popular now', SITE.featured().slice(0, 5).map(function (p) { return [p.name, 'product.html?p=' + p.slug, p.ta]; })]
-    ];
-    return '<div class="mega">' + groups.map(function (g) {
-      return '<div class="mega__col"><h5>' + g[0] + '</h5>' + g[1].map(function (r) {
-        return '<a href="' + r[1] + '"><b>' + esc(r[0]) + '</b><span class="ta">' + esc(r[2]) + '</span></a>';
-      }).join('') + '</div>';
-    }).join('') + '</div>';
+    var cats = Array.isArray(SITE.categories) ? SITE.categories.filter(function (c) {
+      return c && c.slug && c.name;
+    }) : [];
+    var links = cats.map(function (c) {
+      return '<a class="mega__category-link" href="products.html?cat=' + encodeURIComponent(String(c.slug)) + '">' +
+        '<b>' + esc(c.name) + '</b>' +
+        (c.ta ? '<span class="ta">' + esc(c.ta) + '</span>' : '') + '</a>';
+    }).join('');
+    return '<div class="mega mega--categories" id="products-category-dropdown" aria-label="Shop by Category">' +
+      '<div class="mega__categories-heading"><h5>Shop by Category <span class="ta">வகைகளின் தேர்வு</span></h5>' +
+      '<a class="mega__view-all" href="products.html">View All Products ' + ic('arrowR') + '</a></div>' +
+      '<div class="mega__categories-list">' +
+      (links || '<p class="mega__categories-empty">No categories available</p>') +
+      '</div></div>';
   }
 
   function megaCats() {
@@ -835,7 +842,7 @@
       '<div class="mainnav__in">' +
       NAV.map(function (n) {
         return '<div class="navitem' + (n.key === active ? ' is-active' : '') + (n.drop ? ' navitem--drop' : '') + '">' +
-          '<a class="navlink" href="' + n.href + '"' + (n.key === 'products' ? ' data-mobile-products-link aria-expanded="false" aria-controls="so-drawer-categories"' : '') + '><b>' + n.label + '</b><span>' + n.ta + '</span></a>' +
+          '<a class="navlink" href="' + n.href + '"' + (n.key === 'products' ? ' data-mobile-products-link aria-haspopup="true" aria-expanded="false" aria-controls="so-drawer-categories products-category-dropdown"' : '') + '><b>' + n.label + '</b><span>' + n.ta + '</span></a>' +
           (n.key === 'products' ? '<button type="button" class="so-drawer__expand" data-mobile-products-toggle aria-controls="so-drawer-categories" aria-expanded="false" aria-label="Show product categories">' + ic('chevD') + '</button>' +
            '<div class="so-drawer__categories" id="so-drawer-categories" hidden>' + mobileCategoryLinks() + '</div>' : '') +
           (n.drop === 'products' ? megaProducts() : n.drop === 'cats' ? megaCats() : '') + '</div>';
@@ -1359,6 +1366,7 @@
     const productLink = nav.querySelector('[data-mobile-products-link]');
     const productToggle = nav.querySelector('[data-mobile-products-toggle]');
     const categoryArea = nav.querySelector('#so-drawer-categories');
+    const productItem = productLink && productLink.closest('.navitem');
     const scrim = document.createElement('div');
     scrim.className = 'so-drawer__scrim';
     scrim.setAttribute('aria-hidden', 'true');
@@ -1404,13 +1412,29 @@
 
     // Product row opens the category accordion on touchscreens. The first
     // submenu item (All Products) remains the direct catalogue link.
+    function setDesktopCategories(open) {
+      if (!productItem || !productLink) return;
+      productItem.classList.toggle('is-open', !!open);
+      if (!isMobile()) productLink.setAttribute('aria-expanded', String(!!open));
+    }
     function toggleCategories(e) {
-      if (!isMobile() || !categoryArea) return;
+      if (!categoryArea) return;
       e.preventDefault();
-      setCategories(categoryArea.hidden);
+      if (isMobile()) setCategories(categoryArea.hidden);
+      else setDesktopCategories(!productItem.classList.contains('is-open'));
     }
     if (productLink) productLink.addEventListener('click', toggleCategories);
     if (productToggle) productToggle.addEventListener('click', toggleCategories);
+    document.addEventListener('click', function (event) {
+      if (!isMobile() && productItem && !productItem.contains(event.target)) setDesktopCategories(false);
+    });
+    // Escape closes the desktop dropdown but keeps the main navigation usable.
+    document.addEventListener('keydown', function (event) {
+      if (!isMobile() && event.key === 'Escape' && productItem && productItem.classList.contains('is-open')) {
+        setDesktopCategories(false);
+        if (productLink) productLink.focus();
+      }
+    });
     if (closeButton) closeButton.addEventListener('click', function () { setOpen(false); });
     scrim.addEventListener('click', function () { setOpen(false); });
     button.addEventListener('click', function () { setOpen(!header.classList.contains('menu-open')); });
@@ -1429,7 +1453,10 @@
     nav.addEventListener('click', function (e) {
       if (e.target.closest('a') && !e.target.closest('[data-mobile-products-link]')) setOpen(false);
     });
-    window.addEventListener('resize', function () { if (!isMobile()) setOpen(false); });
+    window.addEventListener('resize', function () {
+      if (!isMobile()) setOpen(false);
+      else setDesktopCategories(false);
+    });
     if (isMobile()) {
       nav.inert = true;
       nav.setAttribute('aria-hidden', 'true');
@@ -1439,8 +1466,13 @@
     // loading; never need admin permissions to display public categories.
     if (typeof SITE.loadCatalog === 'function' && categoryArea) {
       SITE.loadCatalog().then(function () {
+        // Refresh BOTH menus from the same authoritative live category list.
         categoryArea.innerHTML = mobileCategoryLinks();
-      }).catch(function () { /* Keep bundled categories as fallback. */ });
+        if (productItem) {
+          var dropdown = productItem.querySelector('#products-category-dropdown');
+          if (dropdown) dropdown.outerHTML = megaProducts();
+        }
+      }).catch(function () { /* Keep bundled categories as offline fallback. */ });
     }
   }
 
