@@ -1102,22 +1102,21 @@
         var n = typeof v === 'number' ? v : NaN;
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
-      // Old V12 settings used 60% inside a very short crop frame, which made
-      // the whole image tiny. Reset that legacy size to 100% automatically.
-      var savedZoom = bound(raw.zoom, 1, .6, 1);
-      return { fit: 'contain', zoom: savedZoom < .8 ? 1 : savedZoom,
-        x: bound(raw.x, 0, -50, 50), y: bound(raw.y, 0, -50, 50) };
+      // Upgrade the old small `contain` photo to a full-width no-crop image.
+      var modern = raw.fit === 'cover';
+      return { zoom: modern ? bound(raw.zoom, 1, .8, 1) : 1,
+        x: modern ? bound(raw.x, 0, -50, 50) : 0,
+        y: modern ? bound(raw.y, 0, -50, 50) : 0 };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
-      // object-position supports panning in the photo's letterbox space even
-      // at 100%. Additional translation only uses spare zoom-out room.
-      return '--banner-zoom-desktop:' + d.zoom +
-        ';--banner-x-desktop:' + d.x + '%;--banner-y-desktop:' + d.y + '%;' +
-        '--banner-pan-x-desktop:' + (d.x * (1 - d.zoom)) + '%;--banner-pan-y-desktop:' + (d.y * (1 - d.zoom)) + '%;' +
-        '--banner-zoom-mobile:' + m.zoom +
-        ';--banner-x-mobile:' + m.x + '%;--banner-y-mobile:' + m.y + '%;' +
-        '--banner-pan-x-mobile:' + (m.x * (1 - m.zoom)) + '%;--banner-pan-y-mobile:' + (m.y * (1 - m.zoom)) + '%;';
+      function output(v, suffix) {
+        var size = v.zoom * 100, free = 100 - size;
+        return '--banner-size-' + suffix + ':' + size + '%;' +
+          '--banner-left-' + suffix + ':' + (free * (v.x + 50) / 100) + '%;' +
+          '--banner-top-' + suffix + ':' + (free * (v.y + 50) / 100) + '%;';
+      }
+      return output(d, 'desktop') + output(m, 'mobile');
     }
     function renderBelowFeatured(banners) {
       if (!sidebarZone || !belowTrack || !belowDots) return;
@@ -1135,7 +1134,6 @@
       belowTrack.innerHTML = banners.map(function (b, index) {
         return '<a class="below-featured-slider__slide" href="' + esc(bannerHref(b.link)) +
           '" aria-label="' + esc(b.title || 'View collection') + '">' +
-          '<img class="below-featured-slider__backdrop" src="' + esc(b.image) + '" alt="" aria-hidden="true" loading="' + (index ? 'lazy' : 'eager') + '">' +
           '<img class="below-featured-slider__photo" src="' + esc(b.image) + '" alt="' + esc(b.title || '') +
           '" style="' + bannerImageStyle(b) + '" loading="' + (index ? 'lazy' : 'eager') + '"></a>';
       }).join('');
