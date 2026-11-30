@@ -1012,10 +1012,11 @@
       '<input class="form-control pSizePrice" aria-label="Selling price" type="number" min="1" placeholder="Price ₹" value="' + (s[1] || '') + '" style="flex:1;min-width:0">' +
       '<input class="form-control pSizeMrp" aria-label="MRP" type="number" min="1" placeholder="MRP ₹" value="' + (s[2] || '') + '" style="flex:1;min-width:0">' +
       '<button type="button" class="size-row-remove" style="width:34px;flex-shrink:0;background:white;border:1px solid #e2e8e0;border-radius:7px;padding:7px;cursor:pointer;color:#dc3545;font-size:13px;font-weight:700" title="Remove size">✕</button></div>' +
-      '<div class="variant-gallery" style="padding:9px;background:#f2f9ee;border:1px solid #d9e8d3;border-radius:9px">' +
+      '<div class="variant-gallery" role="group" aria-label="Variant photo gallery: click the green area to reorder photos" style="padding:9px;background:#f2f9ee;border:1px solid #d9e8d3;border-radius:9px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap">' +
       '<span class="variant-gallery-caption" style="font-size:12px;font-weight:700;color:#166734">Images for this size · 0 images</span>' +
-      '<button type="button" class="variant-gallery-add" style="font-size:12px;border:1px solid #176b37;background:#fff;color:#176b37;border-radius:7px;padding:7px 10px;cursor:pointer">+ Add Images</button>' +
+      '<div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" class="variant-gallery-reorder" title="Open large gallery and arrange photo order">↕ Reorder Photos</button>' +
+      '<button type="button" class="variant-gallery-add" style="font-size:12px;border:1px solid #176b37;background:#fff;color:#176b37;border-radius:7px;padding:7px 10px;cursor:pointer">+ Add Images</button></div>' +
       '</div><input type="file" class="variant-gallery-file" accept="image/png,image/jpeg,image/webp" multiple hidden>' +
       '<div class="variant-gallery-items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:9px;margin-top:9px"></div>' +
       '<p class="variant-gallery-status" role="status" style="margin:6px 0 0;color:#627565;font-size:11px">PNG, JPG or WebP • up to 5 MB per image. First photo is the main photo. Requires the V22 admin image upload backend.</p>' +
@@ -1513,6 +1514,101 @@
           '</div></div>';
       }).join('');
     }
+
+    // A whole-variant gallery reorder modal. All five arrays are moved as a
+    // unit so per-photo Desktop/Mobile alignment stays with the correct URL.
+    function openVariantOrderEditor(block) {
+      if (modal._variantPendingUploads) { toast('Finish photo uploads before arranging the gallery.', 'warn'); return; }
+      var photos = (block._variantPhotos || []).slice();
+      if (!photos.length) { toast('Upload photos for this size first.', 'warn'); return; }
+      var label = block.querySelector('.pSizeUnit').value.trim() || 'Product size';
+      var sequence = photos.map(function (_, i) { return i; });
+      var layer = document.createElement('div');
+      layer.className = 'variant-order-overlay';
+      layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true');
+      layer.setAttribute('aria-label', 'Arrange ' + label + ' product photos');
+      layer.innerHTML = '<section class="variant-order-dialog">' +
+        '<header class="variant-order-head"><div><h2>Arrange ' + escHtml(label) + ' Photos</h2>' +
+        '<p>Drag photos to reorder. Position 1 becomes the Main Photo for the card and product gallery.</p></div>' +
+        '<button type="button" data-order-cancel class="variant-order-close" aria-label="Close gallery">✕</button></header>' +
+        '<div class="variant-order-list" data-order-list></div>' +
+        '<footer class="variant-order-footer"><span>Order is published only after Save Product.</span>' +
+        '<button type="button" data-order-cancel class="btn-sm">Cancel</button>' +
+        '<button type="button" data-order-apply class="btn-sm btn-sm--primary">Apply Photo Order</button></footer></section>';
+      document.body.appendChild(layer);
+      var list = layer.querySelector('[data-order-list]');
+      function renderOrder() {
+        list.innerHTML = sequence.map(function (originalIndex, position) {
+          return '<div class="variant-order-item" draggable="true" tabindex="0" data-order-index="' + position + '">' +
+            '<span class="variant-order-handle" aria-hidden="true">☰</span>' +
+            '<img src="' + escHtml(photos[originalIndex]) + '" alt="Photo ' + (originalIndex + 1) + '">' +
+            '<div><strong>Position ' + (position + 1) + (position === 0 ? ' · Main Photo' : '') + '</strong>' +
+            '<small>Photo ' + (originalIndex + 1) + ' — drag or use arrows</small></div>' +
+            '<div class="variant-order-buttons">' +
+            '<button type="button" data-order-up="' + position + '" aria-label="Move photo ' + (position + 1) + ' earlier"' + (!position ? ' disabled' : '') + '>↑</button>' +
+            '<button type="button" data-order-down="' + position + '" aria-label="Move photo ' + (position + 1) + ' later"' + (position === sequence.length - 1 ? ' disabled' : '') + '>↓</button></div></div>';
+        }).join('');
+      }
+      function move(from, to) {
+        if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= sequence.length || to >= sequence.length || from === to) return;
+        var entry = sequence.splice(from, 1)[0];
+        sequence.splice(to, 0, entry); renderOrder();
+      }
+      function close() { document.removeEventListener('keydown', keydown); layer.remove(); }
+      function keydown(e) { if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', keydown);
+      layer.addEventListener('click', function (e) {
+        if (e.target === layer || e.target.closest('[data-order-cancel]')) { close(); return; }
+        var up = e.target.closest('[data-order-up]');
+        var down = e.target.closest('[data-order-down]');
+        if (up) { var a = Number(up.dataset.orderUp); move(a, a - 1); return; }
+        if (down) { var b = Number(down.dataset.orderDown); move(b, b + 1); return; }
+        if (e.target.closest('[data-order-apply]')) {
+          if (photos.length !== block._variantPhotos.length || photos.some(function (url, index) { return url !== block._variantPhotos[index]; })) {
+            toast('Gallery changed while arranging. Open it again.', 'warn'); close(); return;
+          }
+          ['_variantPhotos', '_variantScales', '_variantPositions', '_variantMobileScales', '_variantMobilePositions'].forEach(function (name) {
+            var before = block[name].slice();
+            block[name] = sequence.map(function (oldIndex) { return before[oldIndex]; });
+          });
+          drawBlock(block); close(); toast('Photo order updated. Click Save Product to publish.');
+        }
+      });
+      var dragged = -1;
+      list.addEventListener('dragstart', function (e) {
+        var item = e.target.closest('[data-order-index]');
+        if (!item) return;
+        dragged = Number(item.dataset.orderIndex);
+        e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragged));
+        item.classList.add('is-dragging');
+      });
+      list.addEventListener('dragover', function (e) { if (e.target.closest('[data-order-index]')) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } });
+      list.addEventListener('drop', function (e) {
+        var item = e.target.closest('[data-order-index]');
+        if (!item) return;
+        e.preventDefault(); move(dragged, Number(item.dataset.orderIndex)); dragged = -1;
+      });
+      list.addEventListener('dragend', function () { dragged = -1; list.querySelectorAll('.is-dragging').forEach(function (el) { el.classList.remove('is-dragging'); }); });
+      // Touch devices use the same drag destination, with accessible up/down
+      // buttons always available as a precise alternative.
+      var touchDrag = null;
+      list.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' || e.target.closest('button')) return;
+        var item = e.target.closest('[data-order-index]');
+        if (item) touchDrag = { index: Number(item.dataset.orderIndex), x: e.clientX, y: e.clientY };
+      });
+      list.addEventListener('pointerup', function (e) {
+        if (!touchDrag) return;
+        var start = touchDrag; touchDrag = null;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 15) return;
+        var target = document.elementFromPoint(e.clientX, e.clientY);
+        var row = target && target.closest('[data-order-index]');
+        if (row && list.contains(row)) move(start.index, Number(row.dataset.orderIndex));
+      });
+      renderOrder();
+      layer.querySelector('[data-order-cancel]').focus();
+    }
+
     container.querySelectorAll('.size-block').forEach(initBlock);
     addBtn.addEventListener('click', function () {
       var block = document.createElement('div');
@@ -1535,6 +1631,15 @@
       }
       if (event.target.closest('.variant-gallery-add')) {
         block.querySelector('.variant-gallery-file').click(); return;
+      }
+      if (event.target.closest('.variant-gallery-reorder')) {
+        openVariantOrderEditor(block); return;
+      }
+      // Clicking the open/blank area of the green gallery opens the full
+      // reorder view; existing photo controls still have their own actions.
+      if (event.target.closest('.variant-gallery') &&
+          !event.target.closest('[data-variant-index], button, input, label, a')) {
+        openVariantOrderEditor(block); return;
       }
       var photo = event.target.closest('[data-variant-index]');
       if (!photo) return;
@@ -3614,7 +3719,11 @@
               (r.account_name && r.account_name !== r.reviewer_name ? '<small>Account: ' + escHtml(r.account_name) + '</small>' : '') +
               '<small title="Authenticated account ID">User ID: ' + escHtml(r.user_id || 'Unavailable') + '</small></td>' +
               '<td><b class="review-admin-stars">' + '★'.repeat(mark) + '☆'.repeat(5-mark) + '</b><small>' + mark + '/5</small></td>' +
-              '<td class="review-admin-comment"><b>' + escHtml(r.title) + '</b><p>' + escHtml(r.comment) + '</p></td>' +
+              '<td class="review-admin-comment"><b>' + escHtml(r.title) + '</b><p>' + escHtml(r.comment) + '</p>' +
+              (Array.isArray(r.photos) && r.photos.length ? '<div class="review-admin-photos">' +
+              r.photos.map(function (photo, index) {
+                return /^https:\/\//i.test(photo) ? '<a target="_blank" rel="noopener noreferrer" href="' + escHtml(photo) + '" aria-label="Open customer photo ' + (index + 1) + '"><img loading="lazy" src="' + escHtml(photo) + '" alt="Customer review photo ' + (index + 1) + '"></a>' : '';
+              }).join('') + '</div>' : '') + '</td>' +
               '<td>' + escHtml(when) + '</td><td><span class="status status--' + (r.approved ? 'delivered' : 'processing') + '">' + (r.approved ? 'Approved' : 'Pending') + '</span></td>' +
               '<td><div class="review-admin-actions"><button type="button" class="btn-sm" data-review-approval="' + escHtml(r.id) + '" data-review-approved="' + (!r.approved) + '">' + (r.approved ? 'Unapprove' : '✓ Approve') + '</button>' +
               '<button type="button" class="btn-sm btn-sm--danger" data-review-delete="' + escHtml(r.id) + '">Delete</button></div></td></tr>';

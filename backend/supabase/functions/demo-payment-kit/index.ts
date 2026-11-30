@@ -54,7 +54,7 @@ Deno.serve(async req => {
         if (!Number.isInteger(page) || page < 0 || page > 10000) return reply({ error: 'Invalid reviews page' }, 400, cors);
         const size = 100;
         const { data: rows, error, count } = await client.from('reviews')
-          .select('id,product_id,user_id,reviewer_name,rating,title,comment,approved,created_at,products(name,slug)', { count: 'exact' })
+          .select('id,product_id,user_id,reviewer_name,rating,title,comment,approved,created_at,photo_paths,products(name,slug)', { count: 'exact' })
           .order('created_at', { ascending: false }).range(page * size, (page + 1) * size - 1);
         if (error) { console.error('[admin-reviews] list', error.code); return reply({ error: 'Could not read reviews. Apply the reviews SQL migration.' }, 503, cors); }
         const users = [...new Set((rows || []).map(r => r.user_id).filter(Boolean))];
@@ -64,16 +64,23 @@ Deno.serve(async req => {
           if (result.error) console.warn('[admin-reviews] Profile lookup unavailable:', result.error.code);
           else profiles = new Map((result.data || []).map(p => [p.id, p]));
         }
-        const reviews = (rows || []).map(r => {
+        const reviews = await Promise.all((rows || []).map(async r => {
           const profile = profiles.get(r.user_id);
           const item = Array.isArray(r.products) ? r.products[0] : r.products;
+          const paths = Array.isArray(r.photo_paths) ? r.photo_paths.slice(0, 3) : [];
+          // Pending images must be visible only through this admin-authorized API.
+          const photos = (await Promise.all(paths.map(async (path: string) => {
+            if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/i.test(path)) return '';
+            const signed = await client.storage.from('shanmuga-review-photos').createSignedUrl(path, 1800);
+            return signed.error ? '' : signed.data?.signedUrl || '';
+          }))).filter(Boolean);
           return { id: r.id, product_id: r.product_id,
             product: item?.name || 'Deleted product', product_slug: item?.slug || '',
             user_id: r.user_id, reviewer_name: r.reviewer_name || profile?.full_name || 'Customer',
             account_name: profile?.full_name || '', account_email: profile?.email || '',
             rating: r.rating, title: r.title || '', comment: r.comment || '',
-            approved: r.approved === true, created_at: r.created_at };
-        });
+            photos, approved: r.approved === true, created_at: r.created_at };
+        }));
         return reply({ reviews, total: count || 0, page, pageSize: size }, 200, cors);
       }
       const id = typeof body.id === 'string' && /^[0-9a-fA-F-]{36}$/.test(body.id) ? body.id : '';
@@ -87,9 +94,18 @@ Deno.serve(async req => {
         return reply({ saved: true, review: data }, 200, cors);
       }
       if (action === 'delete') {
+        // Remove associated private media after a successful DB delete to
+        // avoid accumulating orphan customer photos in Storage.
+        const existing = await client.from('reviews').select('photo_paths').eq('id', id).maybeSingle();
+        if (existing.error) return reply({ error: 'Could not read review photos' }, 500, cors);
         const { data, error } = await client.from('reviews').delete().eq('id', id).select('id').maybeSingle();
         if (error) { console.error('[admin-reviews] delete', error.code); return reply({ error: 'Could not delete review' }, 500, cors); }
         if (!data) return reply({ error: 'Review no longer exists' }, 404, cors);
+        const paths = Array.isArray(existing.data?.photo_paths) ? existing.data.photo_paths.slice(0, 3) : [];
+        if (paths.length) {
+          const removed = await client.storage.from('shanmuga-review-photos').remove(paths);
+          if (removed.error) console.warn('[admin-reviews] Private media cleanup failed:', removed.error.message);
+        }
         return reply({ deleted: true }, 200, cors);
       }
       return reply({ error: 'Unknown reviews action' }, 400, cors);
