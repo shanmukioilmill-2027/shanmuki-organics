@@ -5232,8 +5232,11 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 }
 .below-featured-slider__track {
   display: flex;
-  height: 192px;
+  /* No fixed 192px crop frame: keep the entire image at the banner width.
+     The active photo's natural aspect ratio controls the banner height. */
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   transition: transform .6s ease;
   will-change: transform;
 }
@@ -5252,12 +5255,13 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   height: 100%;
   max-width: none;
   max-height: none;
-  /* Fit the COMPLETE image. Position changes use available letterbox space,
-     rather than moving/cropping an oversize cover image. */
+  /* The surrounding slide has the active photo's ratio, so 100% zoom
+     fills the width WITHOUT cropping or changing proportions. At smaller
+     zoom levels pan is limited to the actual free space on each axis. */
   object-fit: contain;
-  object-position: calc(50% + var(--banner-x-desktop, 0%)) calc(50% + var(--banner-y-desktop, 0%));
-  transform-origin: calc(50% + var(--banner-x-desktop, 0%)) calc(50% + var(--banner-y-desktop, 0%));
-  transform: scale(var(--banner-zoom-desktop, 1));
+  object-position: center;
+  transform-origin: center;
+  transform: translate(var(--banner-pan-x-desktop, 0%), var(--banner-pan-y-desktop, 0%)) scale(var(--banner-zoom-desktop, 1));
 }
 .below-featured-slider__arrow {
   position: absolute;
@@ -5305,12 +5309,9 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 @media (max-width: 540px) {
   .admin-banner-below-featured { padding-block: 12px; }
   .below-featured-slider { border-radius: 11px; }
-  .below-featured-slider__track { height: 140px; }
+  /* Mobile uses the same complete image; no forced 140px strip. */
   .below-featured-slider__slide img {
-    object-fit: contain;
-    object-position: calc(50% + var(--banner-x-mobile, 0%)) calc(50% + var(--banner-y-mobile, 0%));
-    transform-origin: calc(50% + var(--banner-x-mobile, 0%)) calc(50% + var(--banner-y-mobile, 0%));
-    transform: scale(var(--banner-zoom-mobile, 1));
+    transform: translate(var(--banner-pan-x-mobile, 0%), var(--banner-pan-y-mobile, 0%)) scale(var(--banner-zoom-mobile, 1));
   }
   .below-featured-slider__arrow { width: 30px; height: 30px; font-size: 16px; }
   .below-featured-slider__arrow--prev { left: 5px; }

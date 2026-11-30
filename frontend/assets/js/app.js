@@ -1086,9 +1086,18 @@
         }, belowDelay);
       }
     }
+    function syncBelowAspect() {
+      if (!belowTrack || !belowCount) return;
+      var slide = belowTrack.children[belowIndex];
+      var photo = slide && slide.querySelector('img');
+      if (photo && photo.naturalWidth > 0 && photo.naturalHeight > 0) {
+        belowTrack.style.aspectRatio = photo.naturalWidth + ' / ' + photo.naturalHeight;
+      }
+    }
     function moveBelow(delta, absolute) {
       if (!belowCount || !belowTrack) return;
       belowIndex = ((absolute ? delta : belowIndex + delta) % belowCount + belowCount) % belowCount;
+      syncBelowAspect();
       belowTrack.style.transform = 'translateX(-' + belowIndex * 100 + '%)';
       if (belowDots) Array.prototype.forEach.call(belowDots.children, function (dot, index) {
         dot.classList.toggle('is-active', index === belowIndex);
@@ -1102,17 +1111,20 @@
         var n = typeof v === 'number' ? v : NaN;
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
-      // Below Featured banners are non-cropping on every device, including
-      // older records saved with cover or zoom above 100%.
-      return { fit: 'contain', zoom: bound(raw.zoom, 1, .6, 1),
+      // Old V12 settings used 60% inside a very short crop frame, which made
+      // the whole image tiny. Reset that legacy size to 100% automatically.
+      var savedZoom = bound(raw.zoom, 1, .6, 1);
+      return { fit: 'contain', zoom: savedZoom < .8 ? 1 : savedZoom,
         x: bound(raw.x, 0, -50, 50), y: bound(raw.y, 0, -50, 50) };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
-      return '--banner-fit-desktop:' + d.fit + ';--banner-zoom-desktop:' + d.zoom +
-        ';--banner-x-desktop:' + d.x + '%;--banner-y-desktop:' + d.y + '%;' +
-        '--banner-fit-mobile:' + m.fit + ';--banner-zoom-mobile:' + m.zoom +
-        ';--banner-x-mobile:' + m.x + '%;--banner-y-mobile:' + m.y + '%;';
+      // Pan only through available empty space, never outside the frame.
+      // At 100% the photo fills its width, so it cannot be panned without crop.
+      return '--banner-zoom-desktop:' + d.zoom +
+        ';--banner-pan-x-desktop:' + (d.x * (1 - d.zoom)) + '%;--banner-pan-y-desktop:' + (d.y * (1 - d.zoom)) + '%;' +
+        '--banner-zoom-mobile:' + m.zoom +
+        ';--banner-pan-x-mobile:' + (m.x * (1 - m.zoom)) + '%;--banner-pan-y-mobile:' + (m.y * (1 - m.zoom)) + '%;';
     }
     function renderBelowFeatured(banners) {
       if (!sidebarZone || !belowTrack || !belowDots) return;
@@ -1138,7 +1150,13 @@
           '" data-below-dot="' + index + '" aria-label="Show banner ' + (index + 1) +
           ': ' + esc(b.title || 'Collection') + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>';
       }).join('');
-      belowTrack.style.transform = 'translateX(0%)';
+      belowTrack.style.aspectRatio = '16 / 9';
+      Array.prototype.forEach.call(belowTrack.querySelectorAll('img'), function (photo) {
+        photo.addEventListener('load', function () {
+          if (belowTrack.children[belowIndex] === photo.parentElement) syncBelowAspect();
+        });
+      });
+      syncBelowAspect();
       if (belowPrevious) belowPrevious.hidden = belowCount < 2;
       if (belowNext) belowNext.hidden = belowCount < 2;
       belowDots.hidden = belowCount < 2;
