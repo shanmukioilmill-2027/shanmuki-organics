@@ -511,8 +511,12 @@
   function blockProductModalBackdropEvent(event) {
     var activeOverlay = document.querySelector('.modal-overlay.is-open');
     if (!activeOverlay || !activeOverlay.querySelector('#pName')) return;
-    // Allow interaction with the separate, trusted photo alignment editor.
-    if (event.target.closest && event.target.closest('[data-variant-alignment-editor]')) return;
+    // Nested product editors are intentionally outside the original .modal.
+    // The main-form backdrop guard must not swallow their pointer/click events.
+    // Only these owned editors are exempt; all other outside clicks remain blocked.
+    if (event.target.closest && event.target.closest(
+      '[data-variant-alignment-editor], [data-variant-photo-order-editor]'
+    )) return;
     var dialog = activeOverlay.querySelector('.modal');
     if (dialog && !dialog.contains(event.target)) {
       if (event.cancelable) event.preventDefault();
@@ -524,8 +528,8 @@
   });
   window.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
-    // The alignment editor has its own Escape handler; do not swallow it.
-    if (document.querySelector('[data-variant-alignment-editor]')) return;
+    // Let nested photo editors handle Escape and return to the product form.
+    if (document.querySelector('[data-variant-alignment-editor], [data-variant-photo-order-editor]')) return;
     var activeOverlay = document.querySelector('.modal-overlay.is-open');
     if (!activeOverlay || !activeOverlay.querySelector('#pName')) return;
     if (event.cancelable) event.preventDefault();
@@ -1525,6 +1529,7 @@
       var sequence = photos.map(function (_, i) { return i; });
       var layer = document.createElement('div');
       layer.className = 'variant-order-overlay';
+      layer.setAttribute('data-variant-photo-order-editor', '');
       layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true');
       layer.setAttribute('aria-label', 'Arrange ' + label + ' product photos');
       layer.innerHTML = '<section class="variant-order-dialog">' +
