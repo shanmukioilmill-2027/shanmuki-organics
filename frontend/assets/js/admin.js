@@ -3594,14 +3594,12 @@
       var n = typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
       return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
     }
-    // Saved `contain` settings belong to the older narrow-center layout.
-    // Begin full-width and centered instead of carrying its 82% tiny photo forward.
-    // The backend accepts both fit values; `cover` marks our V15 full-frame
-    // (object-fit:fill) mode without a schema or edge-function change.
+    // Legacy 'contain' / narrow-photo settings had a different scale meaning.
+    // The banner now uses undistorted 'cover': minimum zoom is always 100%.
     var modern = value.fit === 'cover';
     return {
       fit: 'cover',
-      zoom: modern ? bounded(value.zoom, 1, .8, 1) : 1,
+      zoom: modern ? bounded(value.zoom, 1, 1, 2) : 1,
       x: modern ? bounded(value.x, 0, -50, 50) : 0,
       y: modern ? bounded(value.y, 0, -50, 50) : 0
     };
@@ -3655,7 +3653,7 @@
       '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#92a096" stroke-width="1.5" style="margin-bottom:6px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>' +
       '<p style="margin:0;font-size:14px;font-weight:600;color:#4a5548">Click to upload or drag & drop</p>' +
       '<p style="margin:4px 0 0;font-size:12px;color:#92a096">PNG, JPG up to 5MB · ' +
-      (placement === 'sidebar' ? 'Below Featured: 192px desktop / 140px mobile. No blur or crop. To fill this wide frame, an image with a different aspect ratio will stretch.' :
+      (placement === 'sidebar' ? 'Below Featured: 192px desktop / 140px mobile. Image keeps its original proportions, filling the width without blur. Adjust the visible crop by dragging.' :
         'Hero: 1600×640px recommended. Keep important content centered for mobile.') + '</p>' +
       '</div>' +
       '<div id="bImgPreview" class="img-preview"' + (!b.image ? ' style="display:none"' : '') + '>' +
@@ -3670,16 +3668,16 @@
         '<div class="banner-position-editor__tabs" role="tablist" aria-label="Banner preview device">' +
         '<button type="button" class="is-active" data-banner-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
-        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag to move the full photo inside the banner" tabindex="0">' +
+        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag the image to choose the visible portion of the banner" tabindex="0">' +
         '<img id="bAlignImage" class="banner-position-editor__photo" src="' + escHtml(b.image || '') + '" alt="Full image banner preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">This is the same fixed-size banner as your website. At 100% the entire photo fills the box (no crop or blur). Photos with a different ratio will be stretched. Reduce Image Size to leave room for dragging.</p>' +
+        '<p class="banner-position-editor__tip">The preview matches the website banner. The photo keeps its natural proportions (no stretch or blur). Drag it up or down to choose which part appears; the short banner hides any image area outside its frame.</p>' +
         '<div class="banner-position-editor__fields">' +
-        '<label>Display Mode<span class="field-input banner-position-editor__mode">Full Width &amp; Height — No Crop</span><input id="bAlignFit" type="hidden" value="cover"></label>' +
-        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="80" max="100" step="1" value="100"></label>' +
+        '<label>Display Mode<span class="field-input banner-position-editor__mode">Fill Width — Original Proportions</span><input id="bAlignFit" type="hidden" value="cover"></label>' +
+        '<label>Image Size / Zoom <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="1" value="100"></label>' +
         '<label>Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '<label>Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">100% fills the complete banner and cannot move without exposing an edge. At 80–99%, you can drag the smaller photo inside the fixed frame. Desktop and mobile settings stay separate.</p>' +
+        '<p class="banner-position-editor__tip">At 100%, move up/down to choose the visible area. To move left/right, zoom above 100% if needed. The banner dimensions remain fixed; desktop and mobile positions are saved separately.</p>' +
         '</div>' : '') +
       '</div>' +
       '</div>';
@@ -3758,16 +3756,18 @@
     function paint() {
       var v = settings[device];
       stage.setAttribute('data-device', device);
-      var imageSize = v.zoom * 100;
-      var free = 100 - imageSize;
-      // All four photo corners remain inside the frame, including while moving.
-      // At 100%, the image fills the frame; all movement space is zero.
-      img.style.objectFit = 'fill';
-      img.style.width = imageSize + '%';
-      img.style.height = imageSize + '%';
-      img.style.left = (free * (v.x + 50) / 100) + '%';
-      img.style.top = (free * (v.y + 50) / 100) + '%';
-      img.style.transform = 'none';
+      // Match the storefront: cover preserves the original photo aspect ratio.
+      // Object-position selects the portion of the image visible in this frame;
+      // zoom scales around that same focal point without exposing empty edges.
+      var xPos = (v.x + 50) + '%', yPos = (v.y + 50) + '%';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.left = '0';
+      img.style.top = '0';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = xPos + ' ' + yPos;
+      img.style.transformOrigin = xPos + ' ' + yPos;
+      img.style.transform = 'scale(' + v.zoom + ')';
       fit.value = 'cover';
       zoom.value = String(Math.round(v.zoom * 100));
       x.value = String(v.x);
@@ -3803,8 +3803,16 @@
       var bounds = stage.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       var v = settings[dragging.device];
-      v.x = Math.max(-50, Math.min(50, Math.round(dragging.x + (event.clientX - dragging.clientX) / bounds.width * 100)));
-      v.y = Math.max(-50, Math.min(50, Math.round(dragging.y + (event.clientY - dragging.clientY) / bounds.height * 100)));
+      var nw = img.naturalWidth || bounds.width, nh = img.naturalHeight || bounds.height;
+      var cover = Math.max(bounds.width / nw, bounds.height / nh) * v.zoom;
+      var extraX = Math.max(0, nw * cover - bounds.width);
+      var extraY = Math.max(0, nh * cover - bounds.height);
+      // Increasing object-position moves the photo in the opposite direction.
+      // Guard empty overflow to avoid a jumping horizontal slider at 100%.
+      if (extraX > 1) v.x = Math.max(-50, Math.min(50,
+        Math.round(dragging.x - (event.clientX - dragging.clientX) / extraX * 100)));
+      if (extraY > 1) v.y = Math.max(-50, Math.min(50,
+        Math.round(dragging.y - (event.clientY - dragging.clientY) / extraY * 100)));
       paint();
     });
     function endDrag(event) {

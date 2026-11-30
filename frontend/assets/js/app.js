@@ -1102,19 +1102,19 @@
         var n = typeof v === 'number' ? v : NaN;
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
-      // Upgrade the old small `contain` photo to a full-width no-crop image.
+      // Older settings may be below 100% (previous contain/stretch modes).
+      // Upgrade them safely to a full-width undistorted image.
       var modern = raw.fit === 'cover';
-      return { zoom: modern ? bound(raw.zoom, 1, .8, 1) : 1,
+      return { zoom: modern ? bound(raw.zoom, 1, 1, 2) : 1,
         x: modern ? bound(raw.x, 0, -50, 50) : 0,
         y: modern ? bound(raw.y, 0, -50, 50) : 0 };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
       function output(v, suffix) {
-        var size = v.zoom * 100, free = 100 - size;
-        return '--banner-size-' + suffix + ':' + size + '%;' +
-          '--banner-left-' + suffix + ':' + (free * (v.x + 50) / 100) + '%;' +
-          '--banner-top-' + suffix + ':' + (free * (v.y + 50) / 100) + '%;';
+        return '--banner-zoom-' + suffix + ':' + v.zoom + ';' +
+          '--banner-position-x-' + suffix + ':' + (v.x + 50) + '%;' +
+          '--banner-position-y-' + suffix + ':' + (v.y + 50) + '%;';
       }
       return output(d, 'desktop') + output(m, 'mobile');
     }

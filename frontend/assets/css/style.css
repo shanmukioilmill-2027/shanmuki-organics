@@ -5248,20 +5248,21 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   overflow: hidden;
   background: #f5f2e8;
 }
-/* Full-frame, no-crop presentation: the entire upload fills the fixed-size
-   banner without a blurred duplicate. A non-panorama upload may stretch because
-   no image can simultaneously preserve its aspect, fill this ratio and avoid crop. */
+/* Below Featured banner: full-width cover without distortion or blur.
+   A source photo that is taller than this panoramic frame will have its top /
+   bottom outside the visible frame. Object-position + zoom select the focal crop. */
 .below-featured-slider__slide .below-featured-slider__photo {
   display: block;
   position: absolute;
-  left: var(--banner-left-desktop, 0%);
-  top: var(--banner-top-desktop, 0%);
-  width: var(--banner-size-desktop, 100%);
-  height: var(--banner-size-desktop, 100%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
   max-height: none;
-  object-fit: fill;
-  transform: none;
+  object-fit: cover;
+  object-position: var(--banner-position-x-desktop, 50%) var(--banner-position-y-desktop, 50%);
+  transform-origin: var(--banner-position-x-desktop, 50%) var(--banner-position-y-desktop, 50%);
+  transform: scale(var(--banner-zoom-desktop, 1));
   pointer-events: none;
 }
 .below-featured-slider__arrow {
@@ -5312,10 +5313,9 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   .below-featured-slider { border-radius: 11px; }
   .below-featured-slider__track { height: 140px; }
   .below-featured-slider__slide .below-featured-slider__photo {
-    left: var(--banner-left-mobile, 0%);
-    top: var(--banner-top-mobile, 0%);
-    width: var(--banner-size-mobile, 100%);
-    height: var(--banner-size-mobile, 100%);
+    object-position: var(--banner-position-x-mobile, 50%) var(--banner-position-y-mobile, 50%);
+    transform-origin: var(--banner-position-x-mobile, 50%) var(--banner-position-y-mobile, 50%);
+    transform: scale(var(--banner-zoom-mobile, 1));
   }
   .below-featured-slider__arrow { width: 30px; height: 30px; font-size: 16px; }
   .below-featured-slider__arrow--prev { left: 5px; }
