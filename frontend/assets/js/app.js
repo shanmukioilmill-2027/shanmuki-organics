@@ -1086,18 +1086,9 @@
         }, belowDelay);
       }
     }
-    function syncBelowAspect() {
-      if (!belowTrack || !belowCount) return;
-      var slide = belowTrack.children[belowIndex];
-      var photo = slide && slide.querySelector('img');
-      if (photo && photo.naturalWidth > 0 && photo.naturalHeight > 0) {
-        belowTrack.style.aspectRatio = photo.naturalWidth + ' / ' + photo.naturalHeight;
-      }
-    }
     function moveBelow(delta, absolute) {
       if (!belowCount || !belowTrack) return;
       belowIndex = ((absolute ? delta : belowIndex + delta) % belowCount + belowCount) % belowCount;
-      syncBelowAspect();
       belowTrack.style.transform = 'translateX(-' + belowIndex * 100 + '%)';
       if (belowDots) Array.prototype.forEach.call(belowDots.children, function (dot, index) {
         dot.classList.toggle('is-active', index === belowIndex);
@@ -1119,12 +1110,14 @@
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
-      // Pan only through available empty space, never outside the frame.
-      // At 100% the photo fills its width, so it cannot be panned without crop.
+      // object-position supports panning in the photo's letterbox space even
+      // at 100%. Additional translation only uses spare zoom-out room.
       return '--banner-zoom-desktop:' + d.zoom +
-        ';--banner-pan-x-desktop:' + (d.x * (1 - d.zoom)) + '%;--banner-pan-y-desktop:' + (d.y * (1 - d.zoom)) + '%;' +
+        ';--banner-x-desktop:' + d.x + '%;--banner-y-desktop:' + d.y + '%;' +
+        '--banner-pan-x-desktop:' + (d.x * (1 - d.zoom)) + '%;--banner-pan-y-desktop:' + (d.y * (1 - d.zoom)) + '%;' +
         '--banner-zoom-mobile:' + m.zoom +
-        ';--banner-pan-x-mobile:' + (m.x * (1 - m.zoom)) + '%;--banner-pan-y-mobile:' + (m.y * (1 - m.zoom)) + '%;';
+        ';--banner-x-mobile:' + m.x + '%;--banner-y-mobile:' + m.y + '%;' +
+        '--banner-pan-x-mobile:' + (m.x * (1 - m.zoom)) + '%;--banner-pan-y-mobile:' + (m.y * (1 - m.zoom)) + '%;';
     }
     function renderBelowFeatured(banners) {
       if (!sidebarZone || !belowTrack || !belowDots) return;
@@ -1142,7 +1135,8 @@
       belowTrack.innerHTML = banners.map(function (b, index) {
         return '<a class="below-featured-slider__slide" href="' + esc(bannerHref(b.link)) +
           '" aria-label="' + esc(b.title || 'View collection') + '">' +
-          '<img src="' + esc(b.image) + '" alt="' + esc(b.title || '') +
+          '<img class="below-featured-slider__backdrop" src="' + esc(b.image) + '" alt="" aria-hidden="true" loading="' + (index ? 'lazy' : 'eager') + '">' +
+          '<img class="below-featured-slider__photo" src="' + esc(b.image) + '" alt="' + esc(b.title || '') +
           '" style="' + bannerImageStyle(b) + '" loading="' + (index ? 'lazy' : 'eager') + '"></a>';
       }).join('');
       belowDots.innerHTML = banners.map(function (b, index) {
@@ -1150,13 +1144,6 @@
           '" data-below-dot="' + index + '" aria-label="Show banner ' + (index + 1) +
           ': ' + esc(b.title || 'Collection') + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>';
       }).join('');
-      belowTrack.style.aspectRatio = '16 / 9';
-      Array.prototype.forEach.call(belowTrack.querySelectorAll('img'), function (photo) {
-        photo.addEventListener('load', function () {
-          if (belowTrack.children[belowIndex] === photo.parentElement) syncBelowAspect();
-        });
-      });
-      syncBelowAspect();
       if (belowPrevious) belowPrevious.hidden = belowCount < 2;
       if (belowNext) belowNext.hidden = belowCount < 2;
       belowDots.hidden = belowCount < 2;

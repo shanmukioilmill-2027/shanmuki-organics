@@ -3653,7 +3653,7 @@
       '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#92a096" stroke-width="1.5" style="margin-bottom:6px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>' +
       '<p style="margin:0;font-size:14px;font-weight:600;color:#4a5548">Click to upload or drag & drop</p>' +
       '<p style="margin:4px 0 0;font-size:12px;color:#92a096">PNG, JPG up to 5MB · ' +
-      (placement === 'sidebar' ? 'Below Featured: full-width, no-crop banner. Height follows the photo ratio on desktop and mobile; use a wide photo for a slim banner.' :
+      (placement === 'sidebar' ? 'Below Featured: fixed slim banner (192px desktop / 140px mobile). The complete photo stays visible and the extra space is softly extended from the same image.' :
         'Hero: 1600×640px recommended. Keep important content centered for mobile.') + '</p>' +
       '</div>' +
       '<div id="bImgPreview" class="img-preview"' + (!b.image ? ' style="display:none"' : '') + '>' +
@@ -3668,16 +3668,17 @@
         '<div class="banner-position-editor__tabs" role="tablist" aria-label="Banner preview device">' +
         '<button type="button" class="is-active" data-banner-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
-        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
-        '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">The preview fills the banner width without cropping or stretching. Its height follows the photo ratio. To move the photo, first reduce Image Size slightly (for example 90%), then drag within the available space.</p>' +
+        '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-device="desktop" aria-label="Drag to move the full photo inside the banner" tabindex="0">' +
+        '<img id="bAlignBackdrop" class="banner-position-editor__backdrop" src="' + escHtml(b.image || '') + '" alt="" aria-hidden="true" draggable="false">' +
+        '<img id="bAlignImage" class="banner-position-editor__photo" src="' + escHtml(b.image || '') + '" alt="Full image banner preview" draggable="false"></div></div>' +
+        '<p class="banner-position-editor__tip">The frame matches the short banner on your website. Drag the complete photo left or right inside it without cropping. Any remaining space is filled softly using the same photo.</p>' +
         '<div class="banner-position-editor__fields">' +
         '<label>Display Mode<span class="field-input banner-position-editor__mode">Fit Full Image — No Crop</span><input id="bAlignFit" type="hidden" value="contain"></label>' +
         '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="80" max="100" step="1" value="100"></label>' +
         '<label>Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '<label>Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">At 100% the photo fills the width, so dragging will not move it without cropping. Reduce size to 80–99% to reposition. Desktop and mobile settings are separate.</p>' +
+        '<p class="banner-position-editor__tip">At 100%, left/right movement works whenever the photo leaves side space. Up/down movement needs free vertical space (or reduce Image Size slightly). Desktop and mobile settings stay separate.</p>' +
         '</div>' : '') +
       '</div>' +
       '</div>';
@@ -3693,6 +3694,7 @@
     var hiddenInput = modal.querySelector('#bImg');
     var editor = modal.querySelector('#bAlignEditor');
     var editorPreview = modal.querySelector('#bAlignImage');
+    var editorBackdrop = modal.querySelector('#bAlignBackdrop');
     if (editor) {
       initBelowFeaturedImageEditor(modal, previousBanner && previousBanner.image_settings);
       thumb.addEventListener('dblclick', function () {
@@ -3725,7 +3727,7 @@
         hiddenInput.value = dataUrl; thumb.src = dataUrl;
         info.textContent = file.name + ' (compressed)';
         dropzone.style.display = 'none'; preview.style.display = 'block';
-        if (editor) { editor.hidden = false; editorPreview.src = dataUrl; }
+        if (editor) { editor.hidden = false; editorPreview.src = dataUrl; editorBackdrop.src = dataUrl; }
       });
     }
 
@@ -3737,7 +3739,7 @@
     removeBtn.addEventListener('click', function () {
       hiddenInput.value = ''; thumb.src = ''; fileInput.value = '';
       preview.style.display = 'none'; dropzone.style.display = '';
-      if (editor) { editor.hidden = true; editorPreview.removeAttribute('src'); }
+      if (editor) { editor.hidden = true; editorPreview.removeAttribute('src'); editorBackdrop.removeAttribute('src'); }
     });
   }
 
@@ -3756,10 +3758,10 @@
     function paint() {
       var v = settings[device];
       stage.setAttribute('data-device', device);
-      // Match storefront: the stage always uses the image's natural aspect.
-      // Translate only inside the empty space created by zoom < 100%.
+      // Same no-crop sizing and pan formula used in storefront style.css.
+      // object-position shifts a contained image even at 100% if letterboxed.
       img.style.objectFit = 'contain';
-      img.style.objectPosition = 'center';
+      img.style.objectPosition = (50 + v.x) + '% ' + (50 + v.y) + '%';
       img.style.transformOrigin = 'center';
       img.style.transform = 'translate(' + (v.x * (1 - v.zoom)) + '%, ' + (v.y * (1 - v.zoom)) + '%) scale(' + v.zoom + ')';
       fit.value = 'contain';
@@ -3784,13 +3786,6 @@
     modal.querySelector('#bAlignReset').addEventListener('click', function () {
       settings[device] = bannerImageView(null); paint();
     });
-    function matchPhotoRatio() {
-      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-        stage.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
-      }
-    }
-    img.addEventListener('load', matchPhotoRatio);
-    if (img.complete) matchPhotoRatio();
     stage.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
       event.preventDefault();
