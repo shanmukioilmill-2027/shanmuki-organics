@@ -213,7 +213,7 @@
      The former 420px image made the modal unnecessarily tall on phones.
      Keep desktop and product-detail gallery sizing unchanged. */
   .modal .so-qv-gallery__main {
-    height: clamp(285px, 86vw, 375px);
+    height: clamp(330px, 94vw, 440px);
     min-height: 0;
   }
   .modal .so-qv-gallery__main img {
