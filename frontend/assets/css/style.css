@@ -51,7 +51,11 @@
   --shadow-m: 0 6px 20px rgba(30, 45, 34, .10);
   --shadow-l: 0 16px 44px rgba(30, 45, 34, .16);
 
-  --container: 1240px;
+  /* Shared storefront max-width across public pages.
+     1240px -> 1550px: 25% wider on large desktop screens.
+     .container and .hero--slider remain centrally aligned; responsive
+     viewports still use width:100% with their existing gutters. */
+  --container: 1550px;
   --pad: 20px;
 
   --font-en: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -1058,7 +1062,7 @@ html.lang-ta .sec-head .ta { font-size: 1em; color: inherit; }
 
 /* -------------------------------------------------------------- 6. Hero Slider --- */
 /* Banner spans the header content width (logo → Sign In), not full bleed.
-   --container = 1240px, --pad = 20px → same 20px gutters as .container,
+   Hero uses the shared --container token and --pad, matching .container gutters,
    so the banner's edges line up exactly with the logo and Sign In. */
 .hero--slider {
   position: relative;
