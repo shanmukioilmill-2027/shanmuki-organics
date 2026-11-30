@@ -730,7 +730,7 @@
         '<h1 class="pdp__title">' + esc(p.name) + '</h1>' +
         '<div class="pdp__ta ta">' + esc(p.ta) + '</div>' +
         '<div class="pdp__meta">' + stars(p.rating, 'stars--lg') +
-        '<span><b>' + p.rating.toFixed(1) + '</b> · ' + p.reviews + ' reviews</span>' +
+        '<span><b>' + (p.reviews ? p.rating.toFixed(1) : '—') + '</b> · ' + p.reviews + ' reviews</span>' +
         '<span>SKU: ' + p.sku + '</span>' +
         '<span class="badge ' + (p.stock ? 'badge--ok' : 'badge--no') + '">' + (p.stock ? 'In stock' : 'Out of stock') + '</span></div>' +
         '<div class="pdp__price"><b>' + money(price) + '</b>' + (mrp > price ? '<s>' + money(mrp) + '</s>' : '') +
@@ -800,7 +800,7 @@
         '</tbody></table></div>' +
 
         '<div class="tabs__panel" data-panel="r">' +
-        '<div class="ratesum"><div class="ratesum__big"><b>' + p.rating.toFixed(1) + '</b>' + stars(p.rating, 'stars--lg') +
+        '<div class="ratesum"><div class="ratesum__big"><b>' + (p.reviews ? p.rating.toFixed(1) : '—') + '</b>' + stars(p.rating, 'stars--lg') +
         '<span>' + p.reviews + ' verified reviews</span></div><div>' +
         dist.map(function (v, i) {
           return '<div class="ratebar"><span>' + (5 - i) + '★</span><span class="ratebar__track"><i class="ratebar__fill" style="width:' + v + '%"></i></span><span>' + v + '%</span></div>';

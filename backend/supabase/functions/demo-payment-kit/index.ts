@@ -19,7 +19,7 @@ Deno.serve(async req => {
   const extraOrigins = env('ADMIN_ALLOWED_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
   const allowedOrigin = !origin || localOrigin || [...defaultOrigins, ...extraOrigins].includes(origin);
   const url = new URL(req.url);
-  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|products|product-upsert|product-delete|image-upload|store-settings|site-content|banners|homepage-sections)$/.test(
+  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|products|product-upsert|product-delete|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
     url.pathname.replace(/^.*\/demo-payment-kit/, '')
   );
   // Never expose demo checkout to hosted origins.
@@ -40,6 +40,61 @@ Deno.serve(async req => {
     if (!admin) return reply({ error: 'Approved admin access required' }, 403, cors);
 
     if (url.pathname.endsWith('/admin-check')) return reply({ admin: true, mode: 'demo' }, 200, cors);
+
+    // Live customer reviews moderation. The auth UID + allowlisted-admin checks
+    // above must pass before any pending review or customer account is returned.
+    if (url.pathname.endsWith('/admin-reviews')) {
+      const raw = await req.text();
+      if (raw.length > 2000) return reply({ error: 'Review request too large' }, 413, cors);
+      let body: Record<string, unknown>;
+      try { body = JSON.parse(raw || '{}'); } catch { return reply({ error: 'Invalid review request' }, 400, cors); }
+      const action = body.action;
+      if (action === 'list') {
+        const page = Number(body.page ?? 0);
+        if (!Number.isInteger(page) || page < 0 || page > 10000) return reply({ error: 'Invalid reviews page' }, 400, cors);
+        const size = 100;
+        const { data: rows, error, count } = await client.from('reviews')
+          .select('id,product_id,user_id,reviewer_name,rating,title,comment,approved,created_at,products(name,slug)', { count: 'exact' })
+          .order('created_at', { ascending: false }).range(page * size, (page + 1) * size - 1);
+        if (error) { console.error('[admin-reviews] list', error.code); return reply({ error: 'Could not read reviews. Apply the reviews SQL migration.' }, 503, cors); }
+        const users = [...new Set((rows || []).map(r => r.user_id).filter(Boolean))];
+        let profiles = new Map<string, { full_name?: string | null; email?: string | null }>();
+        if (users.length) {
+          const result = await client.from('user_profiles').select('id,full_name,email').in('id', users);
+          if (result.error) console.warn('[admin-reviews] Profile lookup unavailable:', result.error.code);
+          else profiles = new Map((result.data || []).map(p => [p.id, p]));
+        }
+        const reviews = (rows || []).map(r => {
+          const profile = profiles.get(r.user_id);
+          const item = Array.isArray(r.products) ? r.products[0] : r.products;
+          return { id: r.id, product_id: r.product_id,
+            product: item?.name || 'Deleted product', product_slug: item?.slug || '',
+            user_id: r.user_id, reviewer_name: r.reviewer_name || profile?.full_name || 'Customer',
+            account_name: profile?.full_name || '', account_email: profile?.email || '',
+            rating: r.rating, title: r.title || '', comment: r.comment || '',
+            approved: r.approved === true, created_at: r.created_at };
+        });
+        return reply({ reviews, total: count || 0, page, pageSize: size }, 200, cors);
+      }
+      const id = typeof body.id === 'string' && /^[0-9a-fA-F-]{36}$/.test(body.id) ? body.id : '';
+      if (!id) return reply({ error: 'Invalid review ID' }, 400, cors);
+      if (action === 'set-approval' && typeof body.approved === 'boolean') {
+        const { data, error } = await client.from('reviews')
+          .update({ approved: body.approved, updated_at: new Date().toISOString() })
+          .eq('id', id).select('id,approved').maybeSingle();
+        if (error) { console.error('[admin-reviews] moderate', error.code); return reply({ error: 'Could not update review approval' }, 500, cors); }
+        if (!data) return reply({ error: 'Review no longer exists' }, 404, cors);
+        return reply({ saved: true, review: data }, 200, cors);
+      }
+      if (action === 'delete') {
+        const { data, error } = await client.from('reviews').delete().eq('id', id).select('id').maybeSingle();
+        if (error) { console.error('[admin-reviews] delete', error.code); return reply({ error: 'Could not delete review' }, 500, cors); }
+        if (!data) return reply({ error: 'Review no longer exists' }, 404, cors);
+        return reply({ deleted: true }, 200, cors);
+      }
+      return reply({ error: 'Unknown reviews action' }, 400, cors);
+    }
+
     // Curated homepage category collections. The existing approved-admin UID
     // check above is mandatory; public clients have SELECT ONLY through RLS.
 if (url.pathname.endsWith('/admin-homepage-sections')) {
@@ -465,14 +520,12 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         }
         variant_image_mobile_positions[label] = positions;
       }
-      const rating = Number(p.rating);
       const details = {
         ta: safe(p.ta, 150), badge: safe(p.badge, 80),
         desc_ta: safe(p.desc_ta, 10000), highlights_ta: hlTa.map(item => item.trim()).filter(Boolean),
         images: p.images, img, sizes, variant_images, variant_image_scales, variant_image_positions,
         variant_image_mobile_scales, variant_image_mobile_positions,
-        highlights: hl, rating: Number.isFinite(rating) ? Math.max(1, Math.min(5, rating)) : 4.5,
-        reviews: Math.max(0, Math.min(1000000, Number(p.reviews) || 0)),
+        highlights: hl,
         custom: p.custom === true
       };
       const payload = { name, slug, category_slug, price, mrp, unit,

@@ -402,8 +402,8 @@
       price: r[4],
       mrp: r[5],
       unit: r[6],
-      rating: r[7],
-      reviews: r[8],
+      rating: 0,
+      reviews: 0,
       img: 'assets/img/products/' + slug + '.svg',
       sku: 'SO-' + (SKU_PREFIX[r[3]] || 'GEN') + '-' + String(i + 1).padStart(3, '0'),
       badge: x.badge || '',
@@ -665,8 +665,10 @@
       catTa: category ? category.ta : '',
       price: price, mrp: mrp, unit: unit,
       off: mrp > price ? Math.round((1 - price / mrp) * 100) : 0,
-      rating: Math.max(0, Math.min(5, catalogNumber(detail.rating, old.rating || 4.5))),
-      reviews: Math.max(0, catalogNumber(detail.reviews, old.reviews || 0)),
+      // Genuine star average and count: NEVER use admin_details' demo rating.
+      // These columns are maintained from APPROVED reviews by the review trigger.
+      rating: Math.max(0, Math.min(5, catalogNumber(row.rating, 0))),
+      reviews: Math.max(0, catalogNumber(row.reviews_count, 0)),
       img: primaryImage, images: imageList, variant_images: variantImages,
       variant_image_scales: variantImageScales,
       variant_image_positions: variantImagePositions,
@@ -814,7 +816,7 @@
           .select('slug,name,name_tamil,description,image_url,image_alignment,parent_slug,order_index')
           .order('order_index', { ascending: true }).range(0, 999),
         client.from('products')
-          .select('id,slug,name,category_slug,price,unit,in_stock,image_url,description,mrp,admin_details')
+          .select('id,slug,name,category_slug,price,unit,in_stock,image_url,description,mrp,rating,reviews_count,admin_details')
           .order('name', { ascending: true }).range(0, 999)
       ]);
       if (results[0].error) throw new Error('Categories read failed: ' + results[0].error.message);
@@ -906,7 +908,7 @@
               var tgt = window.SITE.products[pi];
               if (tgt.slug !== cp.slug) continue;
               ['name', 'ta', 'cat', 'price', 'mrp', 'unit', 'desc', 'badge',
-                'img', 'images', 'sizes', 'highlights', 'rating', 'stock'
+                'img', 'images', 'sizes', 'highlights', 'stock'
               ].forEach(function (k) {
                 if (cp[k] !== undefined && cp[k] !== null) tgt[k] = cp[k];
               });
@@ -933,8 +935,8 @@
             mrp: cp.mrp || cp.price,
             off: off,
             unit: cp.unit || '',
-            rating: cp.rating || 4.5,
-            reviews: cp.reviews || 0,
+            rating: 0,
+            reviews: 0,
             badge: cp.badge || '',
             img: cp.img || '',
             images: (cp.images && cp.images.length) ? cp.images.filter(Boolean) : (cp.img ? [cp.img] : []),

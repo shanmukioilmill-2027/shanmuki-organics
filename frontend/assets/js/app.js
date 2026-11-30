@@ -509,7 +509,7 @@
           '<div><span class="pcard__cat">' + esc(p.catName) + '</span>' +
           '<h2 class="pdp__title" style="font-size:23px">' + esc(p.name) + '</h2>' +
           '<div class="pdp__ta ta">' + esc(p.ta) + '</div>' +
-          '<div class="pdp__meta">' + stars(p.rating) + '<span>' + p.rating.toFixed(1) +
+          '<div class="pdp__meta">' + stars(p.rating) + '<span>' + (p.reviews ? p.rating.toFixed(1) : '—') +
           ' · ' + p.reviews + ' reviews</span><span>SKU ' + esc(p.sku) + '</span></div>' +
           '<div class="pdp__price"><b>' + money(price) + '</b>' +
           (mrp > price ? '<s>' + money(mrp) + '</s>' : '') +

@@ -157,23 +157,6 @@
     return coupons;
   }
 
-  function seedReviews() {
-    var existing = read(AK.reviews, null);
-    if (existing) return existing;
-    var reviews = [
-      { id: 'R01', product: 'Groundnut Oil', customer: 'Karthik S.', rating: 5, text: 'Best quality cold pressed oil! Authentic marachekku taste.', date: '2025-05-15', status: 'approved' },
-      { id: 'R02', product: 'Sesame Oil', customer: 'Meena R.', rating: 4, text: 'Very good nallennai. Perfect for oil bath and cooking.', date: '2025-05-14', status: 'approved' },
-      { id: 'R03', product: 'Mappillai Samba Rice', customer: 'Suresh K.', rating: 5, text: 'Traditional rice with amazing flavour. My family loves it!', date: '2025-05-13', status: 'approved' },
-      { id: 'R04', product: 'Herbal Bath Soap', customer: 'Divya M.', rating: 3, text: 'Good soap but packaging could be better.', date: '2025-05-12', status: 'pending' },
-      { id: 'R05', product: 'Health Mix Powder', customer: 'Priya S.', rating: 5, text: 'Excellent sathu maavu for kids. Very nutritious.', date: '2025-05-11', status: 'approved' },
-      { id: 'R06', product: 'Coconut Oil', customer: 'Rajan K.', rating: 4, text: 'Pure aroma, good quality. Slightly expensive.', date: '2025-05-10', status: 'pending' },
-      { id: 'R07', product: 'Mango Pickle', customer: 'Ganesh R.', rating: 5, text: 'Tastes exactly like homemade. No preservatives. Love it!', date: '2025-05-09', status: 'approved' },
-      { id: 'R08', product: 'Ragi Flour', customer: 'Uma D.', rating: 2, text: 'Received expired product. Need replacement.', date: '2025-05-08', status: 'flagged' }
-    ];
-    write(AK.reviews, reviews);
-    return reviews;
-  }
-
   function seedBanners() {
     var existing = read(AK.banners, null);
     if (existing) return existing;
@@ -193,7 +176,7 @@
     orders: seedOrders,
     customers: seedCustomers,
     coupons: seedCoupons,
-    reviews: seedReviews,
+    reviews: function () { return []; }, // Live reviews remain in Supabase, never browser-local demo data.
     banners: seedBanners,
     products: function () {
       var custom = read(AK.products, []);
@@ -3574,32 +3557,90 @@
   }
 
   /* ============================================================ REVIEWS */
-  function renderReviews() {
-    var reviews = data.reviews();
-    content.innerHTML =
-      '<div class="page-toolbar"><h3 style="font-size:15px;font-weight:600">' + reviews.length + ' Reviews</h3></div>' +
-      '<div class="card"><div class="card__body" style="padding:0;overflow-x:auto">' +
-      '<table class="admin-table"><thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>' +
-      '<tbody>' + reviews.map(function (r) {
-        return '<tr><td><b>' + r.product + '</b></td><td>' + r.customer + '</td><td>' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) + '</td>' +
-          '<td style="max-width:200px">' + r.text + '</td><td>' + formatDate(r.date) + '</td>' +
-          '<td><span class="status status--' + (r.status === 'approved' ? 'delivered' : r.status === 'pending' ? 'processing' : 'cancelled') + '">' + r.status + '</span></td>' +
-          '<td><button class="btn-sm" data-approve="' + r.id + '">✅</button> <button class="btn-sm btn-sm--danger" data-reject="' + r.id + '">❌</button></td></tr>';
-      }).join('') + '</tbody></table></div></div>';
-
-    $$('[data-approve]', content).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var all = data.reviews();
-        all.forEach(function (r) { if (r.id === btn.getAttribute('data-approve')) r.status = 'approved'; });
-        write(AK.reviews, all); toast('Review approved!'); renderReviews();
+  // The real Supabase review queue, never the localStorage demo review pool.
+  // All reads/actions run via an authenticated, allowlisted-admin Edge Function.
+  var reviewPageNonce = 0;
+  function renderReviews(page) {
+    page = Number.isInteger(page) && page >= 0 ? page : 0;
+    var nonce = ++reviewPageNonce;
+    content.innerHTML = '<div class="page-toolbar"><h3>Customer Product Reviews</h3>' +
+      '<button type="button" class="btn-sm" id="reviewsRefresh">↻ Refresh Reviews</button></div>' +
+      '<p class="small" style="margin:0 0 16px">Customer submissions stay private until approved. Account details below are visible to admins only.</p>' +
+      '<div id="liveReviewResults" role="status" aria-live="polite">Loading reviews from Supabase…</div>';
+    var refresh = content.querySelector('#reviewsRefresh');
+    refresh.addEventListener('click', function () { renderReviews(page); });
+    demoAdminRequest('admin-reviews', { action: 'list', page: page }).then(function (response) {
+      if (nonce !== reviewPageNonce || pageTitle.textContent !== 'Reviews') return;
+      var rows = Array.isArray(response.reviews) ? response.reviews : [];
+      var target = content.querySelector('#liveReviewResults');
+      if (!target) return;
+      var pending = rows.filter(function (r) { return !r.approved; }).length;
+      var approved = rows.length - pending;
+      var total = Math.max(0, Number(response.total) || 0);
+      var pageSize = Math.max(1, Number(response.pageSize) || 100);
+      target.innerHTML =
+        '<div class="review-admin-summary"><b>' + total + ' Total Reviews</b><b>' + pending + ' Pending (this page)</b><b>' + approved + ' Approved (this page)</b></div>' +
+        '<div class="review-admin-filters"><label>Status <select id="reviewStatusFilter"><option value="all">All reviews</option><option value="pending">Pending</option><option value="approved">Approved</option></select></label>' +
+        '<label>Search <input id="reviewSearch" type="search" placeholder="Product, customer, email or comment" autocomplete="off"></label></div>' +
+        '<div id="reviewTable" role="region" aria-label="Customer reviews" style="overflow-x:auto"></div>' +
+        '<div class="review-admin-summary" style="margin-top:14px"><button type="button" class="btn-sm" id="reviewPrev"' + (!page ? ' disabled' : '') + '>Previous</button>' +
+        '<span>Page ' + (page + 1) + ' · Showing ' + (rows.length ? page * pageSize + 1 : 0) + '–' + (page * pageSize + rows.length) + ' of ' + total + '</span>' +
+        '<button type="button" class="btn-sm" id="reviewNext"' + ((page + 1) * pageSize >= total ? ' disabled' : '') + '>Next</button></div>';
+      var table = target.querySelector('#reviewTable');
+      target.querySelector('#reviewPrev').addEventListener('click', function () { renderReviews(page - 1); });
+      target.querySelector('#reviewNext').addEventListener('click', function () { renderReviews(page + 1); });
+      var status = target.querySelector('#reviewStatusFilter');
+      var search = target.querySelector('#reviewSearch');
+      function draw() {
+        var filter = status.value;
+        var q = search.value.trim().toLowerCase();
+        var visible = rows.filter(function (r) {
+          if (filter === 'pending' && r.approved || filter === 'approved' && !r.approved) return false;
+          if (!q) return true;
+          return [r.product, r.product_slug, r.reviewer_name, r.account_name,
+            r.account_email, r.title, r.comment, r.user_id].join(' ').toLowerCase().includes(q);
+        });
+        table.innerHTML = !visible.length ? '<p style="padding:20px 12px">No customer reviews match these filters.</p>' :
+          '<table class="admin-table review-admin-table"><thead><tr><th>Product</th><th>Customer / Account</th><th>Rating</th><th>Review</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+          visible.map(function (r) {
+            var link = r.product_slug ? 'product.html?p=' + encodeURIComponent(r.product_slug) : '';
+            var date = r.created_at ? new Date(r.created_at) : null;
+            var when = date && !isNaN(date.getTime()) ? date.toLocaleString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+            var mark = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
+            return '<tr>' +
+              '<td>' + (link ? '<a href="' + link + '" target="_blank" rel="noopener noreferrer"><b>' + escHtml(r.product || 'Product') + '</b></a>' : '<b>' + escHtml(r.product || 'Product') + '</b>') + '<small>' + escHtml(r.product_slug || '') + '</small></td>' +
+              '<td><b>' + escHtml(r.reviewer_name || r.account_name || 'Customer') + '</b>' +
+              (r.account_email ? '<small>' + escHtml(r.account_email) + '</small>' : '') +
+              (r.account_name && r.account_name !== r.reviewer_name ? '<small>Account: ' + escHtml(r.account_name) + '</small>' : '') +
+              '<small title="Authenticated account ID">User ID: ' + escHtml(r.user_id || 'Unavailable') + '</small></td>' +
+              '<td><b class="review-admin-stars">' + '★'.repeat(mark) + '☆'.repeat(5-mark) + '</b><small>' + mark + '/5</small></td>' +
+              '<td class="review-admin-comment"><b>' + escHtml(r.title) + '</b><p>' + escHtml(r.comment) + '</p></td>' +
+              '<td>' + escHtml(when) + '</td><td><span class="status status--' + (r.approved ? 'delivered' : 'processing') + '">' + (r.approved ? 'Approved' : 'Pending') + '</span></td>' +
+              '<td><div class="review-admin-actions"><button type="button" class="btn-sm" data-review-approval="' + escHtml(r.id) + '" data-review-approved="' + (!r.approved) + '">' + (r.approved ? 'Unapprove' : '✓ Approve') + '</button>' +
+              '<button type="button" class="btn-sm btn-sm--danger" data-review-delete="' + escHtml(r.id) + '">Delete</button></div></td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+      status.addEventListener('change', draw);
+      search.addEventListener('input', draw);
+      table.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-review-approval],[data-review-delete]');
+        if (!btn || btn.disabled) return;
+        var id = btn.getAttribute('data-review-approval') || btn.getAttribute('data-review-delete');
+        var deleting = btn.hasAttribute('data-review-delete');
+        var approvedValue = btn.getAttribute('data-review-approved') === 'true';
+        if (deleting && !window.confirm('Permanently delete this customer review? This cannot be undone.')) return;
+        btn.disabled = true;
+        demoAdminRequest('admin-reviews', deleting ? { action: 'delete', id: id } :
+          { action: 'set-approval', id: id, approved: approvedValue }).then(function () {
+          toast(deleting ? 'Review deleted.' : approvedValue ? 'Review approved and published.' : 'Review unpublished.');
+          renderReviews(page);
+        }).catch(function (error) { toast(error.message || 'Review update failed', 'error'); btn.disabled = false; });
       });
-    });
-    $$('[data-reject]', content).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var all = data.reviews();
-        all.forEach(function (r) { if (r.id === btn.getAttribute('data-reject')) r.status = 'flagged'; });
-        write(AK.reviews, all); toast('Review flagged!', 'warn'); renderReviews();
-      });
+      draw();
+    }).catch(function (error) {
+      if (nonce !== reviewPageNonce || pageTitle.textContent !== 'Reviews') return;
+      var target = content.querySelector('#liveReviewResults');
+      if (target) target.innerHTML = '<p role="alert" style="padding:18px;color:#9b3022">Could not load live customer reviews: ' + escHtml(error.message || 'Backend unavailable') + '</p>';
     });
   }
 
@@ -4836,7 +4877,7 @@
     });
     $('#resetData').addEventListener('click', function () {
       Object.values(AK).forEach(function (k) { localStorage.removeItem(k); });
-      seedOrders(); seedCustomers(); seedCoupons(); seedReviews(); seedBanners();
+      seedOrders(); seedCustomers(); seedCoupons(); seedBanners();
       toast('Data reset to defaults!'); renderSettings();
     });
     $('#exportAll').addEventListener('click', function () {
@@ -4844,7 +4885,7 @@
         orders: data.orders(),
         customers: data.customers(),
         coupons: data.coupons(),
-        reviews: data.reviews(),
+        reviews: [], // Do not export private customer reviews into a browser backup.
         banners: data.banners()
       }, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
