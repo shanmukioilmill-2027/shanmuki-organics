@@ -1361,6 +1361,14 @@
           if (bg) {
             bg.src = b.image; bg.alt = b.title || ''; bg.loading = index === 0 ? 'eager' : 'lazy';
             bg.setAttribute('style', bannerImageStyle(b));
+            // Keep the SVG mask fixed while Admin's image zoom and offsets
+            // operate on the photo inside. Desktop layout is unchanged.
+            if (!bg.parentElement.classList.contains('hero__artwork')) {
+              var artwork = document.createElement('div');
+              artwork.className = 'hero__artwork';
+              bg.parentNode.insertBefore(artwork, bg);
+              artwork.appendChild(bg);
+            }
           }
           var title = slide.querySelector('.hero__title');
           if (title) {

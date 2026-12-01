@@ -164,3 +164,129 @@
   .so-mobile-grid-switch button[aria-pressed="true"] .so-ref-grid-icon--selected { display: block; }
   .so-mobile-grid-switch button:focus-visible { outline: 2px solid #307323; outline-offset: 1px; }
 }
+
+
+/* V55: Mobile Hero exact reference SVG. No change to desktop or catalog layouts.
+   The fixed silhouette is the path from Mobile Hero sections Banner.svg.
+   Slide photos continue coming from the live Supabase banners and retain
+   their per-device Admin image position/zoom values. */
+@media (max-width:700px) {
+  body[data-page="home"] .hero.hero--slider {
+    width:100% !important;
+    max-width:none !important;
+    padding:0 !important;
+    margin:0 auto !important;
+    background:#fff !important;
+    overflow:hidden !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+  }
+  body[data-page="home"] .hero__track {
+    height:127.667vw !important;
+    min-height:0 !important;
+  }
+  body[data-page="home"] .hero__slide {
+    height:100% !important;
+    min-height:0 !important;
+    position:relative !important;
+    display:block !important;
+    background:#fff !important;
+  }
+  body[data-page="home"] .hero__artwork {
+    position:relative !important;
+    inset:auto !important;
+    width:100%;
+    height:84.615vw;
+    flex:none !important;
+    overflow:hidden;
+    -webkit-mask-image:url('../img/reference-icons/hero-mobile-exact-shape.svg');
+    mask-image:url('../img/reference-icons/hero-mobile-exact-shape.svg');
+    -webkit-mask-size:100% 100%; mask-size:100% 100%;
+    -webkit-mask-position:center top; mask-position:center top;
+    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  }
+  body[data-page="home"] .hero__artwork > .hero__bg,
+  body[data-page="home"] .hero__slide.is-active .hero__artwork > .hero__bg {
+    display:block !important;
+    position:absolute !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100% !important;
+    min-height:100% !important;
+    object-fit:cover !important;
+    object-position:50% calc(50% + var(--banner-y-mobile, 0%)) !important;
+    clip-path:none !important;
+    -webkit-clip-path:none !important;
+    transform:translateX(var(--banner-pan-x-mobile,0%)) scale(var(--banner-zoom-mobile,1)) !important;
+    transform-origin:center !important;
+  }
+  body[data-page="home"] .hero--slider .hero__in {
+    display:flex !important;
+    position:absolute !important;
+    inset:auto 0 auto 0 !important;
+    top:88.692% !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    padding:0 !important;
+    align-items:center !important;
+    justify-content:center !important;
+    z-index:3;
+  }
+  body[data-page="home"] .hero--slider .hero__copy {
+    display:flex !important;
+    width:auto !important;
+    margin:0 !important;
+    padding:0 !important;
+    opacity:1 !important;
+    transform:none !important;
+    justify-content:center !important;
+  }
+  body[data-page="home"] .hero__cta { margin:0 !important; width:auto !important; }
+  body[data-page="home"] .hero__cta > a:first-child {
+    display:inline-flex !important;
+    width:27.048vw;
+    min-height:6.541vw;
+    height:6.541vw;
+    gap:5px !important;
+    padding:0 8px !important;
+    border-radius:999px !important;
+    background:#307323 !important;
+    text-decoration:none !important;
+    font-size:0 !important;
+    line-height:1 !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  body[data-page="home"] .hero__cta > a:first-child::before {
+    content:"" !important;
+    display:inline-block;
+    width:4.359vw;
+    height:3.590vw;
+    flex:none;
+    background:url('../img/reference-icons/hero-mobile-shop-cart.svg') center/contain no-repeat;
+    margin:0 !important;
+  }
+  body[data-page="home"] .hero__cta > a:first-child::after {
+    content:"Shop Now";
+    display:inline;
+    font-family:Poppins, sans-serif;
+    font-size:2.916vw;
+    line-height:1;
+    font-weight:600;
+    color:#fff;
+    white-space:nowrap;
+  }
+  /* Reference Cart badge: empty basket = grey 0; positive count = black number.
+     The badge text itself continues to be updated by the site's cart state. */
+  .so-mini-header__cart .so-mini-header__badge[data-count="0"] {
+    display:grid !important;
+    background:#e3e4e6 !important;
+    color:#303030 !important;
+  }
+  .so-mini-header__cart .so-mini-header__badge:not([data-count="0"]) {
+    display:grid !important;
+    background:#000 !important;
+    color:#fff !important;
+  }
+}
