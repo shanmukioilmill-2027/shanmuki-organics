@@ -983,9 +983,9 @@
       '<button type="button" class="so-mini-header__menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/header-menu.svg" alt=""></button>' +
       '<a href="index.html" class="so-mini-header__logo" aria-label="Shanmuki Organics home"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a>' +
       '<div class="so-mini-header__actions">' +
-      '<button type="button" class="so-mini-header__search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Search products"><img src="assets/img/reference-icons/header-search.svg" alt=""></button>' +
-      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist"><img src="assets/img/reference-icons/header-heart.svg" alt=""><span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
-      '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart"><img src="assets/img/reference-icons/header-bag.svg" alt=""><span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
+      '<button type="button" class="so-mini-header__search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Search products"><img src="assets/img/reference-icons/header-search.svg" alt=""><span class="sr-only">Search</span></button>' +
+      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist"><img src="assets/img/reference-icons/header-heart.svg" alt=""><span class="sr-only">Wishlist</span><span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
+      '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart"><img src="assets/img/reference-icons/header-bag.svg" alt=""><span class="sr-only">Cart</span><span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
       '</div></div>' +
 
       '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
@@ -1840,18 +1840,22 @@
       if (label) label.textContent = isAuth ? 'Profile' : 'Log in';
       const mobileAvatar = mobileAuthLink.querySelector('[data-mobile-avatar]');
       const mobileGeneric = mobileAuthLink.querySelector('.so-mobile-svg-nav__login-icon');
-      const safeAvatar = isAuth && avatarUrl && /^https:\/\//i.test(avatarUrl);
+      const hasAvatar = !!(isAuth && avatarUrl && String(avatarUrl).trim());
       if (mobileAvatar) {
-        if (safeAvatar) {
+        if (hasAvatar) {
           mobileAvatar.src = avatarUrl;
           mobileAvatar.hidden = false;
-          mobileAvatar.onerror = function () { mobileAvatar.hidden = true; if (mobileGeneric) mobileGeneric.hidden = false; };
+          mobileAvatar.onerror = function () {
+            mobileAvatar.hidden = true;
+            mobileAvatar.removeAttribute('src');
+            if (mobileGeneric) mobileGeneric.hidden = false;
+          };
         } else {
           mobileAvatar.hidden = true;
           mobileAvatar.removeAttribute('src');
         }
       }
-      if (mobileGeneric) mobileGeneric.hidden = !!safeAvatar;
+      if (mobileGeneric) mobileGeneric.hidden = hasAvatar;
     }
     if (signInBtn) signInBtn.style.display = isAuth ? 'none' : 'flex';
     if (wishlistBtn) wishlistBtn.style.display = isAuth ? 'flex' : 'none';
