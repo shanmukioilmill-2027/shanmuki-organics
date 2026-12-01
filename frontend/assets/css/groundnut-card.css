@@ -1399,3 +1399,68 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
     padding-right: 30px;
   }
 }
+
+
+/* V50 — mobile products refinement
+   - keep one-column image top corners smaller (5px)
+   - show ADD TO CART on one line in one-column grid only
+   - keep two-column mobile ADD TO CART as stacked text
+   - slightly enlarge one-column add-to-cart spacing
+*/
+@media (max-width: 700px) {
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__media,
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__photo-link {
+    border-radius: 5px 5px var(--so-photo-radius) var(--so-photo-radius);
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__media {
+    clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
+  }
+
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+    gap: 10px;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__qty {
+    min-height: max(39px, 11.2cqw);
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__qty button,
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__qty output {
+    font-size: clamp(14px, 5.4cqw, 20px);
+    font-weight: 600;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add {
+    --so-bag-diameter: clamp(44px, 15.5cqw, 58px);
+    min-height: max(39px, 11.2cqw);
+    padding-left: 10px;
+    padding-right: calc(var(--so-bag-diameter) - 4px);
+    font-size: clamp(12px, 4.2cqw, 18px);
+    line-height: 1;
+    letter-spacing: .005em;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label > span {
+    display: inline;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__bag {
+    right: -3px;
+  }
+
+  body[data-page="products"] [data-plist]:not(.so-grid--one) .so-market-card__add {
+    font-size: clamp(7.6px, 3.85cqw, 12.5px);
+  }
+  body[data-page="products"] [data-plist]:not(.so-grid--one) .so-market-card__add-label {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: .92;
+  }
+}
