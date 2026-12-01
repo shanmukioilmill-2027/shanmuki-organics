@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="330 117 39 35" aria-hidden="true"><g>
+    <g>
+      <rect x="294.084" y="123.488" width="23.64" height="22.417" rx="1.381" ry="1.381" fill="#fff" stroke="#307323" stroke-miterlimit="10"/>
+      <rect x="297.008" y="126.261" width="17.792" height="16.871" fill="#307323"/>
+      <g clip-path="url(#clippath)">
+        <g>
+          <line x1="316.77" y1="111.219" x2="275.202" y2="152.787" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+          <line x1="318.94" y1="113.389" x2="277.372" y2="154.957" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+          <line x1="321.111" y1="115.56" x2="279.543" y2="157.128" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+          <line x1="323.282" y1="117.73" x2="281.714" y2="159.298" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+          <line x1="325.452" y1="119.901" x2="283.884" y2="161.469" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+          <line x1="327.623" y1="122.072" x2="286.055" y2="163.64" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+          <line x1="329.793" y1="124.242" x2="288.225" y2="165.81" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        </g>
+      </g>
+    </g>
+    <rect x="333.732" y="119.567" width="31.804" height="30.258" rx="1.187" ry="1.187" fill="none" stroke="#6c6d6c" stroke-miterlimit="10"/>
+  </g>
+  <g>
+    <rect x="337.814" y="123.488" width="23.64" height="22.417" rx="1.381" ry="1.381" fill="#fff" stroke="#307323" stroke-miterlimit="10"/>
+    <rect x="340.738" y="126.261" width="17.792" height="16.871" fill="#307323"/>
+    <g clip-path="url(#clippath-1)">
+      <g>
+        <line x1="360.872" y1="111.219" x2="319.304" y2="152.787" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="363.043" y1="113.389" x2="321.475" y2="154.957" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="365.214" y1="115.56" x2="323.646" y2="157.128" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="367.384" y1="117.73" x2="325.816" y2="159.298" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="369.555" y1="119.901" x2="327.987" y2="161.469" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="371.725" y1="122.072" x2="330.157" y2="163.64" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="373.896" y1="124.242" x2="332.328" y2="165.81" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+      </g>
+    </g>
+    <g clip-path="url(#clippath-2)">
+      <g>
+        <line x1="369.937" y1="111.219" x2="328.369" y2="152.787" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="372.108" y1="113.389" x2="330.54" y2="154.957" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="374.279" y1="115.56" x2="332.711" y2="157.128" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="376.449" y1="117.73" x2="334.881" y2="159.298" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="378.62" y1="119.901" x2="337.052" y2="161.469" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="380.79" y1="122.072" x2="339.222" y2="163.64" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+        <line x1="382.961" y1="124.242" x2="341.393" y2="165.81" fill="none" stroke="#fff" stroke-miterlimit="10"/>
+      </g>
+    </g>
+  </g>
+  </svg>

@@ -3,7 +3,7 @@
 .so-mini-header, .so-mobile-catalog { display: none; }
 @media (max-width: 700px) {
   html, body { overflow-x: clip; }
-  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; background: #fff !important; }
+  body { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; background: #fff !important; }
   .topbar { display: none !important; }
   .masthead { position: relative; z-index: 45; background: #fff !important; border: none !important; box-shadow: none; }
   .masthead__in { width: 100% !important; padding: 0 !important; max-width: none !important; display: block !important; }
@@ -122,4 +122,16 @@
 /* V50 — keep the mobile bottom navigation visible on products/mobile reference pages too. */
 @media (max-width: 700px) {
   .masthead__in > .so-mobile-svg-nav { display: block !important; }
+}
+
+/* V51 — catalog controls use only original uploaded vector icon assets. */
+@media (max-width: 700px) {
+  .so-mini-header__menu > img { display: block; width: 29px; height: 25px; object-fit: contain; }
+  .so-mini-header__actions > * > img { display: block; width: 27px; height: 26px; object-fit: contain; }
+  .so-mobile-catalog__tools img.so-ref-filter-icon { width: 20px; height: 20px; object-fit:contain; }
+  .so-mobile-catalog__tools img.so-ref-sort-icon { width: 15px; height: 11px; object-fit:contain; }
+  .so-mobile-grid-switch button .so-ref-grid-icon { width: 30px; height: 30px; object-fit: contain; }
+  /* This common class was hidden earlier while testing the new mini-header. */
+  .masthead__in > .so-mobile-svg-nav { display: grid !important; }
+  .so-mini-header__badge[data-count="0"] { display:none !important; }
 }

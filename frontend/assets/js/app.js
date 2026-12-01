@@ -977,27 +977,23 @@
       '<button class="mobile-menu-toggle" type="button" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu">' +
       '<span aria-hidden="true">☰</span><span class="sr-only">Menu</span></button>' +
 
-      // V43 — SVG artwork is the visual bar; transparent accessible controls
-      // use the already existing menu drawer/cart/auth/search functionalities.
-      // V47: functional mobile mini header based on provided Menu Bar SVG.
-      // Use the real bundled logo (the reference SVG points to an offline disk path).
+      // V51 — user supplied icon paths (2-column/1-column reference SVGs and Mobile Menu.svg).
+      // Buttons retain original data attributes, so old menu/search/cart events work.
       '<div class="so-mini-header" role="navigation" aria-label="Mobile header">' +
-      '<button type="button" class="so-mini-header__menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="so-mini-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
+      '<button type="button" class="so-mini-header__menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/header-menu.svg" alt=""></button>' +
       '<a href="index.html" class="so-mini-header__logo" aria-label="Shanmuki Organics home"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a>' +
       '<div class="so-mini-header__actions">' +
-      '<button type="button" class="so-mini-header__search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Search products">' + ic('search') + '</button>' +
-      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist">' + ic('heart') + '<span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
-      '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart">' + ic('cart') + '<span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
+      '<button type="button" class="so-mini-header__search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Search products"><img src="assets/img/reference-icons/header-search.svg" alt=""></button>' +
+      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist"><img src="assets/img/reference-icons/header-heart.svg" alt=""><span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
+      '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart"><img src="assets/img/reference-icons/header-bag.svg" alt=""><span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
       '</div></div>' +
 
       '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
-      '<img class="so-mobile-svg-nav__art" src="assets/img/mobile-menu.svg?v=mobile-bottom-nav-ref-v46" alt="" aria-hidden="true" draggable="false">' +
-      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="sr-only" aria-hidden="true">☰</span></button>' +
-      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--shop" href="products.html" aria-label="Shop all products"></a>' +
-      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--cart" data-open-cart aria-label="Open cart"></button>' +
-      '<span class="so-mobile-svg-nav__cart-count" data-cart-count data-count="0" aria-hidden="true">0</span>' +
-      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--account" data-mobile-auth-link href="signin.html" aria-label="Log in"></a>' +
-      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Open product search"></button>' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/bottom-menu.svg" alt=""><span>Menu</span></button>' +
+      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--shop" href="products.html" aria-label="Shop all products"><img src="assets/img/reference-icons/bottom-shop.svg" alt=""><span>Shop</span></a>' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--cart" data-open-cart aria-label="Open cart"><span class="so-mobile-svg-nav__icon-slot"><img src="assets/img/reference-icons/bottom-cart.svg" alt=""><span class="so-mobile-svg-nav__cart-count" data-cart-count data-count="0">0</span></span><span>Cart</span></button>' +
+      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--account" data-mobile-auth-link href="signin.html" aria-label="Log in"><span class="so-mobile-svg-nav__icon-slot"><img class="so-mobile-svg-nav__login-icon" src="assets/img/reference-icons/bottom-login.svg" alt=""><img class="so-mobile-svg-nav__avatar" data-mobile-avatar alt="" hidden></span><span class="so-mobile-svg-nav__auth-label" data-mobile-auth-label>Log in</span></a>' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Open product search"><img src="assets/img/reference-icons/bottom-search.svg" alt=""><span>Search</span></button>' +
       '</div>' +
 
       '<nav class="mainnav" id="so-mobile-nav" aria-label="Main navigation">' +
@@ -1783,6 +1779,7 @@
             // Get full name from user metadata (set during sign-up)
             const meta = user.user_metadata || {};
             userName = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'User');
+            avatarUrl = meta.avatar_url || meta.picture || meta.photo_url || '';
           }
         }
       }
@@ -1834,10 +1831,27 @@
         }
       }
     }
+    if (request !== authUiRequest) return;
     const mobileAuthLink = document.querySelector('[data-mobile-auth-link]');
     if (mobileAuthLink) {
       mobileAuthLink.href = isAuth ? 'account.html' : 'signin.html';
       mobileAuthLink.setAttribute('aria-label', isAuth ? 'My account' : 'Log in');
+      const label = mobileAuthLink.querySelector('[data-mobile-auth-label]');
+      if (label) label.textContent = isAuth ? 'Profile' : 'Log in';
+      const mobileAvatar = mobileAuthLink.querySelector('[data-mobile-avatar]');
+      const mobileGeneric = mobileAuthLink.querySelector('.so-mobile-svg-nav__login-icon');
+      const safeAvatar = isAuth && avatarUrl && /^https:\/\//i.test(avatarUrl);
+      if (mobileAvatar) {
+        if (safeAvatar) {
+          mobileAvatar.src = avatarUrl;
+          mobileAvatar.hidden = false;
+          mobileAvatar.onerror = function () { mobileAvatar.hidden = true; if (mobileGeneric) mobileGeneric.hidden = false; };
+        } else {
+          mobileAvatar.hidden = true;
+          mobileAvatar.removeAttribute('src');
+        }
+      }
+      if (mobileGeneric) mobileGeneric.hidden = !!safeAvatar;
     }
     if (signInBtn) signInBtn.style.display = isAuth ? 'none' : 'flex';
     if (wishlistBtn) wishlistBtn.style.display = isAuth ? 'flex' : 'none';
