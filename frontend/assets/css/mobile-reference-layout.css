@@ -85,3 +85,36 @@
   .so-mini-header__actions svg { width: 22px; height: 22px; }
   body[data-page="products"] .shoplayout { padding-inline: 10px !important; }
 }
+
+
+/* V49 — Products page mobile one-column Quick View treatment.
+   The original eye SVG and quick-view handler remain unchanged.
+   Two-column card design, gallery animation and layout stay untouched. */
+@media (max-width: 700px) {
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__quick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 7px 12px;
+    right: 4.5%;
+    bottom: 4.8%;
+    border-radius: 999px;
+    font-size: clamp(12px, 3.5vw, 15px);
+    font-weight: 600;
+    line-height: 1.15;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    white-space: nowrap;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__quick > span {
+    display: inline !important;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__quick svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
