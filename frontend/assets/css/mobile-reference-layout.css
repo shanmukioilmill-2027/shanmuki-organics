@@ -135,3 +135,32 @@
   .masthead__in > .so-mobile-svg-nav { display: grid !important; }
   .so-mini-header__badge[data-count="0"] { display:none !important; }
 }
+
+/* V54 — same diagonal-line SVG art as the supplied reference, in both states.
+   Grid-selection behavior remains unchanged in pages.js. */
+@media (max-width: 700px) {
+  .so-mobile-grid-switch { gap: 10px; }
+  .so-mobile-grid-switch button,
+  .so-mobile-grid-switch button[aria-pressed="true"] {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    display: grid;
+    place-items: center;
+  }
+  .so-mobile-grid-switch button .so-ref-grid-icon {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+    grid-area: 1 / 1;
+  }
+  .so-mobile-grid-switch button .so-ref-grid-icon--selected { display: none; }
+  .so-mobile-grid-switch button[aria-pressed="true"] .so-ref-grid-icon--idle { display: none; }
+  .so-mobile-grid-switch button[aria-pressed="true"] .so-ref-grid-icon--selected { display: block; }
+  .so-mobile-grid-switch button:focus-visible { outline: 2px solid #307323; outline-offset: 1px; }
+}
