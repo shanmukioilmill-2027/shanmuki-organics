@@ -790,7 +790,7 @@ body[data-page="product"] .pdp-gallery__counter {
   background: #d51b14;
   border-radius: clamp(6px, 1.55cqw, 12px);
   color: #fff;
-  font: 750 clamp(10px, 3.15cqw, 23px)/1.2 'Poppins', 'Poppins', sans-serif;
+  font: 600 clamp(10px, 3.15cqw, 23px)/1.2 'Poppins', 'Poppins', sans-serif;
   white-space: nowrap;
 }
 .so-market-card__discount--out { background: #667a69; }
@@ -888,14 +888,20 @@ html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:non
   white-space: nowrap;
   letter-spacing: -.04em;
 }
-.so-market-card__currency { font-weight: 400; letter-spacing: 0; }
+.so-market-card__currency { font-weight: 400; letter-spacing: 0; font-family: 'Poppins', sans-serif; }
+
+.so-market-card__media,
+.so-market-card__photo-link,
+.so-market-card__photo-link > img[data-so-card-image],
+.so-market-card__photo-link > img[data-so-card-hover-image],
+.so-market-card__fallback { border-radius: inherit; }
 .so-market-card__review { display:flex; align-items: center; gap: clamp(6px, 1.5cqw, 10px); min-width:0; }
-.so-market-card__stars { color: #d2d2d2; font: 700 clamp(13px, 4.65cqw, 33px)/1 'Poppins', sans-serif; letter-spacing: -.1em; white-space: nowrap; position: relative; }
+.so-market-card__stars { color: #d2d2d2; font: 700 clamp(13px, 4.65cqw, 33px)/1 'Poppins', sans-serif; letter-spacing: .08em; white-space: nowrap; position: relative; }
 .so-market-card__stars-fill { position: absolute; overflow: hidden; inset: 0 auto 0 0; color: #ffb900; white-space: nowrap; }
-.so-market-card__review-text { color: var(--market-green); font: 700 clamp(11px, 3.95cqw, 28px)/1.1 'Poppins',sans-serif; white-space: nowrap; }
+.so-market-card__review-text { color: var(--market-green); font: 600 clamp(11px, 3.95cqw, 28px)/1.1 'Poppins',sans-serif; white-space: nowrap; }
 .so-market-card__bottom { display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.65fr); gap: clamp(5px, 1.6cqw, 10px); align-items: stretch; margin-top: clamp(12px, 4.9cqw, 35px); }
 .so-market-card__qty { display: grid; grid-template-columns: 1fr 1fr 1fr; min-width:0; min-height: clamp(35px, 12cqw, 84px); border-radius: clamp(6px, 1.7cqw, 11px); overflow: hidden; background: var(--market-green); color: #fff; }
-.so-market-card__qty button, .so-market-card__qty output { display:grid; place-items:center; min-width:0; margin:0; padding:0; color:inherit; border:0; background: transparent; font: 800 clamp(16px, 5.85cqw, 41px)/1 'Poppins',sans-serif; }
+.so-market-card__qty button, .so-market-card__qty output { display:grid; place-items:center; min-width:0; margin:0; padding:0; color:inherit; border:0; background: transparent; font: 600 clamp(16px, 5.85cqw, 41px)/1 'Poppins',sans-serif; }
 .so-market-card__qty button { cursor:pointer; }
 .so-market-card__qty button + output, .so-market-card__qty output + button { border-left: 1px solid rgba(255,255,255,.45); }
 .so-market-card__qty button:hover { background: rgba(255,255,255,.14); }
@@ -908,7 +914,7 @@ html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:non
   border-radius: clamp(6px,1.7cqw,11px);
   color:#fff;
   background:var(--market-green);
-  font: 780 clamp(10px, 5.05cqw, 36px)/1.1 'Poppins','Poppins',sans-serif;
+  font: 600 clamp(10px, 5.05cqw, 36px)/1.1 'Poppins','Poppins',sans-serif;
   cursor:pointer;
   white-space:nowrap;
 }
