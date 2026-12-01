@@ -902,8 +902,7 @@ html.lang-ta .sec-head .ta { font-size: 1em; color: inherit; }
 }
 
 .util__badge[data-count="0"] {
-  background: var(--muted-2);
-  color: #fff;
+  display: none;
 }
 
 .account-toggle,

@@ -978,7 +978,7 @@
       // V43 — SVG artwork is the visual bar; transparent accessible controls
       // use the already existing menu drawer/cart/auth/search functionalities.
       '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
-      '<img class="so-mobile-svg-nav__art" src="assets/img/mobile-menu.svg?v=mobile-bottom-nav-white-v45" alt="" aria-hidden="true" draggable="false">' +
+      '<img class="so-mobile-svg-nav__art" src="assets/img/mobile-menu.svg?v=mobile-bottom-nav-ref-v46" alt="" aria-hidden="true" draggable="false">' +
       '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="sr-only" aria-hidden="true">☰</span></button>' +
       '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--shop" href="products.html" aria-label="Shop all products"></a>' +
       '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--cart" data-open-cart aria-label="Open cart"></button>' +

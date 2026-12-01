@@ -811,7 +811,7 @@
 .so-mobile-svg-nav { display: none; }
 @media (max-width: 700px) {
   .topbar { display: none !important; }
-  body { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
   .masthead { border: 0; background: transparent; }
   .masthead__in {
     display: block !important;
@@ -832,7 +832,7 @@
     width: min(calc(100% - 24px), 600px);
     max-width: 600px;
     margin: 0;
-    aspect-ratio: 390 / 120;
+    aspect-ratio: 390 / 104;
     container-type: inline-size;
     background: transparent !important;
     pointer-events: auto;
@@ -865,10 +865,14 @@
     left: 50.6%; top: 19.2%;
     transform: translate(-50%, -50%);
     min-width: 15px; height: 15px;
+    padding: 0 3px;
     display: flex; align-items: center; justify-content: center;
+    border-radius: 999px;
+    background: #000;
     color: #fff; font: 600 clamp(8px, 2.4cqw, 11px)/1 'Poppins', sans-serif;
     pointer-events: none;
   }
+  .so-mobile-svg-nav__cart-count[data-count="0"] { display: none; }
   .masthead__in > .searchbar { display: none !important; }
   .masthead.so-mobile-search-open .masthead__in > .searchbar {
     display: flex !important;
