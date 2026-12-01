@@ -610,87 +610,75 @@
   /* -------------------------------------------------------- product card --- */
   function card(p, opts) {
     opts = opts || {};
-    // Exact visual geometry from the user's supplied Groundnut Oil HTML.
-    // Product contents and all commerce events come from live SITE data.
+    // V34: all storefront product rails use the same reference-style card.
+    // Existing product data, photo order, variant-specific image adjustments,
+    // wishlist, Quick View, and Cart actions remain the source of truth.
     const slug = esc(p.slug || '');
     const url = 'product.html?p=' + encodeURIComponent(p.slug || '');
     const name = String(p.name || 'Product');
     const altName = String(p.ta || name);
-    const category = String(p.catName || p.cat || 'Shanmuga Organics');
-    const categoryTa = String(p.catTa || category);
     const details = String(p.desc || '').trim();
     const photo = String(p.img || '').trim();
-    const rate = Number(p.rating);
-    const rated = Number(p.reviews) > 0 && Number.isFinite(rate) && rate > 0;
     const sale = Number(p.price);
     const mrp = Number(p.mrp);
-    const isMrpHigher = Number.isFinite(mrp) && Number.isFinite(sale) && mrp > sale && sale > 0;
-    const discount = isMrpHigher ? Math.round((mrp - sale) * 100 / mrp) : Number(p.off || 0);
-    const badge = !p.stock ? 'Out of Stock' : discount > 0 ? discount + '% OFF' : String(p.badge || '').trim();
-    const titleLength = name.length;
-    const titleClass = titleLength > 23 ? ' so-exact-card__title--long' :
-      titleLength > 16 ? ' so-exact-card__title--mid' : '';
-    // Bottles look like the reference; broader products (grains, powder packs)
-    // get a wider image box without changing frame proportions.
-    const bottleLike = /oil|ghee|hair|honey|juice|syrup/i.test(name);
-    const imageScales = p.variant_image_scales && p.variant_image_scales[p.unit];
-    const imagePositions = p.variant_image_positions && p.variant_image_positions[p.unit];
-    const imageMobileScales = p.variant_image_mobile_scales && p.variant_image_mobile_scales[p.unit];
-    const imageMobilePositions = p.variant_image_mobile_positions && p.variant_image_mobile_positions[p.unit];
-    const hasSavedPhotoLayout = Boolean(photo) && (
-      (Array.isArray(imageScales) && imageScales.length > 0) ||
-      (Array.isArray(imagePositions) && imagePositions.length > 0) ||
-      (Array.isArray(imageMobileScales) && imageMobileScales.length > 0) ||
-      (Array.isArray(imageMobilePositions) && imageMobilePositions.length > 0)
-    );
-    const baseImageWidth = bottleLike ? 24.94 : 40;
-    // Enlarging the fitted canvas, not the actual photo bytes, lets even
-    // small 1% zoom changes be reflected in the card artwork.
-    const imageWidth = hasSavedPhotoLayout ? '88%' : baseImageWidth + '%';
-    const alignedPhotoStyle = hasSavedPhotoLayout
-      ? ' style="left:50%;width:88% !important;overflow:hidden"' : '';
-    const imageStyle = SITE.productPhotoStyle(p, p.unit, 0);
-    // Only use another photo belonging to this SAME pack size. Never switch a
-    // 200 ml card to a 1 L image just because another variant has more photos.
+    const discounted = Number.isFinite(mrp) && Number.isFinite(sale) && mrp > sale && sale > 0;
+    const discount = discounted ? Math.round((mrp - sale) * 100 / mrp) : Number(p.off || 0);
+    const saleLabel = !p.stock ? 'Out of Stock' : discount > 0 ? discount + '% OFF' : String(p.badge || '').trim();
+    const rate = Number(p.rating);
+    const totalReviews = Number(p.reviews) || 0;
+    const rated = totalReviews > 0 && Number.isFinite(rate) && rate > 0;
+
+    // Only choose the next image from the currently selected pack size.
     const groupedPhotos = p.variant_images && typeof p.variant_images === 'object' ? p.variant_images : {};
     const sizedPhotos = Array.isArray(groupedPhotos[p.unit]) ? groupedPhotos[p.unit] : [];
-    const anySizedPhotos = Object.keys(groupedPhotos).some(function (key) {
+    const hasVariantPhotos = Object.keys(groupedPhotos).some(function (key) {
       return Array.isArray(groupedPhotos[key]) && groupedPhotos[key].length > 0;
     });
-    const cardPhotos = anySizedPhotos ? sizedPhotos :
-      (Array.isArray(p.images) ? p.images : []);
+    const cardPhotos = hasVariantPhotos ? sizedPhotos : (Array.isArray(p.images) ? p.images : []);
     const nextIndex = cardPhotos.findIndex(function (src) {
       return typeof src === 'string' && src.trim() !== '' && src.trim() !== photo;
     });
     const hoverPhoto = nextIndex >= 0 ? cardPhotos[nextIndex].trim() : '';
-    const hoverPhotoStyle = hoverPhoto ? SITE.productPhotoStyle(p, p.unit, nextIndex) : '';
-    const fallback = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36M22 65h36"/><path d="M40 48c-7 1-10 5-9 12 9 0 13-5 9-12zm0 0c6 1 11 6 10 12-7 0-12-4-10-12z"/></svg>';
-    const frame = '<svg class="so-exact-card__frame" viewBox="0 0 1163 1080" preserveAspectRatio="none" aria-hidden="true"><path d="M 126 35 L 1026 35 C 1082 35 1127 80 1127 136 L 1127 958 L 433 958 L 357 1034 L 36 1034 L 36 136 C 36 80 81 35 126 35 Z"/></svg>';
-    const heart = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42.5 6.9 26.8C-1.6 18.9 4 6.8 14.2 6.8c4.4 0 7.6 2.3 9.8 5.8 2.2-3.5 5.4-5.8 9.8-5.8 10.2 0 15.8 12.1 7.3 20L24 42.5Z"/></svg>';
-    const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.9 3.05 6.21 6.87 1-4.96 4.83 1.17 6.84L12 17.55l-6.13 3.23 1.17-6.84-4.96-4.83 6.87-1L12 1.9Z"/></svg>';
-    // The exact two-path vector is embedded here, so there is no missing asset.
-    const arrow = '<span class="so-exact-card__arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7.4 7.5 20 20.3" focusable="false"><path d="M25.704,8.394h-8.379c-.467.008-.84.394-.832.861.008.456.376.824.832.832h6.335s-10.525,10.525-10.525,10.525c-.331.331-.331.866,0,1.197s.866.331,1.197,0l10.525-10.525v6.335c-.008.467.364.853.832.861s.853-.364.861-.832c0-.01,0-.02,0-.029v-8.379c0-.467-.379-.846-.846-.846h0Z"/><path d="M24.84,20.367v3.009c0,.99-.81,1.8-1.8,1.8h-11.34c-.99,0-1.8-.81-1.8-1.8v-11.34c0-.99.81-1.8,1.8-1.8h3.052c.552,0,1-.448,1-1h0c0-.552-.448-1-1-1h-3.052c-2.099,0-3.8,1.701-3.8,3.8v11.34c0,2.09,1.71,3.8,3.8,3.8h11.34c2.099,0,3.8-1.701,3.8-3.8v-3.009c0-.552-.448-1-1-1h0c-.552,0-1,.448-1,1Z"/></svg></span>';
-    return '<article class="so-exact-card" data-slug="' + slug + '" style="--so-image-width:' + imageWidth + '" aria-label="' + esc(name) + '">' +
-      frame +
-      '<a class="so-exact-card__photo-link' + (photo ? '' : ' is-broken') + '"' + alignedPhotoStyle + ' href="' + url + '" aria-label="View ' + esc(name) + '">' +
+    const imageStyle = SITE.productPhotoStyle(p, p.unit, 0);
+    const hoverStyle = hoverPhoto ? SITE.productPhotoStyle(p, p.unit, nextIndex) : '';
+    const placeholder = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36"/></svg>';
+    const wishlistHeart = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
+    const basketIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-2 11H5L3 9Zm4-1 5-6 5 6"/><path d="M9 13v4m6-4v4"/></svg>';
+    const filledPercent = Math.max(0, Math.min(100, rate / 5 * 100));
+    const stars = rated ?
+      '<div class="so-market-card__review" aria-label="' + rate.toFixed(1) + ' out of 5 stars from ' + totalReviews + ' approved reviews">' +
+      '<span class="so-market-card__stars" aria-hidden="true"><span>★★★★★</span><span class="so-market-card__stars-fill" style="width:' + filledPercent + '%">★★★★★</span></span>' +
+      '<span class="so-market-card__review-text">' + totalReviews + ' Review' + (totalReviews === 1 ? '' : 's') + '</span></div>' : '';
+
+    return '<article class="so-market-card" data-slug="' + slug + '" aria-label="' + esc(name) + '">' +
+      '<div class="so-market-card__media">' +
+      '<a class="so-market-card__photo-link' + (photo ? '' : ' is-broken') + '" href="' + url + '" aria-label="View ' + esc(name) + '">' +
       (photo ? '<img class="so-product-photo" data-so-card-image src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy" style="' + imageStyle + '">' : '') +
-      // Crossfade only when there is a real second image for the selected pack.
-      // The original remains underneath and returns when the pointer leaves.
-      (hoverPhoto ? '<img class="so-product-photo so-exact-card__hover-image" data-so-card-hover-image src="' + esc(hoverPhoto) + '" alt="" aria-hidden="true" loading="lazy" style="' + hoverPhotoStyle + '">' : '') +
-      '<span class="so-exact-card__fallback">' + fallback + '<span>Product photo coming soon</span></span></a>' +
-      (badge ? '<span class="so-exact-card__discount' + (!p.stock ? ' so-exact-card__discount--out' : '') + '">' + esc(badge) + '</span>' : '') +
-      '<button type="button" class="so-exact-card__wish" data-wish="' + slug + '" aria-label="Add ' + esc(name) + ' to wishlist">' + heart + '</button>' +
-      (rated ? '<div class="so-exact-card__rating" aria-label="' + rate.toFixed(1) + ' out of 5 stars, ' + p.reviews + ' approved reviews"><span>' + rate.toFixed(1) + '</span>' + star + '<small class="so-exact-card__review-count">' + p.reviews + ' review' + (Number(p.reviews) === 1 ? '' : 's') + '</small></div>' : '') +
-      '<button type="button" class="so-exact-card__quick" data-quick="' + slug + '" aria-label="Quick view ' + esc(name) + '">' + ic('eye') + '<span>Quick View</span></button>' +
-      '<span class="so-exact-card__category" title="' + esc(category) + '"><span class="so-exact-card__en">' + esc(category) + '</span><span class="so-exact-card__ta">' + esc(categoryTa) + '</span></span>' +
-      '<div class="so-exact-card__title' + titleClass + '"><a class="so-exact-card__name so-exact-card__en" href="' + url + '" title="' + esc(name) + '">' + esc(name) + '</a><a class="so-exact-card__name so-exact-card__ta" href="' + url + '" title="' + esc(altName) + '">' + esc(altName) + '</a></div>' +
-      '<p class="so-exact-card__price">' + money(p.price) + '</p>' +
-      '<p class="so-exact-card__volume">' + esc(p.unit || '') + '</p>' +
-      (isMrpHigher ? '<s class="so-exact-card__mrp" aria-label="Original MRP ' + money(mrp) + '">' + money(mrp) + '</s>' : '') +
-      '<p class="so-exact-card__description" title="' + esc(details) + '">' + esc(details) + '</p>' +
-      (p.stock ? '<button class="so-exact-card__add" type="button" data-add="' + slug + '"><span>Add to Cart</span>' + arrow + '</button>' :
-        '<button class="so-exact-card__add" type="button" disabled><span>Out of Stock</span></button>') +
-      '</article>';
+      (hoverPhoto ? '<img class="so-product-photo so-market-card__hover-image" data-so-card-hover-image src="' + esc(hoverPhoto) + '" alt="" aria-hidden="true" loading="lazy" style="' + hoverStyle + '">' : '') +
+      '<span class="so-market-card__fallback">' + placeholder + '<span>Product photo coming soon</span></span></a>' +
+      (saleLabel ? '<span class="so-market-card__discount' + (!p.stock ? ' so-market-card__discount--out' : '') + '">' + esc(saleLabel) + '</span>' : '') +
+      '<button type="button" class="so-market-card__wish" data-wish="' + slug + '" aria-label="Add ' + esc(name) + ' to wishlist">' + wishlistHeart + '</button>' +
+      '<button type="button" class="so-market-card__quick" data-quick="' + slug + '" aria-label="Quick view ' + esc(name) + '">' + ic('eye') + '<span>Quick View</span></button>' +
+      '</div>' +
+      '<div class="so-market-card__content">' +
+      '<h3 class="so-market-card__title"><a class="so-market-card__name so-market-card__en" href="' + url + '">' + esc(name) + '</a>' +
+      '<a class="so-market-card__name so-market-card__ta" href="' + url + '">' + esc(altName) + '</a>' +
+      '<span class="so-market-card__unit"> ' + esc(p.unit || '') + '</span></h3>' +
+      '<p class="so-market-card__description" title="' + esc(details) + '">' + esc(details) + '</p>' +
+      '<div class="so-market-card__meta">' +
+      '<div class="so-market-card__prices">' +
+      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '">' + money(mrp) + '</s>' : '') +
+      '<strong class="so-market-card__price">' + money(p.price) + '</strong></div>' +
+      stars +
+      '</div>' +
+      '<div class="so-market-card__bottom">' +
+      '<div class="so-market-card__qty" role="group" aria-label="Quantity for ' + esc(name) + '">' +
+      '<button type="button" data-card-step="-1" aria-label="Decrease ' + esc(name) + ' quantity">−</button>' +
+      '<output data-card-qty-value aria-live="polite">1</output>' +
+      '<button type="button" data-card-step="1" aria-label="Increase ' + esc(name) + ' quantity">+</button></div>' +
+      (p.stock ? '<button class="so-market-card__add" type="button" data-add="' + slug + '" data-size="' + esc(p.unit || '') + '" data-qty="1"><span>ADD TO CART</span><span class="so-market-card__bag">' + basketIcon + '</span></button>' :
+        '<button class="so-market-card__add" type="button" disabled><span>OUT OF STOCK</span></button>') +
+      '</div></div></article>';
   }
 
   // Wait until the second card photo has loaded successfully to fade it in;
@@ -710,7 +698,7 @@
       return;
     }
     if (!img || !img.matches || !img.matches('img[data-so-card-image]')) return;
-    const link = img.closest('.so-exact-card__photo-link');
+    const link = img.closest('.so-market-card__photo-link');
     if (link) link.classList.add('is-broken');
     img.hidden = true;
   }, true);
@@ -1048,6 +1036,20 @@
   /* -------------------------------------------------------- delegation --- */
   function wireGlobal() {
     document.addEventListener('click', function (e) {
+      const step = e.target.closest('[data-card-step]');
+      if (step) {
+        e.preventDefault();
+        const cardEl = step.closest('.so-market-card');
+        if (!cardEl) return;
+        const qtyValue = cardEl.querySelector('[data-card-qty-value]');
+        const cartButton = cardEl.querySelector('[data-add]');
+        if (!qtyValue || !cartButton) return;
+        const change = Number(step.getAttribute('data-card-step')) || 0;
+        const next = Math.max(1, Math.min(99, Number(qtyValue.textContent) + change));
+        qtyValue.textContent = String(next);
+        cartButton.setAttribute('data-qty', String(next));
+        return;
+      }
       const add = e.target.closest('[data-add]');
       if (add) {
         const slug = add.getAttribute('data-add');
