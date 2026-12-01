@@ -977,6 +977,17 @@
 
       // V43 — SVG artwork is the visual bar; transparent accessible controls
       // use the already existing menu drawer/cart/auth/search functionalities.
+      // V47: functional mobile mini header based on provided Menu Bar SVG.
+      // Use the real bundled logo (the reference SVG points to an offline disk path).
+      '<div class="so-mini-header" role="navigation" aria-label="Mobile header">' +
+      '<button type="button" class="so-mini-header__menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="so-mini-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
+      '<a href="index.html" class="so-mini-header__logo" aria-label="Shanmuki Organics home"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a>' +
+      '<div class="so-mini-header__actions">' +
+      '<button type="button" class="so-mini-header__search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Search products">' + ic('search') + '</button>' +
+      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist">' + ic('heart') + '<span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
+      '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart">' + ic('cart') + '<span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
+      '</div></div>' +
+
       '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
       '<img class="so-mobile-svg-nav__art" src="assets/img/mobile-menu.svg?v=mobile-bottom-nav-ref-v46" alt="" aria-hidden="true" draggable="false">' +
       '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="sr-only" aria-hidden="true">☰</span></button>' +
@@ -1572,7 +1583,8 @@
         trigger.setAttribute('aria-expanded', String(open));
         trigger.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
         const iconText = trigger.querySelector('[aria-hidden]');
-        if (iconText) iconText.textContent = open ? '✕' : '☰';
+        if (iconText && !iconText.classList.contains('so-mini-lines')) iconText.textContent = open ? '✕' : '☰';
+        trigger.classList.toggle('is-expanded', open);
       });
       if (isMobile()) {
         nav.setAttribute('aria-hidden', String(!open));

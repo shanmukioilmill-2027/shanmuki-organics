@@ -135,47 +135,20 @@
         const imgSrc = c.img ? c.img : 'assets/img/categories/' + c.slug + '.svg';
         const imgStyle = c.img ? 'width:100%;height:100%;object-fit:contain;object-position:center;transform:none;background:transparent' : '';
         const fallback = 'assets/img/categories/' + c.slug + '.svg';
-        // The category title is already visible in <b> inside the link.
-        // For the animated circles, a decorative image must never paint its
-        // alt text while loading/failing: that was the flash seen on scroll.
         return '<a class="catcard" href="products.html?cat=' + c.slug + '" data-cat-slug="' + c.slug + '">' +
-          '<span class="catcard__img"><img src="' + imgSrc + '" alt="' + (slides ? '' : esc(c.name)) + '" loading="' + (slides ? 'eager' : 'lazy') + '" decoding="async" data-category-state="loading" style="' + imgStyle + '" data-category-fit="' + (c.img ? esc(c.slug) : '') + '" data-fallback="' + fallback + '"></span>' +
+          '<span class="catcard__img"><img src="' + imgSrc + '" alt="' + esc(c.name) + '" loading="lazy" style="' + imgStyle + '" data-category-fit="' + (c.img ? esc(c.slug) : '') + '" data-fallback="' + fallback + '"></span>' +
           '<b>' + esc(c.name) + '</b><span>' + esc(c.ta) + '</span>' +
           (withCount ? '<span class="catcard__count">' + n + ' products</span>' : '') + '</a>';
       }).join('');
-      /* A category may not yet have an uploaded image or a matching
-         /assets/img/categories/<slug>.svg. The previous error handler kept
-         reassigning the SAME missing URL, repeatedly exposing broken-image
-         alt text as the carousel moved. Load each fallback at most once. */
-      const genericCategoryImage = 'assets/img/categories/category-placeholder.svg';
+      /* safe fallback: if uploaded image fails, revert to the SVG icon */
       track.querySelectorAll('img[data-fallback]').forEach(function (img) {
-        let fallbackStep = 0;
-        const fallback = img.getAttribute('data-fallback');
-        function ready() { img.setAttribute('data-category-state', 'ready'); }
-        function failed() {
-          img.setAttribute('data-category-state', 'loading');
+        img.addEventListener('error', function () {
           img.removeAttribute('data-category-fit');
-          const ambient = img.parentElement && img.parentElement.querySelector('[data-category-ambient]');
+          var ambient = img.parentElement && img.parentElement.querySelector('[data-category-ambient]');
           if (ambient) ambient.remove();
+          img.src = img.getAttribute('data-fallback');
           img.style.cssText = '';
-          // Skip any candidate that is already the failed src; never retry.
-          const candidates = [fallback, genericCategoryImage];
-          while (fallbackStep < candidates.length) {
-            const next = candidates[fallbackStep++];
-            if (next && img.getAttribute('src') !== next) {
-              img.src = next;
-              return;
-            }
-          }
-          // A deployed static asset may also be unavailable. Stop cleanly.
-          img.removeAttribute('src');
-        }
-        img.addEventListener('load', ready);
-        img.addEventListener('error', failed);
-        if (img.complete) {
-          if (img.naturalWidth) ready();
-          else failed();
-        }
+        });
       });
 
       /* Fit the entire uploaded category image, even after resize. */
@@ -331,7 +304,9 @@
       filterBtn.addEventListener('click', function () {
         const open = filterPanel.classList.toggle('is-open');
         filterBtn.setAttribute('aria-expanded', String(open));
-        filterBtn.textContent = open ? '✕ Hide product filters / மூடு' : '☷ Show product filters / வடிகட்டி';
+        const filterLabel = filterBtn.querySelector('.so-catalog-filter-label');
+        if (filterLabel) filterLabel.textContent = open ? 'Close Filter' : 'Filter';
+        else filterBtn.textContent = open ? '✕ Hide product filters / மூடு' : '☷ Show product filters / வடிகட்டி';
       });
     }
     const priceCeiling = Math.max(1000, Math.ceil(Math.max.apply(Math, SITE.products.map(function (p) { return Number(p.price) || 0; })) / 100) * 100, parseInt(qs('max') || '0', 10) || 0);
@@ -439,7 +414,51 @@
     if (maxEl) { maxEl.value = state.max; maxEl.max = String(priceCeiling); }
     if (slider) { slider.min = '0'; slider.max = String(priceCeiling); slider.step = priceCeiling > 5000 ? '100' : '10'; slider.value = state.max; }
 
+    // V47 mobile grid mode: real CSS grid change, not a decorative SVG.
+    // The live product cards and the existing quick view/cart handlers stay intact.
+    const gridNode = $('[data-plist]');
+    const gridButtons = $$('[data-mobile-grid]');
+    function selectMobileGrid(columns) {
+      const one = String(columns) === '1';
+      if (gridNode) {
+        gridNode.classList.toggle('so-grid--one', one);
+        gridNode.classList.toggle('so-grid--two', !one);
+      }
+      gridButtons.forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.getAttribute('data-mobile-grid') === (one ? '1' : '2'))); });
+      try { sessionStorage.setItem('so-mobile-grid-columns', one ? '1' : '2'); } catch (e) { /* storage optional */ }
+    }
+    let initialColumns = '2';
+    try { initialColumns = sessionStorage.getItem('so-mobile-grid-columns') === '1' ? '1' : '2'; } catch (e) { /* default two */ }
+    selectMobileGrid(initialColumns);
+    gridButtons.forEach(function (btn) { btn.addEventListener('click', function () { selectMobileGrid(btn.getAttribute('data-mobile-grid')); }); });
+    const sortToggle = $('[data-mobile-sort-toggle]');
+    const sortOptions = $('#so-catalog-sort-options');
+    if (sortToggle && sortOptions) {
+      const closeMobileSort = function () { sortOptions.hidden = true; sortToggle.setAttribute('aria-expanded', 'false'); };
+      sortToggle.addEventListener('click', function () {
+        const open = sortOptions.hidden;
+        sortOptions.hidden = !open;
+        sortToggle.setAttribute('aria-expanded', String(open));
+      });
+      sortOptions.addEventListener('click', function (event) {
+        const btn = event.target.closest('[data-mobile-sort-value]');
+        const select = $('[data-sort]');
+        if (!btn || !select) return;
+        select.value = btn.getAttribute('data-mobile-sort-value');
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        closeMobileSort();
+      });
+      document.addEventListener('click', function (event) {
+        if (!event.target.closest('.so-mobile-catalog__tools')) closeMobileSort();
+      });
+    }
+
     function apply() {
+      const mobileTitle = $('[data-mobile-cat-title]');
+      if (mobileTitle) {
+        const current = state.cats.length === 1 ? SITE.cat(state.cats[0]) : null;
+        mobileTitle.textContent = current ? current.name : (state.q ? 'Search Results' : state.tag === 'new' ? 'New Arrivals' : state.tag === 'bestseller' ? 'Bestsellers' : 'All Products');
+      }
       let list = SITE.products.slice();
       if (state.q) list = A.searchIndex(state.q);
       if (state.cats.length) list = list.filter(function (p) {
@@ -705,35 +724,25 @@
       return unique;
     };
 
-    const imageStyle = function (variant, index) {
-      return SITE.productPhotoStyle(p, variant, index);
+    const scaleForPhoto = function (variant, index) {
+      const group = p.variant_image_scales && p.variant_image_scales[variant];
+      const n = Array.isArray(group) ? Number(group[index]) : 100;
+      return Number.isFinite(n) && n >= 50 && n <= 160 ? n : 100;
     };
-    // Gallery navigation follows the currently selected pack size. Do not
-    // pull photos from another variant (200 ml / 500 ml / 1 L, etc.).
-    let galleryIndex = 0;
-    const showGalleryImage = function (nextIndex) {
-      const photos = galleryForSize(size);
-      if (!photos.length) return;
-      galleryIndex = (nextIndex % photos.length + photos.length) % photos.length;
-      const gallery = host.querySelector('.gallery__main');
-      const main = gallery && gallery.querySelector('img.so-product-photo');
-      if (!main) return;
-      gallery.classList.remove('is-zoomed');
-      gallery.style.removeProperty('--gallery-zoom-origin-x');
-      gallery.style.removeProperty('--gallery-zoom-origin-y');
-      main.src = photos[galleryIndex];
-      main.style.cssText = imageStyle(size, galleryIndex);
-      main.alt = p.name + ' — ' + size + ' photo ' + (galleryIndex + 1) + ' of ' + photos.length;
-      host.querySelectorAll('.gallery__thumbs [data-thumb-index]').forEach(function (button) {
-        const selected = Number(button.getAttribute('data-thumb-index')) === galleryIndex;
-        button.classList.toggle('is-on', selected);
-        button.setAttribute('aria-pressed', selected ? 'true' : 'false');
-      });
-      const counter = gallery.querySelector('[data-gallery-count]');
-      if (counter) counter.textContent = (galleryIndex + 1) + ' / ' + photos.length;
+    const positionForPhoto = function (variant, index) {
+      const group = p.variant_image_positions && p.variant_image_positions[variant];
+      const point = Array.isArray(group) ? group[index] : null;
+      const x = point && Number(point.x), y = point && Number(point.y);
+      return {
+        x: Number.isFinite(x) && Math.abs(x) <= 50 ? x : 0,
+        y: Number.isFinite(y) && Math.abs(y) <= 50 ? y : 0
+      };
+    };
+    const transformForPhoto = function (variant, index) {
+      const position = positionForPhoto(variant, index);
+      return 'translate(' + position.x + '%, ' + position.y + '%) scale(' + (scaleForPhoto(variant, index) / 100) + ')';
     };
     const draw = function () {
-      galleryIndex = 0;
       const gallerySrcs = galleryForSize(size);
       const hasMappedImages = p.variant_images && Object.keys(p.variant_images).some(function (key) {
         return Array.isArray(p.variant_images[key]) && p.variant_images[key].length;
@@ -744,16 +753,10 @@
       host.innerHTML =
         '<div class="pdp">' +
         /* gallery — only the product's uploaded images become thumbnails */
-        '<div><div class="gallery__main pdp-gallery__main" aria-label="' + esc(p.name) + ' photos">' +
-        '<img class="so-product-photo" src="' + esc(mainImage) + '" alt="' + esc(p.name + ' — ' + size + ' photo 1') + '" style="' + imageStyle(size, 0) + '" draggable="false">' +
-        (gallerySrcs.length > 1 ?
-          '<button type="button" class="pdp-gallery__arrow pdp-gallery__arrow--prev" data-gallery-step="-1" aria-label="Previous product photo">' + ic('chevL') + '</button>' +
-          '<button type="button" class="pdp-gallery__arrow pdp-gallery__arrow--next" data-gallery-step="1" aria-label="Next product photo">' + ic('chevR') + '</button>' +
-          '<span class="pdp-gallery__counter" data-gallery-count aria-live="polite">1 / ' + gallerySrcs.length + '</span>' : '') +
-        '</div>' +
+        '<div><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="transform:' + transformForPhoto(size, 0) + ';transform-origin:center center"></div>' +
         (gallerySrcs.length ? '<div class="gallery__thumbs">' +
         gallerySrcs.map(function (src, i) {
-          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img class="so-product-photo" src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="' + imageStyle(size, i) + '"></button>';
+          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="transform:' + transformForPhoto(size, i) + ';transform-origin:center center"></button>';
         }).join('') + '</div>' : '') + '</div>' +
 
         /* main column */
@@ -761,7 +764,7 @@
         '<h1 class="pdp__title">' + esc(p.name) + '</h1>' +
         '<div class="pdp__ta ta">' + esc(p.ta) + '</div>' +
         '<div class="pdp__meta">' + stars(p.rating, 'stars--lg') +
-        '<span><b>' + (p.reviews ? p.rating.toFixed(1) : '—') + '</b> · ' + p.reviews + ' reviews</span>' +
+        '<span><b>' + p.rating.toFixed(1) + '</b> · ' + p.reviews + ' reviews</span>' +
         '<span>SKU: ' + p.sku + '</span>' +
         '<span class="badge ' + (p.stock ? 'badge--ok' : 'badge--no') + '">' + (p.stock ? 'In stock' : 'Out of stock') + '</span></div>' +
         '<div class="pdp__price"><b>' + money(price) + '</b>' + (mrp > price ? '<s>' + money(mrp) + '</s>' : '') +
@@ -831,7 +834,7 @@
         '</tbody></table></div>' +
 
         '<div class="tabs__panel" data-panel="r">' +
-        '<div class="ratesum"><div class="ratesum__big"><b>' + (p.reviews ? p.rating.toFixed(1) : '—') + '</b>' + stars(p.rating, 'stars--lg') +
+        '<div class="ratesum"><div class="ratesum__big"><b>' + p.rating.toFixed(1) + '</b>' + stars(p.rating, 'stars--lg') +
         '<span>' + p.reviews + ' verified reviews</span></div><div>' +
         dist.map(function (v, i) {
           return '<div class="ratebar"><span>' + (5 - i) + '★</span><span class="ratebar__track"><i class="ratebar__fill" style="width:' + v + '%"></i></span><span>' + v + '%</span></div>';
@@ -908,56 +911,21 @@
     host.addEventListener('click', function (e) {
       const s = e.target.closest('[data-size]');
       if (s) { size = s.getAttribute('data-size'); draw(); return; }
-      const stepButton = e.target.closest('[data-gallery-step]');
-      if (stepButton) { showGalleryImage(galleryIndex + Number(stepButton.getAttribute('data-gallery-step'))); return; }
       const th = e.target.closest('[data-thumb]');
-      if (th) { showGalleryImage(Number(th.getAttribute('data-thumb-index'))); return; }
+      if (th) {
+        var imageEl = $('.gallery__main img');
+        if (imageEl) {
+          imageEl.src = th.getAttribute('data-thumb');
+          imageEl.style.transform = transformForPhoto(size, Number(th.getAttribute('data-thumb-index')));
+        }
+        $$('.gallery__thumbs button').forEach(function (b) { b.classList.toggle('is-on', b === th); });
+        return;
+      }
       const q = $('[data-qty]');
       if (e.target.closest('[data-minus]')) { q.value = Math.max(1, +q.value - 1); return; }
       if (e.target.closest('[data-plus]')) { q.value = Math.min(99, +q.value + 1); return; }
       if (e.target.closest('[data-buy]')) { A.Cart.add(p.slug, size, +q.value); A.Drawer.open(); return; }
       if (e.target.closest('[data-buynow]')) { A.Cart.add(p.slug, size, +q.value); location.href = 'checkout.html'; }
-    });
-
-    // Mouse magnifier belongs exclusively to the main PHOTO, not the gallery
-    // container or the overlaid Previous / Next controls. Clear zoom as soon
-    // as the pointer goes onto a control, even without leaving the gallery.
-    const clearGalleryZoom = function (gallery) {
-      if (!gallery) return;
-      gallery.classList.remove('is-zoomed');
-      gallery.style.removeProperty('--gallery-zoom-origin-x');
-      gallery.style.removeProperty('--gallery-zoom-origin-y');
-    };
-    host.addEventListener('pointermove', function (event) {
-      if (event.pointerType && event.pointerType !== 'mouse') return;
-      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      const gallery = event.target.closest('.pdp-gallery__main');
-      if (!gallery || !host.contains(gallery)) return;
-      const mainPhoto = gallery.querySelector(':scope > img.so-product-photo');
-      if (event.target !== mainPhoto) {
-        clearGalleryZoom(gallery);
-        return;
-      }
-      const r = gallery.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const px = Math.max(0, Math.min(100, (event.clientX - r.left) / r.width * 100));
-      const py = Math.max(0, Math.min(100, (event.clientY - r.top) / r.height * 100));
-      gallery.style.setProperty('--gallery-zoom-origin-x', px + '%');
-      gallery.style.setProperty('--gallery-zoom-origin-y', py + '%');
-      gallery.classList.add('is-zoomed');
-    });
-    host.addEventListener('pointerover', function (event) {
-      const control = event.target.closest('.pdp-gallery__arrow');
-      if (control) clearGalleryZoom(control.closest('.pdp-gallery__main'));
-    });
-    host.addEventListener('pointerout', function (event) {
-      const gallery = event.target.closest('.pdp-gallery__main');
-      if (!gallery || !host.contains(gallery)) return;
-      // Switching from the photo to an arrow counts as leaving the PHOTO.
-      const mainPhoto = gallery.querySelector(':scope > img.so-product-photo');
-      if (event.target === mainPhoto || !gallery.contains(event.relatedTarget)) {
-        clearGalleryZoom(gallery);
-      }
     });
 
     /* related rails */
