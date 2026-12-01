@@ -1289,7 +1289,8 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
     right: -4px;
   }
   .so-market-card__bottom {
-    gap: clamp(4px, 1.3cqw, 7px);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.72fr);
+    gap: clamp(4px, 1.2cqw, 6px);
   }
 }
 
@@ -1297,7 +1298,7 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
    enlarged round icon without overlapping either the icon or quantity. */
 @container (max-width: 190px) {
   .so-market-card__bottom {
-    grid-template-columns: minmax(0, .83fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.9fr);
     gap: 4px;
   }
   .so-market-card__add {
@@ -1315,15 +1316,14 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
 }
 
 
-/* V44: mobile only — user requested 5px rounding at the
-   TOP-left and TOP-right of all product card photos, keeping the existing bottom shape. */
+/* V45: mobile only — user requested slightly more visible top photo rounding (5px + 3px = 8px), with the same bottom shape. */
 @media (max-width: 700px) {
   .so-market-card__media,
   .so-market-card__photo-link {
-    border-radius: 5px 5px var(--so-photo-radius) var(--so-photo-radius);
+    border-radius: 8px 8px var(--so-photo-radius) var(--so-photo-radius);
   }
   .so-market-card__media {
-    clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
-    -webkit-clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
+    clip-path: inset(0 round 8px 8px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 8px 8px var(--so-photo-radius) var(--so-photo-radius));
   }
 }

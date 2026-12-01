@@ -827,10 +827,10 @@
   .so-mobile-svg-nav {
     position: fixed; z-index: 40;
     display: block !important;
-    left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
     transform: translateX(-50%);
-    width: min(calc(100% - 18px), 540px);
-    max-width: 540px;
+    width: min(calc(100% - 24px), 600px);
+    max-width: 600px;
     margin: 0;
     aspect-ratio: 390 / 120;
     container-type: inline-size;
@@ -852,21 +852,21 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  .so-mobile-svg-nav__hit--menu    { left: 6%; }
-  .so-mobile-svg-nav__hit--shop    { left: 24%; }
-  .so-mobile-svg-nav__hit--cart    { left: 42.5%; }
-  .so-mobile-svg-nav__hit--account { left: 59.8%; }
-  .so-mobile-svg-nav__hit--search  { left: 78%; }
+  .so-mobile-svg-nav__hit--menu    { left: 8%; }
+  .so-mobile-svg-nav__hit--shop    { left: 25.2%; }
+  .so-mobile-svg-nav__hit--cart    { left: 42.2%; }
+  .so-mobile-svg-nav__hit--account { left: 58.8%; }
+  .so-mobile-svg-nav__hit--search  { left: 74.8%; }
   .so-mobile-svg-nav__hit:focus-visible {
     outline: 2px solid #226a38; outline-offset: -3px;
   }
   .so-mobile-svg-nav__cart-count {
     position: absolute; z-index: 3;
-    left: 52.38%; top: 20.2%;
+    left: 50.6%; top: 19.2%;
     transform: translate(-50%, -50%);
-    min-width: 12px; height: 12px;
+    min-width: 15px; height: 15px;
     display: flex; align-items: center; justify-content: center;
-    color: #fff; font: 600 clamp(7px, 2.1cqw, 9px)/1 'Poppins', sans-serif;
+    color: #fff; font: 600 clamp(8px, 2.4cqw, 11px)/1 'Poppins', sans-serif;
     pointer-events: none;
   }
   .masthead__in > .searchbar { display: none !important; }
@@ -874,7 +874,7 @@
     display: flex !important;
     position: fixed;
     left: 50%;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 114px);
     transform: translateX(-50%);
     width: calc(100% - 36px);
     max-width: 504px;
