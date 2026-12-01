@@ -1,35 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="12 10 366 100">
-  <!-- Generator: Adobe Illustrator 30.6.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 109)  -->
-  <path d="M18.438,15.4h353.124v37.2c0,28.7-23.301,52.001-52.001,52.001H70.439c-28.7,0-52.001-23.301-52.001-52.001V15.4h0Z" fill="#fff"/>
-  <g>
-    <rect x="47.561" y="25.651" width="13.516" height="1.134" fill="#231f20"/>
-    <rect x="47.561" y="29.503" width="13.516" height="1.134" fill="#231f20"/>
-    <rect x="47.561" y="33.354" width="13.516" height="1.134" fill="#231f20"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 104" role="img" aria-labelledby="title desc">
+  <title id="title">Mobile bottom navigation</title>
+  <desc id="desc">White bottom navigation bar with menu, shop, cart, log in and search.</desc>
+  <path d="M5 0h380v40c0 35.346-28.654 64-64 64H69C33.654 104 5 75.346 5 40V0z" fill="#fff"/>
+
+  <g stroke="#111" stroke-width="2.4" stroke-linecap="round">
+    <path d="M22 31h25"/>
+    <path d="M22 39h25"/>
+    <path d="M22 47h25"/>
   </g>
-  <text transform="translate(42.314 49.965)" font-family="Poppins-SemiBold, Poppins" font-size="8.772" font-weight="600"><tspan x="0" y="0">Menu</tspan></text>
-  <text transform="translate(185.185 48.923)" font-family="Poppins-SemiBold, Poppins" font-size="8.772" font-weight="600"><tspan x="0" y="0">Cart</tspan></text>
-  <text transform="translate(251.797 49.551)" font-family="Poppins-SemiBold, Poppins" font-size="8.772" font-weight="600"><tspan x="0" y="0">Log in</tspan></text>
-  <text transform="translate(319.269 49.551)" font-family="Poppins-SemiBold, Poppins" font-size="8.772" font-weight="600"><tspan x="0" y="0">Search</tspan></text>
-  <g>
-    <g>
-      <path d="M192.745,34.486h8.746c.323,0,.496.337.481.584-.016.268-.235.507-.548.509l-1.409.007c.509.485.523,1.238.083,1.714-.457.495-1.241.511-1.716.031-.457-.462-.48-1.206.046-1.748h-4.234c.524.555.497,1.291.046,1.745-.486.49-1.263.457-1.716-.027s-.432-1.233.093-1.717c-.586-.07-1.046-.393-1.214-.957l-3.335-11.211-1.681-.012c-.33-.002-.582-.131-.64-.461-.04-.229.097-.621.425-.623l1.783-.008c.594-.003,1.062.442,1.224.988l.573,1.938,13.382.017c.842.001,1.33,1.004,1.048,1.71l-2.12,5.296c-.262.654-.887,1.02-1.581,1.02h-8.335s.295,1.014.295,1.014c.025.086.186.192.305.192ZM201.054,31.824l2.088-5.222c.04-.099-.042-.247-.146-.282h-12.925s1.751,5.872,1.751,5.872l8.661-.002c.257-.016.453-.12.57-.366Z"/>
-      <path d="M198.734,30.589c0,.336-.221.554-.489.589-.27.035-.596-.183-.597-.505l-.007-2.636c0-.315.203-.537.483-.573.289-.037.605.165.606.505l.006,2.619Z"/>
-      <path d="M195.02,30.6c0,.351-.248.561-.515.577-.308.018-.581-.203-.582-.543l-.002-2.613c0-.322.235-.543.522-.561.303-.019.576.217.576.564v2.575Z"/>
-    </g>
-</g>
-  <g>
-    <path d="M337.595,34.203c-.697.544-1.474.959-2.31,1.174-3.698.953-7.313-1.656-7.671-5.383-.363-3.777,2.741-6.984,6.525-6.751,3.743.231,6.469,3.761,5.64,7.493-.202.909-.634,1.755-1.221,2.504l6.831,6.83-.963.965-6.831-6.832ZM328.983,28.816c-.324,2.644,1.558,5.052,4.217,5.367,2.593.307,4.988-1.541,5.327-4.152.339-2.61-1.477-5.055-4.165-5.397-2.676-.34-5.059,1.564-5.38,4.182Z"/>
-    <path d="M331.726,25.988s3.513-2.554,5.886,3.263c0,0-2.762-3.724-5.886-3.263Z"/>
+  <text x="34.5" y="74" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111">Menu</text>
+
+  <g transform="translate(102 24)" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="0" width="10" height="10" rx="1.5"/>
+    <rect x="16" y="0" width="10" height="10" rx="1.5"/>
+    <rect x="0" y="16" width="10" height="10" rx="1.5"/>
+    <path d="M18.5 20.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 0 1-11 0Z"/>
+    <path d="M28.8 24.8l6.2 6.2"/>
   </g>
-  <path d="M270.213,35.073c-2.887-2.681-7.387-2.497-10.055.382-1.216,1.313-1.908,3.037-1.907,4.859,0,.342-.291.587-.604.594-.32.007-.624-.247-.626-.587-.019-3.593,2.271-6.779,5.675-7.944-2.529-1.661-2.961-5.131-1.004-7.352,1.958-2.222,5.419-2.222,7.378.011,1.946,2.219,1.511,5.685-1.015,7.342,3.392,1.152,5.68,4.329,5.678,7.908,0,.347-.263.614-.602.622-.317.008-.629-.239-.629-.597.002-2-.833-3.884-2.29-5.237ZM265.041,24.609c-2.04.189-3.506,2.001-3.321,3.991.188,2.023,1.982,3.51,4,3.322,2-.187,3.49-1.967,3.318-3.968s-1.947-3.536-3.997-3.346Z"/>
-  <g>
-    <text transform="translate(113.042 49.552)" font-family="Poppins-SemiBold, Poppins" font-size="8.772" font-weight="600"><tspan x="0" y="0">Shop</tspan></text>
-    <g>
-      <path d="M123.927,30.432h-5.711c-.836,0-1.516-.68-1.516-1.516v-4.544c0-.836.68-1.516,1.516-1.516h4.195c.836,0,1.516.68,1.516,1.516v6.06ZM118.216,23.785c-.324,0-.587.263-.587.587v4.544c0,.324.263.587.587.587h4.782v-5.131c0-.324-.263-.587-.587-.587h-4.195Z"/>
-      <path d="M123.927,38.23c0,.836-.68,1.516-1.516,1.516h-4.195c-.836,0-1.516-.68-1.516-1.516v-4.544c0-.836.68-1.516,1.516-1.516h5.711v6.06ZM122.412,38.817c.324,0,.587-.263.587-.587v-5.131h-4.782c-.324,0-.587.263-.587.587v4.544c0,.324.263.587.587.587h4.195Z"/>
-      <path d="M132.094,30.432h-5.711v-6.06c0-.836.68-1.516,1.516-1.516h4.195c.836,0,1.516.68,1.516,1.516v4.544c0,.836-.68,1.516-1.516,1.516ZM127.312,29.503h4.782c.324,0,.587-.263.587-.587v-4.544c0-.324-.263-.587-.587-.587h-4.195c-.324,0-.587.263-.587.587v5.131Z"/>
-      <path d="M132.963,38.853l-1.689-1.688c.4-.485.639-1.105.639-1.78,0-1.548-1.258-2.807-2.806-2.807s-2.806,1.259-2.806,2.807,1.258,2.806,2.806,2.806c.578,0,1.114-.176,1.561-.476l1.716,1.716c.08.08.185.12.289.12s.209-.04.289-.12c.159-.159.159-.418,0-.578ZM127.143,35.384c0-1.083.882-1.964,1.964-1.964s1.964.881,1.964,1.964-.881,1.963-1.964,1.963-1.964-.881-1.964-1.963Z"/>
-    </g>
+  <text x="120" y="74" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111">Shop</text>
+
+  <g transform="translate(181 25)" fill="none" stroke="#111" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 4h4l3.3 14.2h16.4l3.4-10.3H10.3"/>
+    <circle cx="12.8" cy="24.7" r="2.2"/>
+    <circle cx="24.3" cy="24.7" r="2.2"/>
   </g>
+  <circle cx="208" cy="25" r="10" fill="#000"/>
+  <text x="208" y="28.7" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="700" fill="#fff">0</text>
+  <text x="196" y="74" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111">Cart</text>
+
+  <g transform="translate(258 22)" fill="none" stroke="#111" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="14" cy="8" r="7"/>
+    <path d="M2 31c2.7-8.2 7.5-12 12-12s9.3 3.8 12 12"/>
+  </g>
+  <text x="272" y="74" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111">Log in</text>
+
+  <g transform="translate(336 23)" fill="none" stroke="#111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10" cy="10" r="8.5"/>
+    <path d="M16.8 16.8l9.2 9.2"/>
+  </g>
+  <text x="349" y="74" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#111">Search</text>
 </svg>

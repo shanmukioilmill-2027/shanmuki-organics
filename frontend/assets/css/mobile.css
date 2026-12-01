@@ -811,7 +811,7 @@
 .so-mobile-svg-nav { display: none; }
 @media (max-width: 700px) {
   .topbar { display: none !important; }
-  body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .masthead { border: 0; background: transparent; }
   .masthead__in {
     display: block !important;
@@ -827,12 +827,13 @@
   .so-mobile-svg-nav {
     position: fixed; z-index: 40;
     display: block !important;
-    left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 5px);
     transform: translateX(-50%);
-    width: min(calc(100% - 24px), 600px);
+    width: min(calc(100% - 10px), 600px);
     max-width: 600px;
     margin: 0;
     aspect-ratio: 390 / 104;
+    overflow: visible;
     container-type: inline-size;
     background: transparent !important;
     pointer-events: auto;
@@ -844,25 +845,25 @@
   }
   .so-mobile-svg-nav__hit {
     position: absolute; z-index: 2;
-    top: 10%; height: 41%;
-    width: 15%; padding: 0;
+    top: 9%; height: 48%;
+    width: 15.2%; padding: 0;
     border: 0; border-radius: 8px;
     background: transparent;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  .so-mobile-svg-nav__hit--menu    { left: 8%; }
-  .so-mobile-svg-nav__hit--shop    { left: 25.2%; }
-  .so-mobile-svg-nav__hit--cart    { left: 42.2%; }
-  .so-mobile-svg-nav__hit--account { left: 58.8%; }
-  .so-mobile-svg-nav__hit--search  { left: 74.8%; }
+  .so-mobile-svg-nav__hit--menu    { left: 2.8%; }
+  .so-mobile-svg-nav__hit--shop    { left: 22.6%; }
+  .so-mobile-svg-nav__hit--cart    { left: 42.4%; }
+  .so-mobile-svg-nav__hit--account { left: 62.2%; }
+  .so-mobile-svg-nav__hit--search  { left: 82.0%; }
   .so-mobile-svg-nav__hit:focus-visible {
     outline: 2px solid #226a38; outline-offset: -3px;
   }
   .so-mobile-svg-nav__cart-count {
     position: absolute; z-index: 3;
-    left: 50.6%; top: 19.2%;
+    left: 54.2%; top: 20.5%;
     transform: translate(-50%, -50%);
     min-width: 15px; height: 15px;
     padding: 0 3px;
@@ -878,7 +879,7 @@
     display: flex !important;
     position: fixed;
     left: 50%;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 114px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
     transform: translateX(-50%);
     width: calc(100% - 36px);
     max-width: 504px;

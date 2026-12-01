@@ -1033,7 +1033,7 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
   left: 0;
   right: 0;
   top: 56%;
-  height: clamp(1.5px, .32cqw, 3px);
+  height: clamp(1px, .24cqw, 2px);
   background: #e52223;
   transform: translateY(-50%);
   pointer-events: none;
@@ -1221,6 +1221,16 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
   width: 48%;
   height: 48%;
 }
+.so-market-card__add-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28em;
+  width: 100%;
+}
+.so-market-card__add-label > span {
+  display: inline-block;
+}
 
 /* Both outer and image masks have matched, symmetric corner radii.
    The photo is never stretched/cropped to achieve corner rounding. */
@@ -1325,5 +1335,67 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
   .so-market-card__media {
     clip-path: inset(0 round 8px 8px var(--so-photo-radius) var(--so-photo-radius));
     -webkit-clip-path: inset(0 round 8px 8px var(--so-photo-radius) var(--so-photo-radius));
+  }
+}
+
+
+/* V48 — Android/mobile refinement:
+   - quantity control a bit wider
+   - add-to-cart text splits into two lines on mobile and gets smaller
+   - red strike line becomes 2px
+*/
+@media (max-width: 700px) {
+  .so-market-card__mrp::after {
+    height: 2px;
+  }
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1.52fr);
+    gap: 5px;
+  }
+  .so-market-card__qty {
+    min-height: max(34px, 10.4cqw);
+    border-radius: 6px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-size: clamp(11px, 5.15cqw, 18px);
+    line-height: 1;
+    font-weight: 500;
+  }
+  .so-market-card__add {
+    --so-bag-diameter: clamp(38px, 14.4cqw, 54px);
+    padding-left: 1px;
+    padding-right: calc(var(--so-bag-diameter) - 7px);
+    font-size: clamp(7px, 3.55cqw, 12px);
+    line-height: 1;
+  }
+  .so-market-card__add > span:first-child {
+    width: 100%;
+  }
+  .so-market-card__add-label {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: .92;
+    letter-spacing: .01em;
+  }
+  .so-market-card__bag {
+    right: -4px;
+  }
+}
+
+@container (max-width: 190px) {
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.48fr);
+    gap: 4px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-size: 10px;
+  }
+  .so-market-card__add {
+    font-size: 6.2px;
+    --so-bag-diameter: 36px;
+    padding-right: 30px;
   }
 }

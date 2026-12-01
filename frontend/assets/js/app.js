@@ -718,6 +718,8 @@
       '<div class="so-market-card__review" aria-label="' + rate.toFixed(1) + ' out of 5 stars from ' + totalReviews + ' approved reviews">' +
       '<span class="so-market-card__stars" aria-hidden="true"><span>★★★★★</span><span class="so-market-card__stars-fill" style="width:' + filledPercent + '%">★★★★★</span></span>' +
       '<span class="so-market-card__review-text">' + totalReviews + ' Review' + (totalReviews === 1 ? '' : 's') + '</span></div>' : '';
+    const addLabel = '<span class="so-market-card__add-label"><span>ADD TO</span><span>CART</span></span>';
+    const outOfStockLabel = '<span class="so-market-card__add-label"><span>OUT OF</span><span>STOCK</span></span>';
 
     return '<article class="so-market-card" data-slug="' + slug + '" aria-label="' + esc(name) + '">' +
       '<div class="so-market-card__media">' +
@@ -745,8 +747,8 @@
       '<button type="button" data-card-step="-1" aria-label="Decrease ' + esc(name) + ' quantity">−</button>' +
       '<output data-card-qty-value aria-live="polite">1</output>' +
       '<button type="button" data-card-step="1" aria-label="Increase ' + esc(name) + ' quantity">+</button></div>' +
-      (p.stock ? '<button class="so-market-card__add" type="button" data-add="' + slug + '" data-size="' + esc(p.unit || '') + '" data-qty="1"><span>ADD TO CART</span><span class="so-market-card__bag">' + basketIcon + '</span></button>' :
-        '<button class="so-market-card__add" type="button" disabled><span>OUT OF STOCK</span></button>') +
+      (p.stock ? '<button class="so-market-card__add" type="button" data-add="' + slug + '" data-size="' + esc(p.unit || '') + '" data-qty="1">' + addLabel + '<span class="so-market-card__bag">' + basketIcon + '</span></button>' :
+        '<button class="so-market-card__add" type="button" disabled>' + outOfStockLabel + '</button>') +
       '</div></div></article>';
   }
 
