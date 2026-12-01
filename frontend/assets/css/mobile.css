@@ -924,7 +924,7 @@
     z-index: 120 !important;
     left: 0 !important;
     right: 0 !important;
-    bottom: calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(3px + env(safe-area-inset-bottom, 0px)) !important;
     transform: none !important;
     width: 100% !important;
     max-width: none !important;
@@ -932,7 +932,7 @@
     height: 86px !important;
     aspect-ratio: auto !important;
     padding: 8px 6px 8px;
-    border-radius: 0 0 48px 48px !important;
+    border-radius: 0 !important;
     background: #fff !important;
     box-shadow: 0 -2px 14px rgba(0,0,0,.06);
     overflow: visible;
