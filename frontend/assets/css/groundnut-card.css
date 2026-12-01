@@ -1185,3 +1185,79 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
     padding-right: 1.9cqw;
   }
 }
+
+
+/* =======================================================================
+   V41 — Final user screenshot corrections (Dec 1, 2026)
+   Cart bag is intentionally larger and sits just outside the rectangular
+   add button. The parent button must NOT clip it, while the card still has
+   enough inset to keep the entire circle visible. Preserve the two owner-
+   supplied SVGs and their hover/focus swap, and existing add/qty handlers.
+   ======================================================================= */
+.so-market-card__add {
+  --so-bag-diameter: clamp(44px, 13.6cqw, 96px);
+  overflow: visible;
+  isolation: isolate;
+  padding-left: clamp(4px, .8cqw, 8px);
+  padding-right: calc(var(--so-bag-diameter) - 4px);
+  font-size: clamp(10px, 5.4cqw, 39px);
+}
+.so-market-card__add > span:first-child {
+  padding: 0;
+  min-width: 0;
+  text-align: center;
+}
+.so-market-card__bag {
+  z-index: 1;
+  width: var(--so-bag-diameter);
+  height: var(--so-bag-diameter);
+  right: clamp(-8px, -1cqw, -4px);
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 clamp(2px, .4cqw, 4px) #fff;
+}
+.so-market-card__bag .so-market-card__bag-icon {
+  width: 48%;
+  height: 48%;
+}
+
+/* Both outer and image masks have matched, symmetric corner radii.
+   The photo is never stretched/cropped to achieve corner rounding. */
+.so-market-card__media,
+.so-market-card__photo-link {
+  border-radius: var(--so-photo-radius);
+}
+.so-market-card__media {
+  clip-path: inset(0 round var(--so-photo-radius));
+  -webkit-clip-path: inset(0 round var(--so-photo-radius));
+}
+
+@media (max-width:700px) {
+  .so-market-card__media {
+    --so-photo-radius: clamp(19px, 7.0cqw, 30px);
+  }
+  .so-market-card__bottom {
+    /* Widen the quantity selector, and compact the text section. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.82fr);
+    gap: clamp(5px, 1.6cqw, 7px);
+  }
+  .so-market-card__qty {
+    border-radius: 6px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-weight: 500;
+  }
+  .so-market-card__add {
+    --so-bag-diameter: clamp(33px, 13.4cqw, 48px);
+    padding-left: 2px;
+    padding-right: calc(var(--so-bag-diameter) - 9px);
+    font-size: clamp(8px, 4.55cqw, 17px);
+    font-weight: 500;
+  }
+  .so-market-card__bag {
+    right: -5px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+}
