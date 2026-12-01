@@ -24,3 +24,17 @@
 /* Tam-Tamil197 Bold is a legacy ASCII-mapped Tamil font. It has NO Tamil
    Unicode cmap; not applied to normal Unicode site text to prevent damage.
    Keep Unicode Noto Sans Tamil until a Unicode-mapped Tamil font is supplied. */
+
+/* V39: site-wide legacy font rupee symbol, baseline-aligned with surrounding price. */
+.shanmuki-rupee-symbol {
+  display:inline-block;
+  font-family:'Shanmuki Rupee Local', sans-serif !important;
+  font-size:1.13em;
+  font-style:normal;
+  font-weight:400;
+  line-height:.9;
+  letter-spacing:0;
+  color:inherit;
+  vertical-align:-.035em;
+  white-space:nowrap;
+}

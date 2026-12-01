@@ -601,15 +601,71 @@
   };
 
 
-  /* V37: the supplied Rupee TTF maps its glyph to '_' rather than Unicode ₹.
-     Never show '_' when the font has not been deployed to assets/fonts/. */
+  /* V39: the owner's custom rupee font uses the grave (`) glyph.
+     The old underscore mapping was blank. Load it before replacing symbols;
+     keep readable Unicode ₹ fallback if the owner font is unavailable. */
   if (typeof FontFace === 'function' && document.fonts) {
     const rupeeFontPath = new URL('assets/fonts/IndianRupeeFont-3w4Z.ttf', document.baseURI).href;
     const rupeeFace = new FontFace('Shanmuki Rupee Local', 'url("' + rupeeFontPath + '")', { style: 'normal', weight: '400' });
     rupeeFace.load().then(function (loaded) {
       document.fonts.add(loaded);
       document.documentElement.classList.add('shanmuki-rupee-ready');
+      startSitewideRupeeReplacement();
     }).catch(function () { /* ₹ remains visible when local font has not been installed */ });
+  }
+
+  // Apply the exact same rupee font to all visible storefront prices (PDP,
+  // Quick View, cart, order totals, catalog and future AJAX-rendered sections).
+  // Only visible TEXT nodes are changed: never edit prices/data, input values,
+  // attributes, scripts, or the fallback/currency spans already in a card.
+  function startSitewideRupeeReplacement() {
+    if (window.__shanmukiRupeeObserverStarted) return;
+    window.__shanmukiRupeeObserverStarted = true;
+    const excluded = 'script,style,noscript,textarea,select,option,svg,math,code,pre,[contenteditable],.shanmuki-rupee-symbol,.so-market-card__currency,.so-market-card__currency-local';
+    const upgradeText = function (node) {
+      if (!node || node.nodeType !== 3 || !node.nodeValue || node.nodeValue.indexOf('₹') < 0) return;
+      const parent = node.parentElement;
+      if (!parent || parent.closest(excluded)) return;
+      const pieces = node.nodeValue.split('₹');
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < pieces.length; i++) {
+        if (pieces[i]) fragment.appendChild(document.createTextNode(pieces[i]));
+        if (i < pieces.length - 1) {
+          const glyph = document.createElement('span');
+          glyph.className = 'shanmuki-rupee-symbol';
+          glyph.setAttribute('role', 'img');
+          glyph.setAttribute('aria-label', '₹');
+          glyph.textContent = '`';
+          fragment.appendChild(glyph);
+        }
+      }
+      parent.replaceChild(fragment, node);
+    };
+    const upgradeTree = function (root) {
+      if (!root) return;
+      if (root.nodeType === 3) { upgradeText(root); return; }
+      if (root.nodeType !== 1 || root.matches(excluded)) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const matching = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeValue && node.nodeValue.indexOf('₹') !== -1) matching.push(node);
+      }
+      matching.forEach(upgradeText);
+    };
+    const begin = function () {
+      if (!document.body) return;
+      upgradeTree(document.body);
+      const observer = new MutationObserver(function (records) {
+        for (const change of records) {
+          if (change.type === 'characterData') upgradeText(change.target);
+          else for (const added of change.addedNodes) upgradeTree(added);
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true });
+    else begin();
   }
 
   /* --------------------------------------------------------------- stars --- */
@@ -680,8 +736,8 @@
       '<p class="so-market-card__description" title="' + esc(details) + '">' + esc(details) + '</p>' +
       '<div class="so-market-card__meta">' +
       '<div class="so-market-card__prices">' +
-      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '"><span class="so-market-card__currency">₹</span><span class="so-market-card__currency-local" aria-hidden="true">_</span>' + Number(mrp).toLocaleString('en-IN') + '</s>' : '') +
-      '<strong class="so-market-card__price"><span class="so-market-card__currency">₹</span><span class="so-market-card__currency-local" aria-hidden="true">_</span>' + Number(p.price).toLocaleString('en-IN') + '</strong></div>' +
+      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '"><span class="so-market-card__currency">₹</span><span class="so-market-card__currency-local" aria-hidden="true">&#96;</span>' + Number(mrp).toLocaleString('en-IN') + '</s>' : '') +
+      '<strong class="so-market-card__price"><span class="so-market-card__currency">₹</span><span class="so-market-card__currency-local" aria-hidden="true">&#96;</span>' + Number(p.price).toLocaleString('en-IN') + '</strong></div>' +
       stars +
       '</div>' +
       '<div class="so-market-card__bottom">' +

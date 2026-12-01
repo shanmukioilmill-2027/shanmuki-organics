@@ -731,7 +731,11 @@ body[data-page="product"] .pdp-gallery__counter {
   width: 100%;
   aspect-ratio: 1 / 1.015;
   isolation: isolate;
-  border-radius: clamp(14px, 4.7cqw, 34px); /* Same curve on all four image corners */
+  /* One clipping mask controls all four corners, including hover photos. */
+  --so-photo-radius: clamp(14px, 4.7cqw, 34px);
+  border-radius: var(--so-photo-radius);
+  clip-path: inset(0 round var(--so-photo-radius));
+  -webkit-clip-path: inset(0 round var(--so-photo-radius));
   background: #fff;
 }
 .so-market-card__photo-link {
@@ -740,6 +744,7 @@ body[data-page="product"] .pdp-gallery__counter {
   display: grid;
   place-items: center;
   overflow: hidden;
+  border-radius: var(--so-photo-radius);
   z-index: 0;
   text-decoration: none;
 }
@@ -757,6 +762,8 @@ body[data-page="product"] .pdp-gallery__counter {
   background: transparent;
   pointer-events: none;
   -webkit-user-drag: none;
+  /* Do not round each transformed layer separately: the media mask clips it. */
+  border-radius: 0;
   transform: translate(var(--so-photo-x-desktop, 0%), var(--so-photo-y-desktop, 0%)) scale(var(--so-photo-scale-desktop, 1));
 }
 .so-market-card__photo-link > img[data-so-card-image] { z-index: 0; }
@@ -890,11 +897,6 @@ html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:non
 }
 .so-market-card__currency { font-weight: 400; letter-spacing: 0; font-family: 'Poppins', sans-serif; }
 
-.so-market-card__media,
-.so-market-card__photo-link,
-.so-market-card__photo-link > img[data-so-card-image],
-.so-market-card__photo-link > img[data-so-card-hover-image],
-.so-market-card__fallback { border-radius: inherit; }
 .so-market-card__review { display:flex; align-items: center; gap: clamp(6px, 1.5cqw, 10px); min-width:0; }
 .so-market-card__stars { color: #d2d2d2; font: 700 clamp(13px, 4.65cqw, 33px)/1 'Poppins', sans-serif; letter-spacing: .08em; white-space: nowrap; position: relative; }
 .so-market-card__stars-fill { position: absolute; overflow: hidden; inset: 0 auto 0 0; color: #ffb900; white-space: nowrap; }
@@ -976,11 +978,16 @@ html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:non
 @media (prefers-reduced-motion:reduce) {
   .so-market-card__bag .so-market-card__bag-icon { transition:none; }
 }
-/* The rupee font is a legacy character-map font. Use it only after it loads.
-   Until then the native Unicode ₹ remains visible (not an underscore). */
+/* V39: the owner's legacy font's visible rupee is at the grave key (`).
+   The underscore used in V38 is blank. Match the exact price size, color,
+   baseline and line-height without an extra placeholder or blank glyph. */
 .so-market-card__currency-local { display:none; }
 html.shanmuki-rupee-ready .so-market-card__currency { display:none; }
 html.shanmuki-rupee-ready .so-market-card__currency-local {
-  display:inline; font-family:'Shanmuki Rupee Local', sans-serif;
+  display:inline-block;
+  font-family:'Shanmuki Rupee Local', sans-serif;
+  font-size:1.13em; line-height:.9;
   font-style:normal; font-weight:400; letter-spacing:0;
+  color:inherit;
+  vertical-align:-.035em;
 }
