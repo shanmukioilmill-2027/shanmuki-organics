@@ -1401,8 +1401,8 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
 }
 
 
-/* V50 — mobile products refinement
-   - keep one-column image top corners smaller (5px)
+/* V50 / V52 — mobile products refinement
+   - one-column image top corners 10px (+5px from V50)
    - show ADD TO CART on one line in one-column grid only
    - keep two-column mobile ADD TO CART as stacked text
    - slightly enlarge one-column add-to-cart spacing
@@ -1410,11 +1410,11 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
 @media (max-width: 700px) {
   body[data-page="products"] [data-plist].so-grid--one .so-market-card__media,
   body[data-page="products"] [data-plist].so-grid--one .so-market-card__photo-link {
-    border-radius: 5px 5px var(--so-photo-radius) var(--so-photo-radius);
+    border-radius: 10px 10px var(--so-photo-radius) var(--so-photo-radius);
   }
   body[data-page="products"] [data-plist].so-grid--one .so-market-card__media {
-    clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
-    -webkit-clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
+    clip-path: inset(0 round 10px 10px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 10px 10px var(--so-photo-radius) var(--so-photo-radius));
   }
 
   body[data-page="products"] [data-plist].so-grid--one .so-market-card__bottom {
