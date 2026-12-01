@@ -209,28 +209,6 @@
   .modal { width: calc(100vw - 24px); max-width: none; max-height: calc(100dvh - 28px); }
   .modal__in { grid-template-columns: 1fr; gap: 12px; padding: 15px; }
   .modal__in img { max-height: 220px; object-fit: contain; }
-  /* Mobile Quick View: extra-tall scrollable gallery, as requested.
-     The centered bottle fills the extra height; only white side margins of
-     suitable product photos are trimmed. Desktop/gallery pages are unchanged. */
-  .modal:has(.so-qv-gallery) {
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .modal .so-qv-gallery__main {
-    height: clamp(700px, 220vw, 930px);
-    min-height: 0;
-  }
-  .modal .so-qv-gallery__main img {
-    max-height: none;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center;
-  }
-  .modal .so-qv-gallery__main img.so-qv-photo--square {
-    object-fit: cover;
-    object-position: center;
-  }
   .auth-wrapper { padding: 24px 12px !important; }
   .auth-card { max-width: 100%; padding: 25px 18px !important; }
   .auth-card__title { font-size: 25px; }
@@ -825,4 +803,96 @@
   body .pgrid .pcard.pcard--ref .pcard__price b {
     font-size: 17px;
   }
+}
+
+
+/* V43 — user-supplied Mobile Menu.svg, interactive top navigation on phones.
+   Legacy desktop/tablet header and the existing category drawer are preserved. */
+.so-mobile-svg-nav { display: none; }
+@media (max-width: 700px) {
+  .topbar { display: none !important; }
+  .masthead { border: 0; background: transparent; }
+  .masthead__in {
+    display: block !important;
+    width: 100%; max-width: none;
+    padding: 0 !important;
+    margin: 0 auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .masthead__in > .brand,
+  .masthead__in > .mobile-menu-toggle,
+  .masthead__in > .utilities { display: none !important; }
+  .so-mobile-svg-nav {
+    position: relative; z-index: 2;
+    display: block !important;
+    width: 100%; max-width: 540px;
+    margin: 0 auto;
+    aspect-ratio: 390 / 120;
+    container-type: inline-size;
+  }
+  .so-mobile-svg-nav__art {
+    display: block; width: 100%; height: 100%;
+    object-fit: fill;
+    pointer-events: none; user-select: none;
+  }
+  .so-mobile-svg-nav__hit {
+    position: absolute; z-index: 2;
+    top: 10%; height: 41%;
+    width: 15%; padding: 0;
+    border: 0; border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .so-mobile-svg-nav__hit--menu    { left: 6%; }
+  .so-mobile-svg-nav__hit--shop    { left: 24%; }
+  .so-mobile-svg-nav__hit--cart    { left: 42.5%; }
+  .so-mobile-svg-nav__hit--account { left: 59.8%; }
+  .so-mobile-svg-nav__hit--search  { left: 78%; }
+  .so-mobile-svg-nav__hit:focus-visible {
+    outline: 2px solid #226a38; outline-offset: -3px;
+  }
+  .so-mobile-svg-nav__cart-count {
+    position: absolute; z-index: 3;
+    left: 52.38%; top: 20.2%;
+    transform: translate(-50%, -50%);
+    min-width: 12px; height: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font: 600 clamp(7px, 2.1cqw, 9px)/1 'Poppins', sans-serif;
+    pointer-events: none;
+  }
+  .masthead__in > .searchbar { display: none !important; }
+  .masthead.so-mobile-search-open .masthead__in > .searchbar {
+    display: flex !important;
+    position: relative;
+    width: calc(100% - 36px);
+    max-width: 504px;
+    min-width: 0;
+    margin: -19px auto 12px;
+    z-index: 4;
+    background: #fff;
+  }
+  .masthead.so-mobile-search-open .masthead__in > .searchbar .suggest {
+    z-index: 15;
+  }
+}
+
+/* Keep hidden mobile-header actions accessible in the new drawer. */
+.so-mobile-drawer-extras { display: none; }
+@media (max-width: 700px) {
+  .masthead__in .mainnav .so-mobile-drawer-extras {
+    display: flex; flex-direction: column;
+    padding: 12px 21px 28px; gap: 0;
+    border-top: 1px solid #edf0e9;
+  }
+  .so-mobile-drawer-extras > a,
+  .so-mobile-drawer-extras > button {
+    display: block; width: 100%; min-height: 40px;
+    border: 0; background: transparent; color: #234b2e;
+    padding: 9px 0; text-align: left; text-decoration: none;
+    font: 600 13px/1.5 'Poppins', 'Noto Sans Tamil', sans-serif;
+  }
+  .so-mobile-drawer-extras > [hidden] { display: none !important; }
 }

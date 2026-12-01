@@ -1313,3 +1313,17 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
     padding-right: 32px;
   }
 }
+
+
+/* V43: mobile only — user requested just 1–2px rounding at the
+   TOP-left and TOP-right of the photo, keeping the existing bottom shape. */
+@media (max-width: 700px) {
+  .so-market-card__media,
+  .so-market-card__photo-link {
+    border-radius: 2px 2px var(--so-photo-radius) var(--so-photo-radius);
+  }
+  .so-market-card__media {
+    clip-path: inset(0 round 2px 2px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 2px 2px var(--so-photo-radius) var(--so-photo-radius));
+  }
+}

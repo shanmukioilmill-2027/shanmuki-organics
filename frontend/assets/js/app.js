@@ -975,6 +975,18 @@
       '<button class="mobile-menu-toggle" type="button" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu">' +
       '<span aria-hidden="true">☰</span><span class="sr-only">Menu</span></button>' +
 
+      // V43 — SVG artwork is the visual bar; transparent accessible controls
+      // use the already existing menu drawer/cart/auth/search functionalities.
+      '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
+      '<img class="so-mobile-svg-nav__art" src="assets/img/mobile-menu.svg" alt="" aria-hidden="true" draggable="false">' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><span class="sr-only" aria-hidden="true">☰</span></button>' +
+      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--shop" href="products.html" aria-label="Shop all products"></a>' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--cart" data-open-cart aria-label="Open cart"></button>' +
+      '<span class="so-mobile-svg-nav__cart-count" data-cart-count data-count="0" aria-hidden="true">0</span>' +
+      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--account" data-mobile-auth-link href="signin.html" aria-label="Log in"></a>' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Open product search"></button>' +
+      '</div>' +
+
       '<nav class="mainnav" id="so-mobile-nav" aria-label="Main navigation">' +
       '<div class="so-drawer__head"><div class="so-drawer__identity"><img src="assets/img/logo.png" alt="Shanmuga Organics"><span class="so-drawer__head-title"><b>Menu</b><span>மெனு</span></span></div>' +
       '<button type="button" class="so-drawer__close" data-mobile-menu-close aria-label="Close menu">' + ic('x') + '</button></div>' +
@@ -986,9 +998,14 @@
            '<div class="so-drawer__categories" id="so-drawer-categories" hidden>' + mobileCategoryLinks() + '</div>' : '') +
           (n.drop === 'products' ? megaProducts() : n.drop === 'cats' ? megaCats() : '') + '</div>';
       }).join('') +
+      '</div>' +
+      '<div class="so-mobile-drawer-extras" aria-label="Additional links">' +
+      '<a href="wishlist.html" data-mobile-wishlist>Wishlist</a>' +
+      '<a href="store-locator.html">Store Locator</a>' +
+      '<button type="button" data-lang-toggle>தமிழ் / English</button>' +
       '</div></nav>' +
 
-      '<form class="searchbar" role="search" data-search>' +
+      '<form class="searchbar" id="so-mobile-search" role="search" data-search>' +
       '<span class="searchbar__field">' + ic('search') +
       '<input type="search" name="q" placeholder="Search for rice, oils, millets, soaps…" autocomplete="off" aria-label="Search products"></span>' +
       '<button class="searchbar__btn" type="submit">Search</button>' +
@@ -1511,7 +1528,8 @@
 
   /* ----------------------------------------------------------- bootstrap --- */
   function wireMobileMenu() {
-    const button = document.querySelector('[data-mobile-menu]');
+    const buttons = $$('[data-mobile-menu]');
+    const button = buttons[0];
     const header = button && button.closest('.masthead');
     const nav = header && header.querySelector('.mainnav');
     if (!button || !header || !nav) return;
@@ -1541,13 +1559,21 @@
 
     function setOpen(open) {
       open = !!open && isMobile();
-      if (open) previousFocus = document.activeElement;
+      if (open) {
+        previousFocus = document.activeElement;
+        header.classList.remove('so-mobile-search-open');
+        const mobileSearch = header.querySelector('[data-mobile-search-toggle]');
+        if (mobileSearch) mobileSearch.setAttribute('aria-expanded', 'false');
+      }
       header.classList.toggle('menu-open', open);
       document.body.classList.toggle('so-drawer--locked', open);
       scrim.classList.toggle('is-open', open);
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-      button.querySelector('[aria-hidden]').textContent = open ? '✕' : '☰';
+      buttons.forEach(function (trigger) {
+        trigger.setAttribute('aria-expanded', String(open));
+        trigger.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        const iconText = trigger.querySelector('[aria-hidden]');
+        if (iconText) iconText.textContent = open ? '✕' : '☰';
+      });
       if (isMobile()) {
         nav.setAttribute('aria-hidden', String(!open));
         nav.inert = !open;
@@ -1617,9 +1643,28 @@
         if (productLink) productLink.focus();
       }
     });
+    // SVG Search opens the existing searchbar (same autocomplete and submit).
+    const searchToggle = header.querySelector('[data-mobile-search-toggle]');
+    const searchInput = header.querySelector('.searchbar input[type="search"]');
+    if (searchToggle) searchToggle.addEventListener('click', function () {
+      const open = !header.classList.contains('so-mobile-search-open');
+      if (open && header.classList.contains('menu-open')) setOpen(false);
+      header.classList.toggle('so-mobile-search-open', open);
+      searchToggle.setAttribute('aria-expanded', String(open));
+      searchToggle.setAttribute('aria-label', open ? 'Close product search' : 'Open product search');
+      if (open && searchInput) searchInput.focus();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && header.classList.contains('so-mobile-search-open')) {
+        header.classList.remove('so-mobile-search-open');
+        if (searchToggle) { searchToggle.setAttribute('aria-expanded', 'false'); searchToggle.focus(); }
+      }
+    });
     if (closeButton) closeButton.addEventListener('click', function () { setOpen(false); });
     scrim.addEventListener('click', function () { setOpen(false); });
-    button.addEventListener('click', function () { setOpen(!header.classList.contains('menu-open')); });
+    buttons.forEach(function (trigger) {
+      trigger.addEventListener('click', function () { setOpen(!header.classList.contains('menu-open')); });
+    });
     document.addEventListener('keydown', function (e) {
       if (!header.classList.contains('menu-open')) return;
       if (e.key === 'Escape') setOpen(false);
@@ -1775,8 +1820,15 @@
         }
       }
     }
+    const mobileAuthLink = document.querySelector('[data-mobile-auth-link]');
+    if (mobileAuthLink) {
+      mobileAuthLink.href = isAuth ? 'account.html' : 'signin.html';
+      mobileAuthLink.setAttribute('aria-label', isAuth ? 'My account' : 'Log in');
+    }
     if (signInBtn) signInBtn.style.display = isAuth ? 'none' : 'flex';
     if (wishlistBtn) wishlistBtn.style.display = isAuth ? 'flex' : 'none';
+    const mobileWishlist = document.querySelector('[data-mobile-wishlist]');
+    if (mobileWishlist) mobileWishlist.hidden = !isAuth;
     if (cartBtn) cartBtn.style.display = isAuth ? 'flex' : 'none';
 
     // Re-sync cart and wishlist counts after auth state change
