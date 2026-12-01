@@ -667,8 +667,8 @@
       '<p class="so-market-card__description" title="' + esc(details) + '">' + esc(details) + '</p>' +
       '<div class="so-market-card__meta">' +
       '<div class="so-market-card__prices">' +
-      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '">' + money(mrp) + '</s>' : '') +
-      '<strong class="so-market-card__price">' + money(p.price) + '</strong></div>' +
+      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '"><span class="so-market-card__currency">₹</span>' + Number(mrp).toLocaleString('en-IN') + '</s>' : '') +
+      '<strong class="so-market-card__price"><span class="so-market-card__currency">₹</span>' + Number(p.price).toLocaleString('en-IN') + '</strong></div>' +
       stars +
       '</div>' +
       '<div class="so-market-card__bottom">' +

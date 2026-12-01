@@ -730,7 +730,8 @@ body[data-page="product"] .pdp-gallery__counter {
   overflow: hidden;
   width: 100%;
   aspect-ratio: 1 / 1.015;
-  border-radius: clamp(14px, 4.7cqw, 34px) clamp(14px, 4.7cqw, 34px) clamp(10px, 3.3cqw, 22px) clamp(10px, 3.3cqw, 22px);
+  isolation: isolate;
+  border-radius: clamp(14px, 4.7cqw, 34px); /* Same curve on all four image corners */
   background: #fff;
 }
 .so-market-card__photo-link {
@@ -846,13 +847,13 @@ body[data-page="product"] .pdp-gallery__counter {
   display: block;
   min-width: 0;
   margin: 0;
-  font: 750 clamp(18px, 6.75cqw, 48px)/1.14 'Poppins', 'Noto Sans Tamil', sans-serif;
+  font: 600 clamp(18px, 6.75cqw, 48px)/1.14 'Poppins', 'Noto Sans Tamil', sans-serif;
   letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
 .so-market-card__name { color: #090909; text-decoration: none; }
 .so-market-card__name:hover { color: var(--market-deep); }
-.so-market-card__unit { color: var(--market-green); letter-spacing: -.02em; font-weight: 700; white-space: normal; }
+.so-market-card__unit { color: var(--market-green); letter-spacing: -.02em; font-weight: 600; white-space: normal; }
 html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:none; }
 .so-market-card__description {
   margin: 0;
@@ -883,10 +884,11 @@ html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:non
 }
 .so-market-card__price {
   color: var(--market-green);
-  font: 780 clamp(25px, 9.3cqw, 65px)/1 'Poppins', 'Inter', sans-serif;
+  font: 600 clamp(25px, 9.3cqw, 65px)/1 'Poppins', 'Inter', sans-serif;
   white-space: nowrap;
   letter-spacing: -.04em;
 }
+.so-market-card__currency { font-weight: 400; letter-spacing: 0; }
 .so-market-card__review { display:flex; align-items: center; gap: clamp(6px, 1.5cqw, 10px); min-width:0; }
 .so-market-card__stars { color: #d2d2d2; font: 700 clamp(13px, 4.65cqw, 33px)/1 'Inter', sans-serif; letter-spacing: -.1em; white-space: nowrap; position: relative; }
 .so-market-card__stars-fill { position: absolute; overflow: hidden; inset: 0 auto 0 0; color: #ffb900; white-space: nowrap; }
