@@ -1,5 +1,5 @@
 @import url("./shanmuki-custom-fonts.css?v=40");
-@import url("./groundnut-card.css?v=product-card-circle-corners-v41");
+@import url("./groundnut-card.css?v=mobile-bottom-nav-gray-v44");
 /* ==========================================================================
    Shanmuga Organics — desktop stylesheet
    1. Tokens          6. Hero              11. Testimonials / newsletter
@@ -26,18 +26,18 @@
   --gold-300: #f0c65a;
   --gold-100: #fbf0d3;
 
-  --cream-050: #fdfbf5;
-  --cream-100: #faf6ec;
-  --cream-200: #f5efdf;
-  --cream-300: #efe6d0;
+  --cream-050: #fafafa;
+  --cream-100: #f2f2f2;
+  --cream-200: #ebebeb;
+  --cream-300: #e2e2e2;
 
   --ink: #22302a;
   --ink-soft: #3f5045;
   --muted: #6f7d72;
   --muted-2: #92a096;
   --tamil: #4a7a52;
-  --line: #e7dfcb;
-  --line-2: #f0eade;
+  --line: #dddddd;
+  --line-2: #ebebeb;
   --red: #b5342a;
   --red-050: #fdf1ef;
   --blue: #2f6f9c;
@@ -5593,3 +5593,11 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 .so-reviews__pager button:disabled { opacity:.38;cursor:default; }
 .so-exact-card__review-count { display:inline-block;font-size:10px;line-height:1;font-weight:600;color:#5e7c69;margin-left:5px;white-space:nowrap; }
 @media(max-width:760px) { .so-reviews__overview { grid-template-columns:1fr;gap:18px;padding:18px; } .so-reviews__grid { grid-template-columns:1fr;gap:18px; } .so-reviews__bar { grid-template-columns:42px minmax(0,1fr) 34px; } .so-reviews__formbox { padding:18px; } }
+
+
+/* V44 — website background shifted from beige to a soft 5% neutral gray.
+   Keep the hero zone itself white on desktop and mobile, as requested. */
+.hero.hero--slider {
+  background: #ffffff !important;
+}
+

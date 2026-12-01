@@ -811,6 +811,7 @@
 .so-mobile-svg-nav { display: none; }
 @media (max-width: 700px) {
   .topbar { display: none !important; }
+  body { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
   .masthead { border: 0; background: transparent; }
   .masthead__in {
     display: block !important;
@@ -824,12 +825,17 @@
   .masthead__in > .mobile-menu-toggle,
   .masthead__in > .utilities { display: none !important; }
   .so-mobile-svg-nav {
-    position: relative; z-index: 2;
+    position: fixed; z-index: 40;
     display: block !important;
-    width: 100%; max-width: 540px;
-    margin: 0 auto;
+    left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    transform: translateX(-50%);
+    width: min(calc(100% - 18px), 540px);
+    max-width: 540px;
+    margin: 0;
     aspect-ratio: 390 / 120;
     container-type: inline-size;
+    background: transparent !important;
+    pointer-events: auto;
   }
   .so-mobile-svg-nav__art {
     display: block; width: 100%; height: 100%;
@@ -866,12 +872,15 @@
   .masthead__in > .searchbar { display: none !important; }
   .masthead.so-mobile-search-open .masthead__in > .searchbar {
     display: flex !important;
-    position: relative;
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+    transform: translateX(-50%);
     width: calc(100% - 36px);
     max-width: 504px;
     min-width: 0;
-    margin: -19px auto 12px;
-    z-index: 4;
+    margin: 0;
+    z-index: 41;
     background: #fff;
   }
   .masthead.so-mobile-search-open .masthead__in > .searchbar .suggest {

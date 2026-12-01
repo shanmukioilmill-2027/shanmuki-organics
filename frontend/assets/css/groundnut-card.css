@@ -1315,15 +1315,15 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
 }
 
 
-/* V43: mobile only — user requested just 1–2px rounding at the
-   TOP-left and TOP-right of the photo, keeping the existing bottom shape. */
+/* V44: mobile only — user requested 5px rounding at the
+   TOP-left and TOP-right of all product card photos, keeping the existing bottom shape. */
 @media (max-width: 700px) {
   .so-market-card__media,
   .so-market-card__photo-link {
-    border-radius: 2px 2px var(--so-photo-radius) var(--so-photo-radius);
+    border-radius: 5px 5px var(--so-photo-radius) var(--so-photo-radius);
   }
   .so-market-card__media {
-    clip-path: inset(0 round 2px 2px var(--so-photo-radius) var(--so-photo-radius));
-    -webkit-clip-path: inset(0 round 2px 2px var(--so-photo-radius) var(--so-photo-radius));
+    clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 5px 5px var(--so-photo-radius) var(--so-photo-radius));
   }
 }
