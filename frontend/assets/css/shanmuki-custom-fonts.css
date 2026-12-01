@@ -29,12 +29,12 @@
 .shanmuki-rupee-symbol {
   display:inline-block;
   font-family:'Shanmuki Rupee Local', sans-serif !important;
-  font-size:1.13em;
+  font-size:.96em;
   font-style:normal;
   font-weight:400;
-  line-height:.9;
+  line-height:.82;
   letter-spacing:0;
   color:inherit;
-  vertical-align:-.035em;
+  vertical-align:-.02em;
   white-space:nowrap;
 }
