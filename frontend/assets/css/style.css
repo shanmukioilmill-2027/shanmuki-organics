@@ -1,3 +1,4 @@
+@import url("./shanmuki-custom-fonts.css?v=37");
 @import url("./groundnut-card.css?v=product-card-redesign-v34-20261201");
 /* ==========================================================================
    Shanmuga Organics — desktop stylesheet
@@ -58,8 +59,8 @@
   --container: 1550px;
   --pad: 20px;
 
-  --font-en: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Playfair Display", "Georgia", "Times New Roman", serif;
+  --font-en: "Poppins", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Poppins", "Segoe UI", Arial, sans-serif;
   --font-ta: "Noto Sans Tamil", "Latha", "Nirmala UI", "Segoe UI", sans-serif;
 
   --header-h: 34px;
@@ -4819,7 +4820,7 @@ html.lang-ta .mainnav .navlink > span {
   z-index: 4;
   left: 7%; top: 10.5%;
   padding: 8px 11px;
-  font: 800 clamp(11px, 3.1cqw, 16px)/1.2 var(--font-body, Inter, Arial, sans-serif);
+  font: 800 clamp(11px, 3.1cqw, 16px)/1.2 var(--font-body, Poppins, Arial, sans-serif);
   color: #fff;
   background: #1e7238;
   border-radius: 10px;
@@ -4864,7 +4865,7 @@ html.lang-ta .mainnav .navlink > span {
   box-shadow: 0 6px 15px rgba(28,60,34,.08);
   line-height: 1;
 }
-.pcard--ref .pcard__rating-chip b { font: 750 clamp(15px, 3.9cqw, 24px)/1 Inter, Arial, sans-serif; }
+.pcard--ref .pcard__rating-chip b { font: 750 clamp(15px, 3.9cqw, 24px)/1 Poppins, Arial, sans-serif; }
 .pcard--ref .pcard__rating-chip span { color: #ffb311; font-size: clamp(16px, 4.1cqw, 24px); }
 /* Quick View remains available on hover/focus, but never covers the photo by default. */
 .pcard--ref .pcard__quick {
@@ -4907,7 +4908,7 @@ html.lang-ta .mainnav .navlink > span {
   color: #146b35;
   text-transform: uppercase;
   text-align: right;
-  font: 750 clamp(10px, 2.55cqw, 15px)/1.2 Inter, Arial, sans-serif;
+  font: 750 clamp(10px, 2.55cqw, 15px)/1.2 Poppins, Arial, sans-serif;
   letter-spacing: .15px;
   overflow-wrap: anywhere;
 }
@@ -4926,7 +4927,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__ta {
   min-width: 0;
   margin: 0;
   color: #0c0f0d;
-  font: 800 clamp(22px, 6.55cqw, 39px)/1.17 Inter, Arial, sans-serif;
+  font: 800 clamp(22px, 6.55cqw, 39px)/1.17 Poppins, Arial, sans-serif;
   letter-spacing: -.95px;
   overflow-wrap: break-word;
 }
@@ -4949,7 +4950,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 .pgrid .pcard.pcard--ref .pcard__price b {
   display: block;
   color: #050805;
-  font: 800 clamp(23px, 6.65cqw, 39px)/1.08 Inter, Arial, sans-serif;
+  font: 800 clamp(23px, 6.65cqw, 39px)/1.08 Poppins, Arial, sans-serif;
   letter-spacing: -.8px;
   white-space: nowrap;
 }
@@ -4957,7 +4958,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   display: block;
   margin: 4px 0 0;
   color: #17763b;
-  font: 700 clamp(16px, 4.15cqw, 24px)/1.25 Inter, Arial, sans-serif;
+  font: 700 clamp(16px, 4.15cqw, 24px)/1.25 Poppins, Arial, sans-serif;
 }
 .pgrid .pcard.pcard--ref .pcard__intro {
   display: -webkit-box;
@@ -4968,7 +4969,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   min-height: clamp(37px, 8cqw, 53px);
   margin: clamp(15px, 4.8cqw, 27px) 0 17px;
   color: #126c32;
-  font: 650 clamp(12px, 2.8cqw, 16px)/1.48 Inter, Arial, sans-serif;
+  font: 650 clamp(12px, 2.8cqw, 16px)/1.48 Poppins, Arial, sans-serif;
 }
 .pgrid .pcard.pcard--ref .pcard__cta {
   position: relative;
@@ -4986,7 +4987,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   background: #176e35;
   color: #fff;
   box-shadow: none;
-  font: 800 clamp(19px, 6cqw, 34px)/1.2 Inter, Arial, sans-serif;
+  font: 800 clamp(19px, 6cqw, 34px)/1.2 Poppins, Arial, sans-serif;
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
@@ -5076,7 +5077,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 .so-reviews__field input, .so-reviews__field textarea {
   width: 100%; box-sizing: border-box; border: 1px solid #cddccd;
   border-radius: 10px; background:#fff; padding: 12px 14px;
-  font: 15px/1.45 Inter, 'Noto Sans Tamil', sans-serif; color: #23382c;
+  font: 15px/1.45 Poppins, 'Noto Sans Tamil', sans-serif; color: #23382c;
 }
 .so-reviews__field textarea { resize: vertical; min-height: 104px; }
 .so-reviews__field input:focus-visible, .so-reviews__field textarea:focus-visible {
@@ -5220,7 +5221,7 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   padding: 0;
   margin: 0;
   color: #777b79;
-  font: 500 clamp(17px, 4.3cqw, 25px)/1.2 Inter, Arial, sans-serif;
+  font: 500 clamp(17px, 4.3cqw, 25px)/1.2 Poppins, Arial, sans-serif;
   text-decoration-line: line-through;
   text-decoration-color: #777b79;
   text-decoration-thickness: 1.5px;

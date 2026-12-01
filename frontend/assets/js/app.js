@@ -600,6 +600,18 @@
     close: function () { if (Modal.el) Modal.el.classList.remove('is-open'); Scrim.close(); }
   };
 
+
+  /* V37: the supplied Rupee TTF maps its glyph to '_' rather than Unicode ₹.
+     Never show '_' when the font has not been deployed to assets/fonts/. */
+  if (typeof FontFace === 'function' && document.fonts) {
+    const rupeeFontPath = new URL('assets/fonts/IndianRupeeFont-3w4Z.ttf', document.baseURI).href;
+    const rupeeFace = new FontFace('Shanmuki Rupee Local', 'url("' + rupeeFontPath + '")', { style: 'normal', weight: '400' });
+    rupeeFace.load().then(function (loaded) {
+      document.fonts.add(loaded);
+      document.documentElement.classList.add('shanmuki-rupee-ready');
+    }).catch(function () { /* ₹ remains visible when local font has not been installed */ });
+  }
+
   /* --------------------------------------------------------------- stars --- */
   function stars(v, cls) {
     let h = '<span class="stars ' + (cls || '') + '" aria-label="' + v + ' out of 5">';
@@ -643,7 +655,8 @@
     const hoverStyle = hoverPhoto ? SITE.productPhotoStyle(p, p.unit, nextIndex) : '';
     const placeholder = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36"/></svg>';
     const wishlistHeart = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
-    const basketIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-2 11H5L3 9Zm4-1 5-6 5 6"/><path d="M9 13v4m6-4v4"/></svg>';
+    const basketIcon = '<img class="so-market-card__bag-icon so-market-card__bag-icon--base" src="assets/img/icons/shop-icon-default.svg" alt="" aria-hidden="true" decoding="async">' +
+      '<img class="so-market-card__bag-icon so-market-card__bag-icon--hover" src="assets/img/icons/shop-icon-hover.svg" alt="" aria-hidden="true" decoding="async">';
     const filledPercent = Math.max(0, Math.min(100, rate / 5 * 100));
     const stars = rated ?
       '<div class="so-market-card__review" aria-label="' + rate.toFixed(1) + ' out of 5 stars from ' + totalReviews + ' approved reviews">' +
@@ -667,8 +680,8 @@
       '<p class="so-market-card__description" title="' + esc(details) + '">' + esc(details) + '</p>' +
       '<div class="so-market-card__meta">' +
       '<div class="so-market-card__prices">' +
-      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '"><span class="so-market-card__currency">₹</span>' + Number(mrp).toLocaleString('en-IN') + '</s>' : '') +
-      '<strong class="so-market-card__price"><span class="so-market-card__currency">₹</span>' + Number(p.price).toLocaleString('en-IN') + '</strong></div>' +
+      (discounted ? '<s class="so-market-card__mrp" aria-label="Original MRP ' + money(mrp) + '"><span class="so-market-card__currency">₹</span><span class="so-market-card__currency-local" aria-hidden="true">_</span>' + Number(mrp).toLocaleString('en-IN') + '</s>' : '') +
+      '<strong class="so-market-card__price"><span class="so-market-card__currency">₹</span><span class="so-market-card__currency-local" aria-hidden="true">_</span>' + Number(p.price).toLocaleString('en-IN') + '</strong></div>' +
       stars +
       '</div>' +
       '<div class="so-market-card__bottom">' +

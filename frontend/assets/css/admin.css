@@ -1,3 +1,4 @@
+@import url("./shanmuki-custom-fonts.css?v=37");
 /* ==========================================================================
    admin.css — Shanmuga Organics Admin Dashboard
    Fully responsive, modern dark-sidebar design
@@ -7,7 +8,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+  font-family: "Poppins", "Segoe UI", Roboto, sans-serif;
   font-size: 14px; line-height: 1.5; color: #2d3a30;
   background: #f4f6f0;
   display: flex; min-height: 100vh;
