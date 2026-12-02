@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=72';
+    css.href = 'assets/css/mobile-v62.css?v=73';
     document.head.appendChild(css);
   }
 
