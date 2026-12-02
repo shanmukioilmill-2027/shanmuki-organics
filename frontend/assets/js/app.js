@@ -1417,6 +1417,7 @@
 
       if (promoGrid) {
         var promos = active.filter(function (b) { return b.position === 'promo'; });
+        promoGrid.style.setProperty('--promo-columns', String(Math.max(1, Math.min(3, promos.length))));
         promoGrid.innerHTML = promos.map(function (b, index) {
           var colors = ['promo--dark', 'promo--cream', 'promo--light'];
           return '<a class="promo admin-banner-promo ' + colors[index % colors.length] +
@@ -1980,8 +1981,29 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=68';
+    css.href = 'assets/css/mobile-v62.css?v=69';
     document.head.appendChild(css);
+  }
+
+  function setupMobileCatalogGrid() {
+    const grid = document.querySelector('body[data-page="products"] [data-plist]');
+    const group = document.querySelector('.so-mobile-grid-switch');
+    if (!grid || !group || group.dataset.v69Bound) return;
+    group.dataset.v69Bound = 'true';
+    const apply = function (columns) {
+      grid.classList.toggle('so-grid--one', columns === '1');
+      group.querySelectorAll('[data-mobile-grid]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.mobileGrid === columns));
+      });
+      try { sessionStorage.setItem('so-v69-catalog-columns', columns); } catch (error) {}
+    };
+    let saved = '2';
+    try { if (sessionStorage.getItem('so-v69-catalog-columns') === '1') saved = '1'; } catch (error) {}
+    apply(saved);
+    group.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-mobile-grid]');
+      if (button && window.matchMedia('(max-width: 700px)').matches) apply(button.dataset.mobileGrid);
+    });
   }
 
   function setupMobileV62Home() {
@@ -2022,7 +2044,7 @@
         group.appendChild(button);
       });
       const header = section.querySelector('.sec-head');
-      if (header) header.insertAdjacentElement('afterend',group);
+      if (header) header.appendChild(group);
       else rail.insertAdjacentElement('beforebegin',group);
       const apply = function (n) {
         rail.classList.toggle('so-v62-home-columns-1',n === '1');
@@ -2091,6 +2113,7 @@
           mountMobileV62Styles();
           mount(active);
           setupMobileV62Home();
+          setupMobileCatalogGrid();
           wireGlobal();
           listenForWishAuth();
           $$('[data-carousel]').forEach(carousel);

@@ -349,3 +349,32 @@
     height:calc(min(5vw,22px) - 5px) !important;
   }
 }
+
+/* V69: phone-only grid controls and hero button positioning. */
+@media (max-width: 700px) {
+  html body[data-page="products"] [data-plist].so-grid--one {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px !important;
+  }
+  body[data-page="home"] .so-v62-home-grid-section .sec-head {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 3px 6px !important;
+  }
+  body[data-page="home"] .so-v62-home-grid-section .sec-head > div:first-child {
+    grid-column: 1 / -1;
+  }
+  body[data-page="home"] .so-v62-home-grid-section .sec-head > .linkish {
+    grid-column: 1; grid-row: 2; justify-self: start !important;
+    text-align: left !important; white-space: normal !important;
+    margin: 0 !important;
+  }
+  body[data-page="home"] .so-v62-home-grid-section .sec-head > .so-v62-home-grid-tools {
+    grid-column: 2; grid-row: 2; width: auto !important;
+    justify-self: end; padding: 0 !important;
+  }
+  body[data-page="home"] .hero--slider .hero__in {
+    top: calc(88.692% - 20px) !important;
+  }
+}

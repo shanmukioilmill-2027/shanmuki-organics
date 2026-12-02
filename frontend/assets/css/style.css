@@ -5748,3 +5748,10 @@ body[data-page="home"] .admin-banner-promo > .admin-banner-promo__image {
     transform:translateX(var(--banner-pan-x-mobile,0%)) scale(var(--banner-zoom-mobile,1));
   }
 }
+
+/* V69: active promo count controls the desktop row; retain mobile stacking. */
+@media (min-width: 701px) {
+  body[data-page="home"] .container.promos {
+    grid-template-columns: repeat(var(--promo-columns, 3), minmax(0, 1fr));
+  }
+}
