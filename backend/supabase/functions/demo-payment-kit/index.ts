@@ -53,22 +53,48 @@ Deno.serve(async req => {
         const page = Number(body.page ?? 0);
         if (!Number.isInteger(page) || page < 0 || page > 10000) return reply({ error: 'Invalid reviews page' }, 400, cors);
         const size = 100;
-        const { data: rows, error, count } = await client.from('reviews')
-          .select('id,product_id,user_id,reviewer_name,rating,title,comment,approved,created_at,photo_paths,products(name,slug)', { count: 'exact' })
+        // Do not depend on PostgREST's reviews -> products FK join. Legacy
+        // databases sometimes have no discoverable relationship after migration.
+        // Load product titles separately; never expose pending reviews publicly.
+        const cols = 'id,product_id,user_id,reviewer_name,rating,title,comment,approved,created_at,photo_paths';
+        let { data: rows, error, count } = await client.from('reviews')
+          .select(cols, { count: 'exact' })
           .order('created_at', { ascending: false }).range(page * size, (page + 1) * size - 1);
-        if (error) { console.error('[admin-reviews] list', error.code); return reply({ error: 'Could not read reviews. Apply the reviews SQL migration.' }, 503, cors); }
-        const users = [...new Set((rows || []).map(r => r.user_id).filter(Boolean))];
+        // V26 installs may predate the V31 photo_paths column. Keep existing
+        // review moderation working even before the optional photo migration.
+        if (error && (error.code === '42703' || error.code === 'PGRST204') && /photo_paths/i.test(error.message || '')) {
+          const legacy = await client.from('reviews')
+            .select('id,product_id,user_id,reviewer_name,rating,title,comment,approved,created_at', { count: 'exact' })
+            .order('created_at', { ascending: false }).range(page * size, (page + 1) * size - 1);
+          rows = legacy.data as typeof rows;
+          error = legacy.error;
+          count = legacy.count;
+        }
+        if (error) {
+          // Error code only: do not return internal SQL/schema details to clients.
+          console.error('[admin-reviews] list failed', error.code || 'unknown');
+          const errorCode = typeof error.code === 'string' && /^[A-Z0-9]{3,12}$/.test(error.code) ? error.code : 'UNKNOWN';
+          return reply({ error: 'Could not read customer reviews. Check the reviews schema and deployed function.', code: errorCode }, 503, cors);
+        }
+        const reviewRows = rows || [];
+        const productIds = [...new Set(reviewRows.map(r => r.product_id).filter(Boolean))];
+        const productMap = new Map<string, { name?: string | null; slug?: string | null }>();
+        if (productIds.length) {
+          const found = await client.from('products').select('id,name,slug').in('id', productIds);
+          if (found.error) console.warn('[admin-reviews] product lookup unavailable', found.error.code || 'unknown');
+          else (found.data || []).forEach(p => productMap.set(p.id, p));
+        }
+        const users = [...new Set(reviewRows.map(r => r.user_id).filter(Boolean))];
         let profiles = new Map<string, { full_name?: string | null; email?: string | null }>();
         if (users.length) {
           const result = await client.from('user_profiles').select('id,full_name,email').in('id', users);
-          if (result.error) console.warn('[admin-reviews] Profile lookup unavailable:', result.error.code);
+          if (result.error) console.warn('[admin-reviews] profile lookup unavailable', result.error.code || 'unknown');
           else profiles = new Map((result.data || []).map(p => [p.id, p]));
         }
-        const reviews = await Promise.all((rows || []).map(async r => {
+        const reviews = await Promise.all(reviewRows.map(async r => {
           const profile = profiles.get(r.user_id);
-          const item = Array.isArray(r.products) ? r.products[0] : r.products;
+          const item = productMap.get(r.product_id);
           const paths = Array.isArray(r.photo_paths) ? r.photo_paths.slice(0, 3) : [];
-          // Pending images must be visible only through this admin-authorized API.
           const photos = (await Promise.all(paths.map(async (path: string) => {
             if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/i.test(path)) return '';
             const signed = await client.storage.from('shanmuga-review-photos').createSignedUrl(path, 1800);
@@ -180,9 +206,14 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       let body: Record<string, unknown>;
       try { body = JSON.parse(raw || '{}'); } catch { return reply({ error: 'Invalid JSON' }, 400, cors); }
       const list = async () => {
-        const { data, error } = await client.from('banners').select('slug,title,link,image,position,"order",active')
+        const { data, error } = await client.from('banners')
+          .select('slug,title,link,image,position,"order",active,image_settings')
           .order('order', { ascending: true }).order('slug', { ascending: true });
-        if (error) { console.error('[admin-banners] list', error.code); return reply({ error: 'Banners table is not ready. Apply the secure banners SQL migration.' }, 503, cors); }
+        if (error) {
+          console.error('[admin-banners] list', error.code || 'unknown');
+          return reply({ error: 'Banner image_settings column is unavailable. Apply V65 banner SQL migration.',
+            code: error.code || 'UNKNOWN' }, 503, cors);
+        }
         return reply({ banners: data || [] }, 200, cors);
       };
       if (body.action === 'list') return await list();
@@ -191,6 +222,27 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         (v === '' || /^(?:[a-z0-9_-]+\.html(?:\?[a-z0-9_=&%-]+)?|https:\/\/[^\s"'<>]+)$/i.test(v));
       const validImage = (v: unknown) => typeof v === 'string' && v.length <= 1600 &&
         (/^assets\/img\/[a-z0-9_./-]+\.(?:png|jpg|jpeg|webp|svg)$/i.test(v) || /^https:\/\/[^\s"'<>]+$/i.test(v));
+      // Settings are saved PER DEVICE. Numeric values are bounded; malicious
+      // or malformed values cannot be stored as arbitrary JSON or CSS.
+      const cleanView = (value: unknown) => {
+        if (value !== null && value !== undefined &&
+            (typeof value !== 'object' || Array.isArray(value))) return null;
+        const v = (value || {}) as Record<string, unknown>;
+        const zoom = v.zoom === undefined ? 1 : Number(v.zoom);
+        const x = v.x === undefined ? 0 : Number(v.x);
+        const y = v.y === undefined ? 0 : Number(v.y);
+        if (v.fit !== undefined && v.fit !== 'cover') return null;
+        if (![zoom,x,y].every(Number.isFinite) || zoom < 1 || zoom > 2 ||
+            x < -50 || x > 50 || y < -50 || y > 50) return null;
+        return { fit: 'cover', zoom, x, y };
+      };
+      const cleanImageSettings = (raw: unknown) => {
+        if (raw !== null && raw !== undefined &&
+            (typeof raw !== 'object' || Array.isArray(raw))) return null;
+        const settings = (raw || {}) as Record<string, unknown>;
+        const desktop = cleanView(settings.desktop), mobile = cleanView(settings.mobile);
+        return desktop && mobile ? { desktop, mobile } : null;
+      };
       const clean = (value: unknown) => {
         if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
         const b = value as Record<string, unknown>;
@@ -198,18 +250,22 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         const title = safe(b.title, 120);
         const position = String(b.position || '');
         const order = Number(b.order);
+        const settings = cleanImageSettings(b.image_settings);
         if (!validSlug(slug) || !title || title.length > 120 || /[<>]/.test(title) ||
             !validImage(b.image) || !validLink(b.link) || !['hero', 'promo', 'sidebar'].includes(position) ||
-            !Number.isInteger(order) || order < 1 || order > 100 || typeof b.active !== 'boolean') return null;
-        return { slug, title, link: b.link || '', image: b.image, position, order, active: b.active,
-          updated_at: new Date().toISOString() };
+            !Number.isInteger(order) || order < 1 || order > 100 ||
+            typeof b.active !== 'boolean' || !settings) return null;
+        return { slug, title, link: b.link || '', image: b.image, position, order,
+          active: b.active, image_settings: settings, updated_at: new Date().toISOString() };
       };
       if (body.action === 'upsert') {
         const item = clean(body.banner);
-        if (!item) return reply({ error: 'Invalid banner. Upload the image before saving.' }, 400, cors);
-        const { error } = await client.from('banners').upsert(item, { onConflict: 'slug' });
-        if (error) { console.error('[admin-banners] upsert', error.code); return reply({ error: 'Could not save banner' }, 500, cors); }
-        return reply({ saved: true }, 200, cors);
+        if (!item) return reply({ error: 'Invalid banner fields or image position settings.' }, 400, cors);
+        const { data, error } = await client.from('banners')
+          .upsert(item, { onConflict: 'slug' }).select('slug,image_settings').single();
+        if (error) { console.error('[admin-banners] upsert', error.code || 'unknown');
+          return reply({ error: 'Could not save banner. Check V65 migration and function deployment.', code: error.code || 'UNKNOWN' }, 500, cors); }
+        return reply({ saved: true, banner: data }, 200, cors);
       }
       if (body.action === 'toggle') {
         if (!validSlug(body.slug) || typeof body.active !== 'boolean') return reply({ error: 'Invalid banner status' }, 400, cors);
@@ -225,10 +281,10 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         return reply({ deleted: true }, 200, cors);
       }
       if (body.action === 'import') {
-        // Explicit one-time migration from this browser's existing paused/active state.
         if (!Array.isArray(body.banners) || body.banners.length > 50) return reply({ error: 'Invalid import list' }, 400, cors);
         const records = body.banners.map(clean);
-        if (records.some(x => !x) || !records.length || new Set(records.map(x => x!.slug)).size !== records.length)
+        if (records.some(x => !x) || !records.length ||
+            new Set(records.map(x => x!.slug)).size !== records.length)
           return reply({ error: 'Invalid import banners or duplicate IDs' }, 400, cors);
         const { error } = await client.from('banners').upsert(records, { onConflict: 'slug' });
         if (error) return reply({ error: 'Could not import banners' }, 500, cors);
