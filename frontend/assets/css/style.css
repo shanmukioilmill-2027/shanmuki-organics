@@ -51,7 +51,7 @@
   --shadow-m: 0 6px 20px rgba(30, 45, 34, .10);
   --shadow-l: 0 16px 44px rgba(30, 45, 34, .16);
 
-  --container: 1240px;
+  --container: 1550px;
   --pad: 20px;
 
   --font-en: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -1058,7 +1058,7 @@ html.lang-ta .sec-head .ta { font-size: 1em; color: inherit; }
 
 /* -------------------------------------------------------------- 6. Hero Slider --- */
 /* Banner spans the header content width (logo → Sign In), not full bleed.
-   --container = 1240px, --pad = 20px → same 20px gutters as .container,
+   --container = 1550px, --pad = 20px → same 20px gutters as .container,
    so the banner's edges line up exactly with the logo and Sign In. */
 .hero--slider {
   position: relative;
@@ -5491,4 +5491,239 @@ html.shanmuki-rupee-ready .shanmuki-rupee-symbol {
     font-family:Arial, 'Nirmala UI', 'Noto Sans', sans-serif !important;
     font-size:1em; font-weight:600;
   }
+}
+
+
+/* ========================================================================
+   V61 — Restore the original SINGLE full-width collection carousel.
+   The earlier .below-featured-slider rules were accidentally lost when the
+   mobile-header CSS was merged. Do not resize the photo with width+height
+   distortion: cover + transform preserves its source proportions.
+   ======================================================================== */
+.admin-banner-below-featured[hidden] { display:none !important; }
+.admin-banner-below-featured {
+  width:100%;
+  padding-block:24px;
+  background:transparent;
+}
+.admin-banner-below-featured > .container {
+  width:100%;
+  max-width:var(--container);
+  margin-inline:auto;
+}
+.below-featured-slider {
+  position:relative;
+  isolation:isolate;
+  display:block;
+  width:100%;
+  overflow:hidden;
+  border-radius:var(--radius-l);
+  background:var(--cream-050);
+  box-shadow:var(--shadow-s);
+}
+.below-featured-slider__track {
+  display:flex;
+  flex-wrap:nowrap;
+  width:100%;
+  height:auto;
+  min-height:170px;
+  aspect-ratio:6.25 / 1;
+  transform:translateX(0);
+  transition:transform .6s ease;
+  will-change:transform;
+}
+.below-featured-slider__slide {
+  position:relative;
+  display:block;
+  flex:0 0 100%;
+  width:100%;
+  min-width:100%;
+  height:100%;
+  overflow:hidden;
+}
+.below-featured-slider__slide > img {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% calc(50% + var(--banner-y-desktop,0%));
+  transform-origin:center;
+  transform:translateX(var(--banner-pan-x-desktop,0%)) scale(var(--banner-zoom-desktop,1));
+  transition:none;
+}
+.below-featured-slider__arrow {
+  position:absolute;
+  z-index:3;
+  top:50%;
+  transform:translateY(-50%);
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  padding:0;
+  border:1px solid rgba(255,255,255,.60);
+  border-radius:50%;
+  background:rgba(0,0,0,.4);
+  color:#fff;
+  font:500 23px/1 Arial,sans-serif;
+  cursor:pointer;
+}
+.below-featured-slider__arrow[hidden], .below-featured-slider__dots[hidden] {
+  display:none !important;
+}
+.below-featured-slider__arrow--prev { left:16px; }
+.below-featured-slider__arrow--next { right:16px; }
+.below-featured-slider__dots {
+  position:absolute;
+  z-index:3;
+  bottom:13px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.below-featured-slider__dot {
+  display:block;
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  padding:0;
+  border:1px solid rgba(0,0,0,.20);
+  border-radius:50%;
+  background:rgba(255,255,255,.85);
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+  cursor:pointer;
+}
+.below-featured-slider__dot.is-active {
+  width:25px;
+  border-radius:9px;
+  background:var(--green-700);
+}
+.below-featured-slider__arrow:focus-visible,
+.below-featured-slider__dot:focus-visible {
+  outline:3px solid #ffb748;
+  outline-offset:2px;
+}
+/* V44 neutral gray palette restored site-wide; the hero visual alone is white. */
+:root {
+  --cream-050:#fafafa;
+  --cream-100:#f2f2f2;
+  --cream-200:#ebebeb;
+  --cream-300:#e2e2e2;
+}
+body[data-page="home"] .hero.hero--slider,
+body[data-page="home"] .hero__slide { background-color:#fff !important; }
+
+@media (max-width:700px) {
+  /* Mobile photo remains contained inside the same ONE-slide viewport. */
+  .admin-banner-below-featured { padding-block:12px; }
+  .below-featured-slider { border-radius:11px; }
+  .below-featured-slider__track {
+    aspect-ratio:auto;
+    min-height:0;
+    height:140px;
+  }
+  .below-featured-slider__slide > img {
+    object-position:50% calc(50% + var(--banner-y-mobile,0%));
+    transform:translateX(var(--banner-pan-x-mobile,0%)) scale(var(--banner-zoom-mobile,1));
+  }
+  .below-featured-slider__arrow { width:30px; height:30px; font-size:17px; }
+  .below-featured-slider__arrow--prev { left:5px; }
+  .below-featured-slider__arrow--next { right:5px; }
+  .below-featured-slider__dots { bottom:9px; gap:7px; }
+
+  /* Owner-supplied SVG top bars — keep their colors and icon assets unchanged.
+     Only the text+phone moves, inside ONE shared, seamless maroon track. */
+  .so-ref-utility-bar__maroon {
+    display:block !important;
+    height:32px !important;
+    min-height:32px !important;
+    overflow:hidden;
+    background:#5e1f1a !important;
+  }
+  .so-ref-utility-bar__maroon-window {
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+    contain:layout paint;
+  }
+  .so-ref-utility-bar__maroon-rail {
+    display:flex;
+    flex:0 0 auto;
+    gap:0;
+    width:max-content;
+    align-items:center;
+    white-space:nowrap;
+    animation:so-v61-maroon-marquee 17s linear infinite;
+    will-change:transform;
+  }
+  .so-ref-utility-bar__maroon-group {
+    display:flex;
+    flex:0 0 auto;
+    gap:24px;
+    align-items:center;
+    justify-content:flex-start;
+    width:max-content;
+    padding-inline:12px;
+    white-space:nowrap;
+    font:600 clamp(10px,2.65vw,12px)/1.15 Poppins,Arial,sans-serif;
+  }
+  .so-ref-utility-bar__maroon-group > .so-ref-utility-bar__maroon-shipping {
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    width:auto;
+    padding:0;
+    overflow:visible;
+    white-space:nowrap;
+  }
+  .so-ref-utility-bar__maroon-group > .so-ref-utility-bar__maroon-phone {
+    display:inline-flex !important;
+    flex:0 0 auto;
+    align-items:center;
+    justify-content:flex-start !important;
+    gap:5px !important;
+    width:auto;
+    min-width:0;
+    padding:0 !important;
+    white-space:nowrap;
+    color:#fff !important;
+    text-decoration:none;
+  }
+  .so-ref-utility-bar__maroon-group .so-ref-utility-bar__maroon-phone > img {
+    display:block;
+    flex:0 0 16px;
+    width:16px;
+    height:16px;
+    object-fit:contain;
+  }
+  .so-ref-utility-bar__maroon-group .so-ref-utility-bar__rupee {
+    display:inline;
+    font:inherit !important;
+    font-family:Arial,'Nirmala UI','Noto Sans',sans-serif !important;
+    margin-right:2px;
+  }
+  /* Preserve the existing green strip structure, 10px left/right inset. */
+  .so-ref-utility-bar__in {
+    grid-template-columns:23% 39% 14% 24% !important;
+    box-sizing:border-box;
+  }
+  .so-ref-utility-bar__social a,
+  .so-ref-utility-bar__social a img {
+    max-height:24px !important;
+  }
+}
+@keyframes so-v61-maroon-marquee {
+  0% { transform:translate3d(0,0,0); }
+  100% { transform:translate3d(-50%,0,0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .below-featured-slider__track { transition:none; will-change:auto; }
+  .so-ref-utility-bar__maroon-rail { animation:none !important; will-change:auto; }
 }

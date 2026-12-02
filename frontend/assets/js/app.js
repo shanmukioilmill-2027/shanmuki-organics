@@ -963,16 +963,19 @@
       // Only the MAROON text tracks roll; the two colored bars stay fixed.
       // Location, enquiry, language and social links reuse their existing actions.
       '<div class="topbar so-ref-utility-bar" aria-label="Store information">' +
+      // V61: a single, synchronized maroon marquee. Duplicate the COMPLETE
+      // shipping+phone unit exactly once so the wrap is seamless. The second
+      // phone link is skipped by keyboard focus and hidden from screen readers.
       '<div class="so-ref-utility-bar__maroon" aria-label="Free Shipping on Orders Above ₹' + sh.freeShipOver + '. Call ' + esc(sh.phone) + '">' +
-      '<div class="so-ref-utility-bar__maroon-shipping"><div class="so-ref-utility-bar__ticker-track">' +
-      '<span class="so-ref-utility-bar__ticker-copy">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
-      '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
-      '</div></div>' +
-      '<a class="so-ref-utility-bar__maroon-phone" href="tel:' + esc(sh.phoneHref) + '" aria-label="Call ' + esc(sh.phone) + '">' +
-      '<span class="so-ref-utility-bar__phone-window"><span class="so-ref-utility-bar__ticker-track">' +
-      '<span class="so-ref-utility-bar__ticker-copy"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</span>' +
-      '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</span>' +
-      '</span></span></a></div>' +
+      '<div class="so-ref-utility-bar__maroon-window"><div class="so-ref-utility-bar__maroon-rail">' +
+      '<div class="so-ref-utility-bar__maroon-group">' +
+      '<span class="so-ref-utility-bar__maroon-shipping">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
+      '<a class="so-ref-utility-bar__maroon-phone" href="tel:' + esc(sh.phoneHref) + '" aria-label="Call ' + esc(sh.phone) + '"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</a>' +
+      '</div>' +
+      '<div class="so-ref-utility-bar__maroon-group" aria-hidden="true">' +
+      '<span class="so-ref-utility-bar__maroon-shipping">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
+      '<a class="so-ref-utility-bar__maroon-phone" tabindex="-1" href="tel:' + esc(sh.phoneHref) + '"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</a>' +
+      '</div></div></div></div>' +
       '<div class="so-ref-utility-bar__in">' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__wholesale" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
