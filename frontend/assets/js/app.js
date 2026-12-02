@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=81';
+    css.href = 'assets/css/mobile-v62.css?v=82';
     document.head.appendChild(css);
   }
 
@@ -2015,22 +2015,97 @@
       if (hit) select(hit);
     });
     nav.addEventListener('pointerleave', function () { select(committed); });
+    // V82: keep one physical navigation element mounted while storefront documents change.
+    let contentFrame = null;
+    let pendingAction = null;
+    let frameObserver = null;
+    const embedded = (() => { try { return !!(window.frameElement && window.frameElement.dataset.soV82Content === '1'); } catch (_) { return false; } })();
+    if (embedded) document.documentElement.classList.add('so-v82-embedded');
+    const allowed = /^(?:index|products|product|categories|cart|account|account-settings|wishlist|track-order|about|our-story|contact|store-locator|bulk-enquiry|wholesale|recipes|shipping|returns|privacy|terms|faqs)\.html$/;
+    function safeStoreUrl(value) {
+      try { const u = new URL(value, location.href); return u.origin === location.origin && (allowed.test(u.pathname.split('/').pop()) || u.pathname === '/') ? u : null; } catch (_) { return null; }
+    }
+    function syncFrame() {
+      if (!contentFrame) return;
+      let doc, url;
+      try { doc = contentFrame.contentDocument; url = new URL(contentFrame.contentWindow.location.href); } catch (_) { return; }
+      if (!doc || url.href === 'about:blank') return;
+      if (!safeStoreUrl(url.href)) { window.location.assign(url.href); return; }
+      const childPage = doc.body && doc.body.dataset.page || '';
+      const childRoute = /^(products|product|categories)$/.test(childPage) ? 'shop' : /^(account|account-settings)$/.test(childPage) ? 'account' : childPage === 'cart' ? 'cart' : 'menu';
+      committed = nav.querySelector('.so-mobile-svg-nav__hit--' + childRoute) || committed;
+      select(committed);
+      doc.documentElement.classList.add('so-v82-embedded');
+      contentFrame.classList.add('so-v82-ready');
+      try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); if (doc.title) document.title = doc.title; } catch (_) {}
+      // Route checkout, authentication and other non-storefront links through the top document.
+      doc.addEventListener('click', function (e) {
+        const link = e.target.closest('a[href]');
+        if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.hasAttribute('download') || link.target === '_blank') return;
+        const u = new URL(link.href, url.href);
+        if (u.origin === location.origin && !safeStoreUrl(u.href)) { e.preventDefault(); window.location.assign(u.href); }
+      }, true);
+      if (frameObserver) frameObserver.disconnect();
+      function mirrorNav() {
+        const childNav = doc.querySelector('.so-mobile-svg-nav');
+        if (!childNav) return;
+        const childAuth = childNav.querySelector('[data-mobile-auth-link]');
+        const parentAuth = nav.querySelector('[data-mobile-auth-link]');
+        if (childAuth && parentAuth) {
+          parentAuth.href = childAuth.href;
+          const label = childAuth.querySelector('[data-mobile-auth-label]');
+          const target = parentAuth.querySelector('[data-mobile-auth-label]');
+          if (label && target && target.textContent !== label.textContent) target.textContent = label.textContent;
+          const source = childAuth.querySelector('[data-mobile-avatar]');
+          const avatar = parentAuth.querySelector('[data-mobile-avatar]');
+          const generic = parentAuth.querySelector('.so-mobile-svg-nav__login-icon');
+          if (source && avatar) { if (!source.hidden && source.getAttribute('src')) { if (avatar.src !== source.src) avatar.src = source.src; avatar.hidden = false; if (generic) generic.hidden = true; } else { avatar.hidden = true; if (generic) generic.hidden = false; } }
+        }
+        const count = childNav.querySelector('[data-cart-count]');
+        const parentCount = nav.querySelector('[data-cart-count]');
+        if (count && parentCount) { parentCount.textContent = count.textContent; parentCount.dataset.count = count.dataset.count || '0'; }
+        if (pendingAction) { const button = childNav.querySelector('.so-mobile-svg-nav__hit--' + pendingAction); if (button) { pendingAction = null; button.click(); } }
+      }
+      if (typeof MutationObserver === 'function') { frameObserver = new MutationObserver(mirrorNav); frameObserver.observe(doc.body || doc.documentElement, { subtree:true, childList:true, attributes:true, attributeFilter:['src','hidden','href','data-count'] }); }
+      mirrorNav();
+    }
+    function loadContent(url) {
+      if (!contentFrame) {
+        contentFrame = document.createElement('iframe');
+        contentFrame.dataset.soV82Content = '1';
+        contentFrame.className = 'so-v82-content';
+        contentFrame.title = 'Storefront page content';
+        contentFrame.addEventListener('load', syncFrame);
+        contentFrame.src = url.href;
+        document.body.appendChild(contentFrame);
+        document.body.appendChild(nav);
+        document.documentElement.classList.add('so-v82-shell');
+      } else {
+        try { if (contentFrame.contentWindow.location.href === url.href) return; } catch (_) {}
+        contentFrame.src = url.href;
+      }
+    }
     nav.addEventListener('click', function (event) {
       const hit = event.target.closest('.so-mobile-svg-nav__hit');
-      if (hit && mobile.matches) {
-        const wasSelected = hit.classList.contains('so-v75-selected');
-        committed = hit; select(hit);
-        // Let a normal profile tap finish its rise before following its existing link.
-        if ((hit.matches('a[href]') || hit.matches('.so-mobile-svg-nav__hit--cart')) && !wasSelected && !event.defaultPrevented &&
-            event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
-            !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
-          event.preventDefault();
-          const destination = hit.matches('a[href]') ? hit.href : 'cart.html';
-          event.stopPropagation();
-          setTimeout(function () { if (committed === hit) window.location.assign(destination); }, 390);
-        }
+      if (!hit || !mobile.matches) return;
+      committed = hit; select(hit);
+      if (embedded || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const action = hit.matches('.so-mobile-svg-nav__hit--menu') ? 'menu' : hit.matches('.so-mobile-svg-nav__hit--search') ? 'search' : '';
+      if (action && contentFrame) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        pendingAction = action;
+        try { const target = contentFrame.contentDocument.querySelector('.so-mobile-svg-nav__hit--' + action); if (target) { pendingAction = null; target.click(); } } catch (_) {}
+        return;
       }
+      const destination = hit.matches('a[href]') ? hit.href : hit.matches('.so-mobile-svg-nav__hit--cart') ? 'cart.html' : '';
+      if (!destination) return;
+      const url = safeStoreUrl(destination);
+      if (!url) return; // preserve native auth/payment navigation
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (!contentFrame && url.href === location.href) return;
+      loadContent(url);
     }, true);
+    if (mobile.addEventListener) mobile.addEventListener('change', function (e) { if (!e.matches && contentFrame) window.location.reload(); });
     window.addEventListener('resize', function () { select(committed); });
     window.addEventListener('pageshow', function () { select(committed); });
     if (typeof ResizeObserver === 'function') {

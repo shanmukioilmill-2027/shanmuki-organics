@@ -720,3 +720,12 @@
   .so-mobile-svg-nav .so-mobile-svg-nav__hit--account .so-mobile-svg-nav__avatar:not([hidden]),
   .so-mobile-svg-nav .so-mobile-svg-nav__hit--account.so-v75-selected .so-mobile-svg-nav__avatar:not([hidden]) { transition:none !important; }
 }
+
+/* V82: persistent phone storefront shell; desktop stays unchanged. */
+@media(max-width:700px) {
+  html.so-v82-shell, html.so-v82-shell body { overflow:hidden !important; }
+  html.so-v82-shell .so-v82-content { position:fixed; inset:0; width:100%; height:100%; height:100dvh; border:0; background:#fff; z-index:2147483000; visibility:hidden; }
+  html.so-v82-shell .so-v82-content.so-v82-ready { visibility:visible; }
+  html.so-v82-shell body > .so-mobile-svg-nav { position:fixed !important; z-index:2147483001 !important; bottom:0 !important; }
+  html.so-v82-embedded .so-mobile-svg-nav { display:none !important; }
+}
