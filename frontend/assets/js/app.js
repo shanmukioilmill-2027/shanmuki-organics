@@ -1034,7 +1034,7 @@
       '<form class="searchbar" id="so-mobile-search" role="search" data-search>' +
       '<span class="searchbar__field"><img class="searchbar__owner-icon" src="assets/img/reference-icons/search-large-owner-icon.svg" alt="">' +
       '<input type="search" name="q" placeholder="Type to Search" autocomplete="off" aria-label="Search products"></span>' +
-      '<button type="button" class="so-v62-search-collapse" style="display:none" data-mobile-search-toggle aria-expanded="true" aria-controls="so-mobile-search" aria-label="Close search without reloading"><img src="assets/img/reference-icons/search-large-owner-icon.svg" alt=""></button>' +
+      '<button type="button" class="so-v62-search-collapse" data-mobile-search-toggle aria-expanded="true" aria-controls="so-mobile-search" aria-label="Close search without reloading"><img src="assets/img/reference-icons/search-large-owner-icon.svg" alt=""></button>' +
       '<button class="searchbar__btn" type="submit">Search</button>' +
       '<div class="suggest" data-suggest></div></form>' +
 
@@ -1693,12 +1693,46 @@
       // The expanded left search icon uses the same toggle and never submits the form.
     }
     searchToggles.forEach(function (trigger) {
-      trigger.addEventListener('click', function () {
+      trigger.addEventListener('click', function (event) {
+        // V66: open / close without form submission or page navigation.
+        event.preventDefault();
         const open = !header.classList.contains('so-mobile-search-open');
-        // V62: do not scroll the page when opening search from the bottom menu.
+        if (open && trigger.closest('.so-mobile-svg-nav') && window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         setMobileSearch(open);
       });
     });
+    // V66: on mobile the green Search button is also a CLOSE button when the
+    // search field is empty. The pre-existing submit handler is retained for
+    // nonempty searches (so typing a product and searching still works).
+    const expandedSearchForm = header.querySelector('#so-mobile-search');
+    const expandedSearchSubmit = expandedSearchForm && expandedSearchForm.querySelector('.searchbar__btn');
+    if (expandedSearchSubmit) {
+      expandedSearchSubmit.addEventListener('click', function (event) {
+        if (window.matchMedia('(max-width: 700px)').matches &&
+            header.classList.contains('so-mobile-search-open') &&
+            searchInput && !searchInput.value.trim()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          searchInput.blur();
+          setMobileSearch(false);
+        }
+      });
+    }
+    // Enter with an empty search field follows the same no-reload close action.
+    if (expandedSearchForm) {
+      expandedSearchForm.addEventListener('submit', function (event) {
+        if (window.matchMedia('(max-width: 700px)').matches &&
+            header.classList.contains('so-mobile-search-open') &&
+            searchInput && !searchInput.value.trim()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          searchInput.blur();
+          setMobileSearch(false);
+        }
+      }, true);
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && header.classList.contains('so-mobile-search-open')) {
         setMobileSearch(false);
@@ -1946,7 +1980,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=62';
+    css.href = 'assets/css/mobile-v62.css?v=66';
     document.head.appendChild(css);
   }
 
@@ -2013,15 +2047,7 @@
        mouseenter pause handler, then let touch users swipe the same arrows.
        Never replace or duplicate the carousel timer. */
     if (catZone && !catZone.hasAttribute('data-v62-mobile-manual')) {
-      let startX=null, startY=null, suppressLinkClick=false;
-      catZone.addEventListener('click',function (event) {
-        if (!suppressLinkClick) return;
-        if (event.target.closest('a.catcard')) {
-          suppressLinkClick=false;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        }
-      },true);
+      let startX=null, startY=null;
       const pause = function () {
         if (window.innerWidth > 700) return;
         catZone.setAttribute('data-v62-mobile-manual','true');
@@ -2043,8 +2069,6 @@
         const dy=event.changedTouches[0].clientY-startY;
         startX=null;startY=null;
         if (Math.abs(dx)>34 && Math.abs(dx)>Math.abs(dy)*1.3) {
-          suppressLinkClick=true;
-          setTimeout(function () { suppressLinkClick=false; }, 450);
           const arrow=catZone.querySelector(dx<0 ? '.catnav__btn--right' : '.catnav__btn--left') ||
             (catZone.parentElement && catZone.parentElement.querySelector(dx<0 ? '.catnav__btn--right' : '.catnav__btn--left'));
           if (arrow && !arrow.classList.contains('is-off')) arrow.click();

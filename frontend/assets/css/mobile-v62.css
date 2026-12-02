@@ -272,3 +272,29 @@
 @media (prefers-reduced-motion: reduce) {
   .so-v64-category-dots button { transition: none !important; }
 }
+
+/* V66 | MOBILE ONLY: five-pixel green-row side clearance and owner icon sizing.
+   Desktop header, banner CMS, checkout, cart and existing SVG links untouched. */
+@media (max-width:700px) {
+  /* The maroon ticker remains full-width. Only GREEN row has 5px white gutters. */
+  .topbar.so-ref-utility-bar {
+    background:#fff !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__in {
+    width:calc(100% - 10px) !important;
+    max-width:calc(100% - 10px) !important;
+    margin-left:5px !important;
+    margin-right:5px !important;
+    box-sizing:border-box !important;
+  }
+  /* Add exactly 3px total to Tamil outlined capsule width. */
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__language .lang-toggle {
+    padding-left:3.5px !important;
+    padding-right:3.5px !important;
+  }
+  /* Reduce just the owner's Facebook glyph by two pixels; not Insta or WA. */
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__social a[aria-label="Facebook"] img {
+    width:calc(100% - 2px) !important;
+    height:calc(100% - 2px) !important;
+  }
+}
