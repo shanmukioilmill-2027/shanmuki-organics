@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=79';
+    css.href = 'assets/css/mobile-v62.css?v=80';
     document.head.appendChild(css);
   }
 
@@ -2007,7 +2007,11 @@
     const page = document.body.dataset.page || '';
     const route = /^(products|product|categories)$/.test(page) ? 'shop' : /^(account|account-settings|signin|signup)$/.test(page) ? 'account' : page === 'cart' ? 'cart' : 'menu';
     let committed = nav.querySelector('.so-mobile-svg-nav__hit--' + route);
-    requestAnimationFrame(function () { select(committed); });
+    nav.classList.add('so-v80-initial');
+    requestAnimationFrame(function () {
+      select(committed);
+      requestAnimationFrame(function () { nav.classList.remove('so-v80-initial'); });
+    });
     nav.addEventListener('pointerover', function (event) {
       if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
       const hit = event.target.closest('.so-mobile-svg-nav__hit');
@@ -2016,7 +2020,18 @@
     nav.addEventListener('pointerleave', function () { select(committed); });
     nav.addEventListener('click', function (event) {
       const hit = event.target.closest('.so-mobile-svg-nav__hit');
-      if (hit && mobile.matches) { committed = hit; select(hit); }
+      if (hit && mobile.matches) {
+        const wasSelected = hit.classList.contains('so-v75-selected');
+        committed = hit; select(hit);
+        // Let a normal profile tap finish its rise before following its existing link.
+        if (hit.matches('a[data-mobile-auth-link]') && !wasSelected && !event.defaultPrevented &&
+            event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+            !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
+          event.preventDefault();
+          const destination = hit.href;
+          setTimeout(function () { if (committed === hit) window.location.assign(destination); }, 390);
+        }
+      }
     }, true);
     window.addEventListener('resize', function () { select(committed); });
     window.addEventListener('pageshow', function () { select(committed); });
