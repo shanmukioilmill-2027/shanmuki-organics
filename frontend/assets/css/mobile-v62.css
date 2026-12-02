@@ -432,3 +432,53 @@
   .topbar.so-ref-utility-bar .so-ref-utility-bar__language .lang-toggle { padding-left:8.5px !important; padding-right:8.5px !important; }
   .topbar.so-ref-utility-bar .so-ref-utility-bar__in { grid-template-columns:minmax(0,23fr) minmax(0,39fr) minmax(0,16fr) minmax(0,22fr) !important; }
 }
+
+
+/* V72: mobile-only card refinement per owner feedback. */
+@media (max-width:700px) {
+  /* Single-column cards: image top corners 10px, smaller quick-view pill,
+     and 10px inset from the photo edges. */
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1,
+      body[data-page="products"] [data-plist].so-grid--one)
+      .so-market-card__media,
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1,
+      body[data-page="products"] [data-plist].so-grid--one)
+      .so-market-card__photo-link {
+    border-radius:10px 10px var(--so-photo-radius,15px) var(--so-photo-radius,15px) !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1,
+      body[data-page="products"] [data-plist].so-grid--one)
+      .so-market-card__media {
+    clip-path:inset(0 round 10px 10px var(--so-photo-radius,15px) var(--so-photo-radius,15px)) !important;
+    -webkit-clip-path:inset(0 round 10px 10px var(--so-photo-radius,15px) var(--so-photo-radius,15px)) !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1,
+      body[data-page="products"] [data-plist].so-grid--one)
+      .so-market-card__quick {
+    min-height:31px !important;
+    padding:6px 11px !important;
+    gap:6px !important;
+    font-size:11.7px !important;
+    right:10px !important;
+    bottom:10px !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1,
+      body[data-page="products"] [data-plist].so-grid--one)
+      .so-market-card__quick svg {
+    width:16px !important;
+    height:16px !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1,
+      body[data-page="products"] [data-plist].so-grid--one)
+      .so-market-card__quick > span {
+    padding-left:6px !important;
+  }
+
+  /* Two-column cards: slightly reduce only the add-to-cart button roundness. */
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-2,
+      body[data-page="home"] .so-v62-home-grid-section .pgrid:not(.so-v62-home-columns-1),
+      body[data-page="products"] [data-plist]:not(.so-grid--one))
+      .so-market-card__add {
+    border-radius:8px !important;
+  }
+}
