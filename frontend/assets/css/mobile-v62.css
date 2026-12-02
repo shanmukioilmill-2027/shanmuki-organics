@@ -148,3 +148,127 @@
 @media (max-width:700px) and (prefers-reduced-motion:reduce) {
   body[data-page="home"] .so-v62-category-cta::after { animation:none !important; }
 }
+
+
+/* ===============================================================
+   V64 — mobile corrections based on owner screenshots (2026-12-02).
+   DESKTOP IS UNCHANGED. Preserve original SVG icons, URLs and data.
+   =============================================================== */
+@media (max-width: 700px) {
+  /* A continuous full-width green strip: eliminate previous 10px white margins. */
+  .topbar.so-ref-utility-bar {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    background: #307323 !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__in {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    background: #307323 !important;
+    grid-template-columns: 24% 42% 13% 21% !important;
+  }
+  /* Keep both labels on ONE line. The supplied location/wholesale SVGs remain. */
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__cell {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    font-size: clamp(7px, 2.22vw, 10px) !important;
+    line-height: 1 !important;
+    gap: 3px !important;
+    padding: 0 1px !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__cell > span,
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__wholesale > span {
+    display: inline-block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__cell > img {
+    width: clamp(16px, 4.5vw, 23px) !important;
+    height: clamp(18px, 5.1vw, 25px) !important;
+    flex-shrink: 0 !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__social {
+    gap: 1px !important;
+    padding: 0 !important;
+    justify-content: space-evenly !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__social a {
+    min-width: 0 !important;
+    width: min(5vw, 22px) !important;
+    height: min(5vw, 22px) !important;
+    flex: 0 1 min(5vw, 22px) !important;
+  }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__language .lang-toggle {
+    font-size: clamp(9px, 2.8vw, 12px) !important;
+    padding: 3px 2px !important;
+  }
+
+  /* Hero shop button: original user-supplied cart icon, exactly +20px bigger. */
+  body[data-page="home"] .hero__cta > a:first-child {
+    min-width: 150px !important;
+    width: auto !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    gap: 7px !important;
+    padding: 0 12px !important;
+  }
+  body[data-page="home"] .hero__cta > a:first-child::before {
+    width: calc(4.359vw + 20px) !important;
+    height: calc(3.590vw + 20px) !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    background-size: contain !important;
+  }
+
+  /* Only the scrolling position dots belong under Shop by Category. */
+  body[data-page="home"] .so-v62-home-category .tc.mt-14 {
+    display: none !important; /* hides former mobile "Shop Products" CTA */
+  }
+  body[data-page="home"] .so-v64-category-dots:not([hidden]) {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 9px auto 12px;
+    min-height: 16px;
+    width: 100%;
+  }
+  body[data-page="home"] .so-v64-category-dots[hidden] { display: none !important; }
+  body[data-page="home"] .so-v64-category-dots button {
+    appearance: none;
+    border: 1px solid #2f752f;
+    background: #fff;
+    border-radius: 999px;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    flex: 0 0 9px;
+    cursor: pointer;
+    transition: background-color .18s ease, width .18s ease;
+  }
+  body[data-page="home"] .so-v64-category-dots button.is-active {
+    background: #307323;
+    width: 23px;
+    flex-basis: 23px;
+  }
+  body[data-page="home"] .so-v64-category-dots button:focus-visible {
+    outline: 2px solid #307323;
+    outline-offset: 3px;
+  }
+}
+@media (min-width: 701px) {
+  .so-v64-category-dots { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-v64-category-dots button { transition: none !important; }
+}

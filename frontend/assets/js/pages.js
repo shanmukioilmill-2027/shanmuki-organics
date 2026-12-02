@@ -204,6 +204,18 @@
             zone.appendChild(btnL);
             zone.appendChild(btnR);
 
+            // V64 mobile-only progress dots: follow the ORIGINAL carousel's
+            // state, timer and arrow clicks. No duplicate autoplay timer.
+            // Put them underneath the rail, not on top of the category tiles.
+            const oldDots = zone.nextElementSibling && zone.nextElementSibling.classList.contains('so-v64-category-dots')
+              ? zone.nextElementSibling : null;
+            if (oldDots) oldDots.remove();
+            const mobileDots = document.createElement('div');
+            mobileDots.className = 'so-v64-category-dots';
+            mobileDots.setAttribute('role', 'group');
+            mobileDots.setAttribute('aria-label', 'Category carousel positions');
+            zone.insertAdjacentElement('afterend', mobileDots);
+
             let off = 0, timer = null;
             const paint = function () {
               const visible = getVisible();
@@ -214,9 +226,29 @@
               track.style.transform = 'translateX(-' + (off * (100 / visible)) + '%)';
               btnL.classList.toggle('is-off', off === 0);
               btnR.classList.toggle('is-off', off === maxOff);
+              const dotCount = maxOff + 1;
+              if (mobileDots.children.length !== dotCount) {
+                mobileDots.innerHTML = Array.from({length:dotCount}, function (_v, i) {
+                  return '<button type="button" data-cat-position="' + i + '" aria-label="Show category position ' + (i + 1) + '"></button>';
+                }).join('');
+              }
+              mobileDots.hidden = dotCount <= 1;
+              Array.prototype.forEach.call(mobileDots.children, function (dot, i) {
+                dot.classList.toggle('is-active', i === off);
+                dot.setAttribute('aria-current', i === off ? 'true' : 'false');
+              });
             };
             const start = function () { stop(); timer = setInterval(function () { off = off >= Math.max(0, total - getVisible()) ? 0 : off + 1; paint(); }, 3500); };
             const stop = function () { clearInterval(timer); };
+            mobileDots.addEventListener('click', function (event) {
+              if (window.innerWidth > 700) return;
+              const dot = event.target.closest('button[data-cat-position]');
+              if (!dot) return;
+              off = Math.max(0, Math.min(Number(dot.getAttribute('data-cat-position')) || 0, Math.max(0, total - getVisible())));
+              paint();
+              stop(); // Manual selection pauses autoplay, like a swipe.
+              zone.setAttribute('data-v62-mobile-manual', 'true');
+            });
 
             btnL.addEventListener('click', function () { if (off > 0) { off--; paint(); } });
             btnR.addEventListener('click', function () { if (off < Math.max(0, total - getVisible())) { off++; paint(); } });
@@ -304,9 +336,7 @@
       filterBtn.addEventListener('click', function () {
         const open = filterPanel.classList.toggle('is-open');
         filterBtn.setAttribute('aria-expanded', String(open));
-        const filterLabel = filterBtn.querySelector('.so-catalog-filter-label');
-        if (filterLabel) filterLabel.textContent = open ? 'Close Filter' : 'Filter';
-        else filterBtn.textContent = open ? '✕ Hide product filters / மூடு' : '☷ Show product filters / வடிகட்டி';
+        filterBtn.textContent = open ? '✕ Hide product filters / மூடு' : '☷ Show product filters / வடிகட்டி';
       });
     }
     const priceCeiling = Math.max(1000, Math.ceil(Math.max.apply(Math, SITE.products.map(function (p) { return Number(p.price) || 0; })) / 100) * 100, parseInt(qs('max') || '0', 10) || 0);
@@ -414,51 +444,7 @@
     if (maxEl) { maxEl.value = state.max; maxEl.max = String(priceCeiling); }
     if (slider) { slider.min = '0'; slider.max = String(priceCeiling); slider.step = priceCeiling > 5000 ? '100' : '10'; slider.value = state.max; }
 
-    // V47 mobile grid mode: real CSS grid change, not a decorative SVG.
-    // The live product cards and the existing quick view/cart handlers stay intact.
-    const gridNode = $('[data-plist]');
-    const gridButtons = $$('[data-mobile-grid]');
-    function selectMobileGrid(columns) {
-      const one = String(columns) === '1';
-      if (gridNode) {
-        gridNode.classList.toggle('so-grid--one', one);
-        gridNode.classList.toggle('so-grid--two', !one);
-      }
-      gridButtons.forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.getAttribute('data-mobile-grid') === (one ? '1' : '2'))); });
-      try { sessionStorage.setItem('so-mobile-grid-columns', one ? '1' : '2'); } catch (e) { /* storage optional */ }
-    }
-    let initialColumns = '2';
-    try { initialColumns = sessionStorage.getItem('so-mobile-grid-columns') === '1' ? '1' : '2'; } catch (e) { /* default two */ }
-    selectMobileGrid(initialColumns);
-    gridButtons.forEach(function (btn) { btn.addEventListener('click', function () { selectMobileGrid(btn.getAttribute('data-mobile-grid')); }); });
-    const sortToggle = $('[data-mobile-sort-toggle]');
-    const sortOptions = $('#so-catalog-sort-options');
-    if (sortToggle && sortOptions) {
-      const closeMobileSort = function () { sortOptions.hidden = true; sortToggle.setAttribute('aria-expanded', 'false'); };
-      sortToggle.addEventListener('click', function () {
-        const open = sortOptions.hidden;
-        sortOptions.hidden = !open;
-        sortToggle.setAttribute('aria-expanded', String(open));
-      });
-      sortOptions.addEventListener('click', function (event) {
-        const btn = event.target.closest('[data-mobile-sort-value]');
-        const select = $('[data-sort]');
-        if (!btn || !select) return;
-        select.value = btn.getAttribute('data-mobile-sort-value');
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        closeMobileSort();
-      });
-      document.addEventListener('click', function (event) {
-        if (!event.target.closest('.so-mobile-catalog__tools')) closeMobileSort();
-      });
-    }
-
     function apply() {
-      const mobileTitle = $('[data-mobile-cat-title]');
-      if (mobileTitle) {
-        const current = state.cats.length === 1 ? SITE.cat(state.cats[0]) : null;
-        mobileTitle.textContent = current ? current.name : (state.q ? 'Search Results' : state.tag === 'new' ? 'New Arrivals' : state.tag === 'bestseller' ? 'Bestsellers' : 'All Products');
-      }
       let list = SITE.products.slice();
       if (state.q) list = A.searchIndex(state.q);
       if (state.cats.length) list = list.filter(function (p) {
