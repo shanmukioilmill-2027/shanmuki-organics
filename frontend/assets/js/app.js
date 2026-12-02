@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=80';
+    css.href = 'assets/css/mobile-v62.css?v=81';
     document.head.appendChild(css);
   }
 
@@ -1994,13 +1994,10 @@
     const hits = Array.from(nav.querySelectorAll('.so-mobile-svg-nav__hit'));
     const mobile = window.matchMedia('(max-width:700px)');
     function select(hit) {
-      if (!hit || !mobile.matches || !nav.clientWidth) return;
+      if (!hit || !mobile.matches) return;
       const i = hits.indexOf(hit);
       if (i < 0) return;
-      const box = nav.getBoundingClientRect();
-      const itemBox = hit.getBoundingClientRect();
-      const center = itemBox.left + itemBox.width / 2 - box.left;
-      nav.style.setProperty('--so-v75-x', (center / box.width * 100) + '%');
+      nav.style.setProperty('--so-v75-x', (10 + i * 20) + '%');
       hits.forEach(function (item) { item.classList.toggle('so-v75-selected', item === hit); });
       nav.classList.add('so-v75-active');
     }
@@ -2008,8 +2005,8 @@
     const route = /^(products|product|categories)$/.test(page) ? 'shop' : /^(account|account-settings|signin|signup)$/.test(page) ? 'account' : page === 'cart' ? 'cart' : 'menu';
     let committed = nav.querySelector('.so-mobile-svg-nav__hit--' + route);
     nav.classList.add('so-v80-initial');
+    select(committed);
     requestAnimationFrame(function () {
-      select(committed);
       requestAnimationFrame(function () { nav.classList.remove('so-v80-initial'); });
     });
     nav.addEventListener('pointerover', function (event) {
@@ -2024,11 +2021,12 @@
         const wasSelected = hit.classList.contains('so-v75-selected');
         committed = hit; select(hit);
         // Let a normal profile tap finish its rise before following its existing link.
-        if (hit.matches('a[data-mobile-auth-link]') && !wasSelected && !event.defaultPrevented &&
+        if ((hit.matches('a[href]') || hit.matches('.so-mobile-svg-nav__hit--cart')) && !wasSelected && !event.defaultPrevented &&
             event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
             !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
           event.preventDefault();
-          const destination = hit.href;
+          const destination = hit.matches('a[href]') ? hit.href : 'cart.html';
+          event.stopPropagation();
           setTimeout(function () { if (committed === hit) window.location.assign(destination); }, 390);
         }
       }
