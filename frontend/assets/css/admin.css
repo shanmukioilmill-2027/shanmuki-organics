@@ -1153,3 +1153,9 @@ textarea.field-input { resize: vertical; min-height: 80px; }
   .banner-position-editor__fields { gap:12px; }
   .banner-position-editor__tabs button { padding:9px 10px; font-size:12px; }
 }
+
+/* V67: preview frame matches storefront image viewport. */
+.banner-position-editor__stage[data-placement="hero"][data-device="desktop"] { aspect-ratio:1510 / 480; }
+.banner-position-editor__stage[data-placement="hero"][data-device="mobile"] { aspect-ratio:100 / 84.615; }
+.banner-position-editor__stage[data-placement="promo"] { aspect-ratio:2.65 / 1; }
+.banner-position-editor__stage[data-placement="sidebar"][data-device="desktop"] { aspect-ratio:6.25 / 1; }

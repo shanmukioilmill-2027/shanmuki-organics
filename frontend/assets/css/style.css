@@ -1901,7 +1901,7 @@ html.lang-ta .sec-head .ta { font-size: 1em; color: inherit; }
 /* --------------------------------------------------- 9. Promo banners --- */
 .promos {
   display: grid;
-  grid-template-columns: 1.32fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -5726,4 +5726,25 @@ body[data-page="home"] .hero__slide { background-color:#fff !important; }
 @media (prefers-reduced-motion:reduce) {
   .below-featured-slider__track { transition:none; will-change:auto; }
   .so-ref-utility-bar__maroon-rail { animation:none !important; will-change:auto; }
+}
+
+/* V67: apply the saved banner crop to the actual image, not its frame. */
+body[data-page="home"] .promos .admin-banner-promo {
+  min-width:0; min-height:0; aspect-ratio:2.65 / 1; width:100%;
+}
+body[data-page="home"] .hero__artwork { position:absolute; inset:0; overflow:hidden; }
+body[data-page="home"] .hero__artwork > .hero__bg,
+body[data-page="home"] .hero__slide.is-active .hero__artwork > .hero__bg,
+body[data-page="home"] .admin-banner-promo > .admin-banner-promo__image {
+  object-fit:cover;
+  object-position:50% calc(50% + var(--banner-y-desktop,0%));
+  transform:translateX(var(--banner-pan-x-desktop,0%)) scale(var(--banner-zoom-desktop,1));
+  transform-origin:center;
+  transition:none;
+}
+@media(max-width:700px) {
+  body[data-page="home"] .admin-banner-promo > .admin-banner-promo__image {
+    object-position:50% calc(50% + var(--banner-y-mobile,0%));
+    transform:translateX(var(--banner-pan-x-mobile,0%)) scale(var(--banner-zoom-mobile,1));
+  }
 }
