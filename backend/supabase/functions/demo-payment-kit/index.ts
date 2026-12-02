@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+const BACKEND_VERSION = 'v66-banner-reviews';
 const env = (key: string) => Deno.env.get(key) || '';
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (value: object, status = 200, origin = '') => new Response(JSON.stringify(value), { status, headers: { ...headers, ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
@@ -39,7 +40,7 @@ Deno.serve(async req => {
     if (adminError) throw adminError;
     if (!admin) return reply({ error: 'Approved admin access required' }, 403, cors);
 
-    if (url.pathname.endsWith('/admin-check')) return reply({ admin: true, mode: 'demo' }, 200, cors);
+    if (url.pathname.endsWith('/admin-check')) return reply({ admin: true, mode: 'demo', backendVersion: BACKEND_VERSION }, 200, cors);
 
     // Live customer reviews moderation. The auth UID + allowlisted-admin checks
     // above must pass before any pending review or customer account is returned.
@@ -107,7 +108,7 @@ Deno.serve(async req => {
             rating: r.rating, title: r.title || '', comment: r.comment || '',
             photos, approved: r.approved === true, created_at: r.created_at };
         }));
-        return reply({ reviews, total: count || 0, page, pageSize: size }, 200, cors);
+        return reply({ reviews, total: count || 0, page, pageSize: size, backendVersion: BACKEND_VERSION }, 200, cors);
       }
       const id = typeof body.id === 'string' && /^[0-9a-fA-F-]{36}$/.test(body.id) ? body.id : '';
       if (!id) return reply({ error: 'Invalid review ID' }, 400, cors);
@@ -214,7 +215,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
           return reply({ error: 'Banner image_settings column is unavailable. Apply V65 banner SQL migration.',
             code: error.code || 'UNKNOWN' }, 503, cors);
         }
-        return reply({ banners: data || [] }, 200, cors);
+        return reply({ banners: data || [], backendVersion: BACKEND_VERSION }, 200, cors);
       };
       if (body.action === 'list') return await list();
       const validSlug = (v: unknown) => typeof v === 'string' && /^b[a-z0-9-]{1,48}$/i.test(v);
@@ -265,7 +266,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
           .upsert(item, { onConflict: 'slug' }).select('slug,image_settings').single();
         if (error) { console.error('[admin-banners] upsert', error.code || 'unknown');
           return reply({ error: 'Could not save banner. Check V65 migration and function deployment.', code: error.code || 'UNKNOWN' }, 500, cors); }
-        return reply({ saved: true, banner: data }, 200, cors);
+        return reply({ saved: true, banner: data, backendVersion: BACKEND_VERSION }, 200, cors);
       }
       if (body.action === 'toggle') {
         if (!validSlug(body.slug) || typeof body.active !== 'boolean') return reply({ error: 'Invalid banner status' }, 400, cors);

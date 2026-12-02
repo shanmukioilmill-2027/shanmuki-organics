@@ -484,7 +484,10 @@
         if (res.status === 404) throw new Error(action === 'admin-image-upload' ?
           'Image upload endpoint is not deployed. Deploy the updated demo-payment-kit Edge Function in Supabase.' :
           'Admin backend not deployed. Validate the DEMO migration and function on staging before enabling admin access.');
-        if (!res.ok) throw new Error(body.error || 'Admin backend unavailable (HTTP ' + res.status + ').');
+        if (!res.ok) {
+          var code = typeof body.code === 'string' && /^[A-Z0-9]{3,12}$/.test(body.code) ? ' [' + body.code + ']' : '';
+          throw new Error((body.error || 'Admin backend unavailable (HTTP ' + res.status + ').') + code);
+        }
         return body;
       });
     });
@@ -4098,7 +4101,13 @@
   function bannerSaveFromModal(modal, banner, notice) {
     var button = modal.querySelector('[data-save]');
     if (button) { button.disabled = true; button.textContent = 'Saving…'; }
-    bannerUploadIfNeeded(banner.image).then(function (url) {
+    // Refuse legacy writes BEFORE uploading or changing any banner.
+    bannerApi('list').then(function (result) {
+      if (result.backendVersion !== 'v66-banner-reviews') {
+        throw new Error('Backend update required: deploy the V66 demo-payment-kit Edge Function in Supabase. No banner changes were sent.');
+      }
+      return bannerUploadIfNeeded(banner.image);
+    }).then(function (url) {
       banner.image = url;
       return bannerApi('upsert', { banner: {
         slug: banner.id, title: banner.title, link: banner.link, image: banner.image,
