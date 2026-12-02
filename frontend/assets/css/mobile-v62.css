@@ -729,3 +729,24 @@
   html.so-v82-shell body > .so-mobile-svg-nav { position:fixed !important; z-index:2147483001 !important; bottom:0 !important; }
   html.so-v82-embedded .so-mobile-svg-nav { display:none !important; }
 }
+
+/* V83: one animation driver for the persistent mobile circle and notch. */
+@media(max-width:700px) {
+  .masthead__in > .so-mobile-svg-nav, .so-mobile-svg-nav {
+    transition:none !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > .so-mobile-svg-nav__icon-slot {
+    top:21.5px !important;
+    transform:translate(-50%,-50%) !important;
+    transition:top .38s cubic-bezier(.22,.72,.24,1), width .38s, height .38s !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected > img,
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected > .so-mobile-svg-nav__icon-slot { top:0 !important; }
+  .so-mobile-svg-nav.so-v80-initial .so-mobile-svg-nav__hit > img,
+  .so-mobile-svg-nav.so-v80-initial .so-mobile-svg-nav__hit > .so-mobile-svg-nav__icon-slot { transition:none !important; }
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce) {
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > .so-mobile-svg-nav__icon-slot { transition:none !important; }
+}

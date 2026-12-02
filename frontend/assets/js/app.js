@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=82';
+    css.href = 'assets/css/mobile-v62.css?v=83';
     document.head.appendChild(css);
   }
 
@@ -1993,11 +1993,36 @@
     nav.dataset.v75Bound = 'true';
     const hits = Array.from(nav.querySelectorAll('.so-mobile-svg-nav__hit'));
     const mobile = window.matchMedia('(max-width:700px)');
+    // V83: animate the shared circle and notch from the current painted position.
+    let bubbleX = 10, bubbleTarget = null, bubbleFrame = 0;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function moveBubble(target) {
+      if (bubbleTarget === target) return;
+      bubbleTarget = target;
+      if (bubbleFrame) cancelAnimationFrame(bubbleFrame);
+      if (nav.classList.contains('so-v80-initial') || reduceMotion.matches) {
+        bubbleX = target;
+        nav.style.setProperty('--so-v75-x', target + '%');
+        bubbleFrame = 0;
+        return;
+      }
+      const from = bubbleX;
+      let start;
+      function tick(now) {
+        if (start === undefined) start = now;
+        const t = Math.min(1, (now - start) / 380);
+        const eased = t * t * (3 - 2 * t);
+        bubbleX = from + (target - from) * eased;
+        nav.style.setProperty('--so-v75-x', bubbleX + '%');
+        bubbleFrame = t < 1 ? requestAnimationFrame(tick) : 0;
+      }
+      bubbleFrame = requestAnimationFrame(tick);
+    }
     function select(hit) {
       if (!hit || !mobile.matches) return;
       const i = hits.indexOf(hit);
       if (i < 0) return;
-      nav.style.setProperty('--so-v75-x', (10 + i * 20) + '%');
+      moveBubble(10 + i * 20);
       hits.forEach(function (item) { item.classList.toggle('so-v75-selected', item === hit); });
       nav.classList.add('so-v75-active');
     }
