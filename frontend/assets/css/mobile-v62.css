@@ -378,3 +378,19 @@
     top: calc(88.692% - 20px) !important;
   }
 }
+
+/* V70: homepage phone-only category language and heading spacing. */
+@media (max-width: 700px) {
+  html:not(.lang-ta) body[data-page="home"] .catrail--circle .catcard > span:not(.catcard__img):not(.catcard__count) {
+    display: none !important;
+  }
+  html.lang-ta body[data-page="home"] .catrail--circle .catcard > b {
+    display: none !important;
+  }
+  html.lang-ta body[data-page="home"] .catrail--circle .catcard > span:not(.catcard__img):not(.catcard__count) {
+    display: block !important;
+  }
+  body[data-page="home"] .so-v62-home-grid-section .sec-head {
+    row-gap: 10px !important;
+  }
+}
