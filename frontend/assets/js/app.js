@@ -1034,6 +1034,7 @@
       '<form class="searchbar" id="so-mobile-search" role="search" data-search>' +
       '<span class="searchbar__field"><img class="searchbar__owner-icon" src="assets/img/reference-icons/search-large-owner-icon.svg" alt="">' +
       '<input type="search" name="q" placeholder="Type to Search" autocomplete="off" aria-label="Search products"></span>' +
+      '<button type="button" class="so-v62-search-collapse" style="display:none" data-mobile-search-toggle aria-expanded="true" aria-controls="so-mobile-search" aria-label="Close search without reloading"><img src="assets/img/reference-icons/search-large-owner-icon.svg" alt=""></button>' +
       '<button class="searchbar__btn" type="submit">Search</button>' +
       '<div class="suggest" data-suggest></div></form>' +
 
@@ -1688,14 +1689,13 @@
         trigger.setAttribute('aria-expanded', String(open));
         trigger.setAttribute('aria-label', open ? 'Close product search' : 'Open product search');
       });
-      if (open && searchInput) searchInput.focus();
+      // V62: no focus-induced scroll jump. Input receives focus only on user tap.
+      // The expanded left search icon uses the same toggle and never submits the form.
     }
     searchToggles.forEach(function (trigger) {
       trigger.addEventListener('click', function () {
         const open = !header.classList.contains('so-mobile-search-open');
-        if (open && trigger.closest('.so-mobile-svg-nav') && window.scrollY > 0) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        // V62: do not scroll the page when opening search from the bottom menu.
         setMobileSearch(open);
       });
     });
@@ -1938,6 +1938,121 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
 
+  /* V62: mobile-home enhancements. Existing catalog, CMS, auth and product
+     handlers are untouched; these controls only modify home rail presentation. */
+  function mountMobileV62Styles() {
+    if (document.getElementById('so-mobile-v62-styles')) return;
+    const css = document.createElement('link');
+    css.id = 'so-mobile-v62-styles';
+    css.rel = 'stylesheet';
+    css.media = '(max-width: 700px)';
+    css.href = 'assets/css/mobile-v62.css?v=62';
+    document.head.appendChild(css);
+  }
+
+  function setupMobileV62Home() {
+    if (!document.body || document.body.getAttribute('data-page') !== 'home') return;
+    const catZone = document.querySelector('.catrail-wrap');
+    const catSection = catZone && catZone.closest('section');
+    if (catSection) {
+      catSection.classList.add('so-v62-home-category');
+      const oldLink = catSection.querySelector('.tc.mt-14 > a[href="products.html"]');
+      if (oldLink) {
+        oldLink.classList.add('so-v62-category-cta');
+        // The former "View All Products" link becomes an animated category CTA.
+        // Keep original label in HTML; the MOBILE stylesheet supplies the animated CTA label.
+        // Desktop markup and link copy are unchanged on wide screens.
+      }
+    }
+
+    const buildHomeSwitch = function (railName, sectionClass) {
+      const rail = document.querySelector('[data-rail="' + railName + '"]');
+      const section = rail && rail.closest('section');
+      if (!rail || !section) return;
+      section.classList.add(sectionClass, 'so-v62-home-grid-section');
+      if (section.querySelector('[data-v62-home-grid-switch]')) return;
+      const group = document.createElement('div');
+      group.className = 'so-v62-home-grid-tools';
+      group.style.display = 'none'; // hide entirely on desktop; mobile CSS takes over
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label', railName === 'featured' ? 'Featured product columns' : 'Best-selling product columns');
+      group.setAttribute('data-v62-home-grid-switch',railName);
+      ['1','2'].forEach(function (columns) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-v62-home-columns',columns);
+        button.setAttribute('aria-label',columns === '1' ? 'Show one product per row' : 'Show two products per row');
+        const name = columns === '1' ? 'catalog-one' : 'catalog-two';
+        button.innerHTML = '<img class="so-v62-grid-icon-idle" src="assets/img/reference-icons/' + name + '-idle.svg" alt="">' +
+          '<img class="so-v62-grid-icon-selected" src="assets/img/reference-icons/' + name + '-selected.svg" alt="">';
+        group.appendChild(button);
+      });
+      const header = section.querySelector('.sec-head');
+      if (header) header.insertAdjacentElement('afterend',group);
+      else rail.insertAdjacentElement('beforebegin',group);
+      const apply = function (n) {
+        rail.classList.toggle('so-v62-home-columns-1',n === '1');
+        rail.classList.toggle('so-v62-home-columns-2',n !== '1');
+        group.querySelectorAll('button').forEach(function (button) {
+          button.setAttribute('aria-pressed',String(button.getAttribute('data-v62-home-columns') === n));
+        });
+        try { sessionStorage.setItem('so-v62-home-' + railName + '-columns',n); } catch (error) {}
+      };
+      let saved='2';
+      try { saved=sessionStorage.getItem('so-v62-home-' + railName + '-columns') === '1' ? '1' : '2'; } catch (error) {}
+      apply(saved);
+      group.addEventListener('click',function (event) {
+        const button=event.target.closest('[data-v62-home-columns]');
+        if (button) apply(button.getAttribute('data-v62-home-columns'));
+      });
+    };
+    buildHomeSwitch('featured','so-v62-home-featured');
+    buildHomeSwitch('bestseller','so-v62-home-bestseller');
+
+    /* The existing carousel owns autoplay, arrows and transforms. Reuse its
+       mouseenter pause handler, then let touch users swipe the same arrows.
+       Never replace or duplicate the carousel timer. */
+    if (catZone && !catZone.hasAttribute('data-v62-mobile-manual')) {
+      let startX=null, startY=null, suppressLinkClick=false;
+      catZone.addEventListener('click',function (event) {
+        if (!suppressLinkClick) return;
+        if (event.target.closest('a.catcard')) {
+          suppressLinkClick=false;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },true);
+      const pause = function () {
+        if (window.innerWidth > 700) return;
+        catZone.setAttribute('data-v62-mobile-manual','true');
+        catZone.dispatchEvent(new Event('mouseenter'));
+      };
+      catZone.addEventListener('pointerdown',pause,true);
+      catZone.addEventListener('focusin',pause,true);
+      catZone.addEventListener('mouseleave',function (event) {
+        if (catZone.hasAttribute('data-v62-mobile-manual') && window.innerWidth <= 700) event.stopImmediatePropagation();
+      },true);
+      catZone.addEventListener('touchstart',function (event) {
+        if (!event.touches.length) return;
+        startX=event.touches[0].clientX; startY=event.touches[0].clientY;
+        pause();
+      },{passive:true});
+      catZone.addEventListener('touchend',function (event) {
+        if (startX === null || !event.changedTouches.length) return;
+        const dx=event.changedTouches[0].clientX-startX;
+        const dy=event.changedTouches[0].clientY-startY;
+        startX=null;startY=null;
+        if (Math.abs(dx)>34 && Math.abs(dx)>Math.abs(dy)*1.3) {
+          suppressLinkClick=true;
+          setTimeout(function () { suppressLinkClick=false; }, 450);
+          const arrow=catZone.querySelector(dx<0 ? '.catnav__btn--right' : '.catnav__btn--left') ||
+            (catZone.parentElement && catZone.parentElement.querySelector(dx<0 ? '.catnav__btn--right' : '.catnav__btn--left'));
+          if (arrow && !arrow.classList.contains('is-off')) arrow.click();
+        }
+      },{passive:true});
+    }
+  }
+
   window.App = {
     $: $, $$: $$, esc: esc, money: money, clamp: clamp, ic: ic, stars: stars, card: card,
     carousel: carousel, searchIndex: searchIndex, validate: validate, ready: ready,
@@ -1949,7 +2064,9 @@
         // If the database is unreachable the storefront renders safe defaults.
         var storeReady = window.StorefrontSettings ? window.StorefrontSettings.ready : Promise.resolve();
         Promise.resolve(storeReady).catch(function () {}).then(function () {
+          mountMobileV62Styles();
           mount(active);
+          setupMobileV62Home();
           wireGlobal();
           listenForWishAuth();
           $$('[data-carousel]').forEach(carousel);
