@@ -962,7 +962,7 @@
       // V57: top utility strip matches the owner-supplied Top Menu Bar SVG.
       // Icons are extracted from that SVG; hyperlinks retain their existing destinations.
       '<div class="topbar so-ref-utility-bar"><div class="so-ref-utility-bar__in">' +
-      '<div class="so-ref-utility-bar__shipping">Free Shipping on<br>Orders Above ₹' + sh.freeShipOver + '</div>' +
+      '<div class="so-ref-utility-bar__shipping">Free Shipping on<br>Orders Above <span class="so-ref-utility-bar__amount"><span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span></div>' +
       '<a class="so-ref-utility-bar__cell" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
       '<a class="so-ref-utility-bar__cell" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
       '<div class="so-ref-utility-bar__cell so-ref-utility-bar__language"><button class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
