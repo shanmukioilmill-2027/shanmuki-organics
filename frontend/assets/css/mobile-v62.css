@@ -639,3 +639,18 @@
 @media(max-width:700px) and (prefers-reduced-motion:reduce) {
   .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,.so-mobile-svg-nav .so-mobile-svg-nav__hit > .so-mobile-svg-nav__icon-slot { transition:none !important; }
 }
+
+/* V78: center the selected profile photo inside the 44px green bubble. */
+@media (max-width:700px) {
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit--account.so-v75-selected > .so-mobile-svg-nav__icon-slot {
+    width:44px !important; height:44px !important; padding:2px !important;
+    box-sizing:border-box !important; display:block !important; overflow:visible !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit--account.so-v75-selected .so-mobile-svg-nav__avatar:not([hidden]) {
+    position:absolute !important; inset:auto !important; top:50% !important; left:50% !important;
+    width:40px !important; height:40px !important; max-width:none !important; max-height:none !important;
+    margin:0 !important; padding:0 !important; border:0 !important; box-sizing:border-box !important;
+    transform:translate(-50%,-50%) !important; object-fit:cover !important; object-position:center !important;
+    border-radius:50% !important; display:block !important; opacity:1 !important; visibility:visible !important;
+  }
+}
