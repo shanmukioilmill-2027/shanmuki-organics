@@ -1597,9 +1597,7 @@
       open = !!open && isMobile();
       if (open) {
         previousFocus = document.activeElement;
-        header.classList.remove('so-mobile-search-open');
-        const mobileSearch = header.querySelector('[data-mobile-search-toggle]');
-        if (mobileSearch) mobileSearch.setAttribute('aria-expanded', 'false');
+        setMobileSearch(false);
       }
       header.classList.toggle('menu-open', open);
       document.body.classList.toggle('so-drawer--locked', open);
@@ -1683,9 +1681,11 @@
     // SVG Search opens the existing searchbar (same autocomplete and submit).
     const searchToggles = Array.prototype.slice.call(header.querySelectorAll('[data-mobile-search-toggle]'));
     const searchInput = header.querySelector('.searchbar input[type="search"]');
-    function setMobileSearch(open) {
+    function setMobileSearch(open, fromBottom) {
       if (open && header.classList.contains('menu-open')) setOpen(false);
       header.classList.toggle('so-mobile-search-open', open);
+      header.classList.toggle('so-v71-bottom-search', !!open && !!fromBottom);
+      if (!open && searchInput) { searchInput.blur(); const suggestions = header.querySelector('[data-suggest]'); if (suggestions) suggestions.classList.remove('is-open'); }
       searchToggles.forEach(function (trigger) {
         trigger.setAttribute('aria-expanded', String(open));
         trigger.setAttribute('aria-label', open ? 'Close product search' : 'Open product search');
@@ -1697,16 +1697,17 @@
       trigger.addEventListener('click', function (event) {
         // V66: open / close without form submission or page navigation.
         event.preventDefault();
-        const open = !header.classList.contains('so-mobile-search-open');
-        if (open && trigger.closest('.so-mobile-svg-nav') && window.scrollY > 0) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        setMobileSearch(open);
+        const fromBottom = !!trigger.closest('.so-mobile-svg-nav') && isMobile();
+        const alreadyOpen = header.classList.contains('so-mobile-search-open');
+        const open = !alreadyOpen || (fromBottom && !header.classList.contains('so-v71-bottom-search'));
+        setMobileSearch(open, fromBottom);
       });
     });
     // V66: on mobile the green Search button is also a CLOSE button when the
     // search field is empty. The pre-existing submit handler is retained for
     // nonempty searches (so typing a product and searching still works).
+    const mobileSearchMedia = window.matchMedia('(max-width: 700px)');
+    if (mobileSearchMedia.addEventListener) mobileSearchMedia.addEventListener('change', function (event) { if (!event.matches) setMobileSearch(false); });
     const expandedSearchForm = header.querySelector('#so-mobile-search');
     const expandedSearchSubmit = expandedSearchForm && expandedSearchForm.querySelector('.searchbar__btn');
     if (expandedSearchSubmit) {
@@ -1736,9 +1737,9 @@
     }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && header.classList.contains('so-mobile-search-open')) {
+        const searchToggle = header.classList.contains('so-v71-bottom-search') ? header.querySelector('.so-mobile-svg-nav__hit--search') : searchToggles[0];
         setMobileSearch(false);
-        const searchToggle = searchToggles[0];
-        if (searchToggle) searchToggle.focus();
+        if (searchToggle) searchToggle.focus({preventScroll:true});
       }
     });
     if (closeButton) closeButton.addEventListener('click', function () { setOpen(false); });
@@ -1981,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=70';
+    css.href = 'assets/css/mobile-v62.css?v=71';
     document.head.appendChild(css);
   }
 

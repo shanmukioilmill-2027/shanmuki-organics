@@ -394,3 +394,41 @@
     row-gap: 10px !important;
   }
 }
+
+/* V71: phone-only card details, bottom search, and utility spacing. */
+@media (max-width:700px) {
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__media,
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__photo-link {
+    border-radius:5px 5px var(--so-photo-radius,15px) var(--so-photo-radius,15px) !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__media {
+    clip-path:inset(0 round 5px 5px var(--so-photo-radius,15px) var(--so-photo-radius,15px)) !important;
+    -webkit-clip-path:inset(0 round 5px 5px var(--so-photo-radius,15px) var(--so-photo-radius,15px)) !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__quick {
+    display:inline-flex !important; width:auto !important; height:auto !important; min-height:34px !important;
+    aspect-ratio:auto !important; padding:7px 12px !important; border-radius:999px !important;
+    gap:7px !important; font-size:13px !important; white-space:nowrap !important;
+    opacity:1 !important; pointer-events:auto !important; transform:none !important;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__quick > span {
+    display:inline-block !important; border-left:1px solid rgba(255,255,255,.75); padding-left:7px;
+  }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__quick svg { width:18px !important; height:18px !important; flex:none; }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__bottom { grid-template-columns:minmax(0,1fr) minmax(0,1.38fr) !important; }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__add { font-size:clamp(10px,3.6cqw,17px) !important; }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__add-label { flex-direction:row !important; flex-wrap:nowrap !important; white-space:nowrap !important; gap:4px !important; }
+  :is(body[data-page="home"] .so-v62-home-grid-section .pgrid.so-v62-home-columns-1, body[data-page="products"] [data-plist].so-grid--one) .so-market-card__add-label > span { display:inline !important; }
+  .masthead.so-mobile-search-open.so-v71-bottom-search .masthead__in > .searchbar {
+    position:fixed !important; top:auto !important; bottom:calc(94px + env(safe-area-inset-bottom,0px)) !important;
+    left:12px !important; right:12px !important; width:calc(100% - 24px) !important;
+    z-index:125 !important; box-shadow:0 2px 16px rgba(0,0,0,.18) !important;
+  }
+  .masthead.so-mobile-search-open.so-v71-bottom-search .masthead__in > .searchbar .suggest {
+    top:auto !important; bottom:calc(100% + 6px) !important; max-height:min(40dvh,300px) !important;
+  }
+  .masthead.so-mobile-search-open.so-v71-bottom-search .so-owner-search-launcher { visibility:visible !important; pointer-events:auto !important; }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__wholesale { justify-content:flex-start !important; padding-left:5px !important; }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__language .lang-toggle { padding-left:8.5px !important; padding-right:8.5px !important; }
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__in { grid-template-columns:minmax(0,23fr) minmax(0,39fr) minmax(0,16fr) minmax(0,22fr) !important; }
+}
