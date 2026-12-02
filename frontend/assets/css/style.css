@@ -5306,3 +5306,130 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
   .so-ref-utility-bar__social a { min-width:0 !important; flex:0 1 25px !important; width:clamp(18px,5vw,26px) !important; height:clamp(18px,5vw,26px) !important; padding:0 !important; }
   .so-ref-utility-bar__social img { width:100% !important; height:100% !important; }
 }
+
+
+/* V59 — owner Top Menu Bar-06(1).svg: maroon shipping/phone above a green
+   Store Locator / Wholesale / Tamil / social row. Only mobile is affected. */
+@media (max-width:700px) {
+  .topbar.so-ref-utility-bar {
+    display:block !important;
+    position:sticky !important;
+    top:0 !important;
+    z-index:1100 !important;
+    width:100% !important;
+    background:#307323 !important;
+    color:#fff !important;
+    overflow:visible !important;
+    box-shadow:none !important;
+  }
+  .so-ref-utility-bar__maroon {
+    display:grid !important;
+    grid-template-columns:minmax(0,60%) minmax(0,40%) !important;
+    width:100%; height:32px;
+    background:#5e1f1a !important;
+    color:#fff !important;
+    align-items:center;
+    font:600 clamp(10px,2.55vw,13px)/1.2 Poppins,sans-serif;
+    white-space:nowrap;
+  }
+  .so-ref-utility-bar__maroon-shipping,
+  .so-ref-utility-bar__phone-window {
+    display:block; min-width:0; overflow:hidden;
+    white-space:nowrap;
+  }
+  .so-ref-utility-bar__maroon-shipping { padding:0 6px 0 9px; }
+  .so-ref-utility-bar__maroon-phone {
+    min-width:0; display:flex; gap:4px; align-items:center;
+    justify-content:flex-end;
+    color:#fff !important; text-decoration:none !important;
+    padding:0 8px 0 3px;
+  }
+  .so-ref-utility-bar__maroon-phone img {
+    width:18px; height:18px; flex:0 0 18px; display:block;
+    object-fit:contain;
+  }
+  .so-ref-utility-bar__phone-window { flex:0 1 auto; max-width:calc(100% - 22px); }
+  .so-ref-utility-bar__ticker-track {
+    display:flex; gap:44px; align-items:center;
+    width:max-content; white-space:nowrap;
+    animation:so-v59-rolling-text 15s linear infinite;
+    will-change:transform;
+  }
+  .so-ref-utility-bar__maroon-phone .so-ref-utility-bar__ticker-track {
+    animation-duration:18s;
+  }
+  .so-ref-utility-bar__ticker-copy { display:inline-block; flex:0 0 auto; }
+  .so-ref-utility-bar__rupee { font-family:Arial,"Nirmala UI","Noto Sans",sans-serif !important; font-size:1em; }
+  .so-ref-utility-bar__in {
+    display:grid !important;
+    grid-template-columns:23% 40% 13% 24% !important;
+    height:58px !important; min-height:58px !important;
+    max-width:100% !important; padding:0 3px !important;
+    gap:0 !important;
+    align-items:center !important;
+    background:#307323 !important;
+  }
+  .so-ref-utility-bar__in > * { min-width:0 !important; height:100%; box-sizing:border-box !important; }
+  .so-ref-utility-bar__cell {
+    display:flex !important;
+    flex-direction:row !important;
+    gap:4px !important;
+    justify-content:center !important;
+    align-items:center !important;
+    padding:3px 2px !important;
+    color:#fff !important;
+    border:0 !important;
+    font:600 clamp(9px,2.45vw,12px)/1.15 Poppins,sans-serif !important;
+    text-align:left !important;
+  }
+  .so-ref-utility-bar__location { border-right:1px solid rgba(255,255,255,.93) !important; }
+  .so-ref-utility-bar__cell > img {
+    display:block; width:clamp(19px,5.6vw,28px) !important;
+    height:clamp(21px,6vw,30px) !important;
+    min-width:0; flex:0 0 auto; object-fit:contain !important;
+  }
+  .so-ref-utility-bar__cell > span {
+    display:block; min-width:0; width:auto !important; max-width:none !important;
+    overflow-wrap:normal; word-break:normal;
+  }
+  .so-ref-utility-bar__wholesale > span { max-width:110px !important; }
+  .so-ref-utility-bar__language {
+    display:flex !important; justify-content:center !important;
+    align-items:center !important; border:0 !important; padding:0 1px !important;
+  }
+  .so-ref-utility-bar__language .lang-toggle {
+    background:transparent !important;
+    border:1.3px solid white !important; border-radius:999px !important;
+    color:#fff !important;
+    font:500 clamp(11px,3.6vw,16px)/1.2 "Noto Sans Tamil","Latha",sans-serif !important;
+    padding:3px 3px !important;
+    min-width:0 !important; max-width:100%;
+    white-space:nowrap;
+  }
+  .so-ref-utility-bar__social {
+    display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+    gap:clamp(2px,1.3vw,8px) !important;
+    padding:0 2px !important; border:0 !important;
+    align-items:center !important; justify-content:space-evenly !important;
+  }
+  .so-ref-utility-bar__social a {
+    display:grid !important; place-items:center !important;
+    flex:0 1 27px !important;
+    width:clamp(19px,5.5vw,27px) !important;
+    height:clamp(19px,5.5vw,27px) !important;
+    padding:0 !important;
+  }
+  .so-ref-utility-bar__social a img { width:100% !important; height:100% !important; object-fit:contain !important; }
+  /* A fine separator under the logo, above either search presentation. */
+  .so-mini-header { border-bottom:1px solid #e3e3e3 !important; }
+}
+@keyframes so-v59-rolling-text {
+  from { transform:translateX(0); }
+  to   { transform:translateX(calc(-50% - 22px)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .so-ref-utility-bar__ticker-track { animation:none !important; will-change:auto; }
+}
+@media (min-width:701px) {
+  .so-ref-utility-bar { display:none !important; }
+}

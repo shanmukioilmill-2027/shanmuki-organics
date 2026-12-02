@@ -959,13 +959,25 @@
   function headerHTML(active) {
     const sh = SITE.shop;
     return '' +
-      // V57: top utility strip matches the owner-supplied Top Menu Bar SVG.
-      // Icons are extracted from that SVG; hyperlinks retain their existing destinations.
-      '<div class="topbar so-ref-utility-bar"><div class="so-ref-utility-bar__in">' +
-      '<div class="so-ref-utility-bar__shipping">Free Shipping on<br>Orders Above <span class="so-ref-utility-bar__amount"><span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span></div>' +
-      '<a class="so-ref-utility-bar__cell" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
-      '<a class="so-ref-utility-bar__cell" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
-      '<div class="so-ref-utility-bar__cell so-ref-utility-bar__language"><button class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
+      // V59 — preserve owner-supplied SVG colors and icons in TWO mobile rows.
+      // Only the MAROON text tracks roll; the two colored bars stay fixed.
+      // Location, enquiry, language and social links reuse their existing actions.
+      '<div class="topbar so-ref-utility-bar" aria-label="Store information">' +
+      '<div class="so-ref-utility-bar__maroon" aria-label="Free Shipping on Orders Above ₹' + sh.freeShipOver + '. Call ' + esc(sh.phone) + '">' +
+      '<div class="so-ref-utility-bar__maroon-shipping"><div class="so-ref-utility-bar__ticker-track">' +
+      '<span class="so-ref-utility-bar__ticker-copy">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
+      '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
+      '</div></div>' +
+      '<a class="so-ref-utility-bar__maroon-phone" href="tel:' + esc(sh.phoneHref) + '" aria-label="Call ' + esc(sh.phone) + '">' +
+      '<img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' +
+      '<span class="so-ref-utility-bar__phone-window"><span class="so-ref-utility-bar__ticker-track">' +
+      '<span class="so-ref-utility-bar__ticker-copy">' + esc(sh.phone) + '</span>' +
+      '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true">' + esc(sh.phone) + '</span>' +
+      '</span></span></a></div>' +
+      '<div class="so-ref-utility-bar__in">' +
+      '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
+      '<a class="so-ref-utility-bar__cell so-ref-utility-bar__wholesale" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
+      '<div class="so-ref-utility-bar__language"><button type="button" class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
       '<div class="so-ref-utility-bar__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
       '<a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-instagram-owner.svg" alt=""></a>' +
