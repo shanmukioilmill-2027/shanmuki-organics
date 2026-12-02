@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=78';
+    css.href = 'assets/css/mobile-v62.css?v=79';
     document.head.appendChild(css);
   }
 
@@ -1997,8 +1997,10 @@
       if (!hit || !mobile.matches || !nav.clientWidth) return;
       const i = hits.indexOf(hit);
       if (i < 0) return;
-      const center = hit.offsetLeft + hit.offsetWidth / 2;
-      nav.style.setProperty('--so-v75-x', (center / nav.clientWidth * 100) + '%');
+      const box = nav.getBoundingClientRect();
+      const itemBox = hit.getBoundingClientRect();
+      const center = itemBox.left + itemBox.width / 2 - box.left;
+      nav.style.setProperty('--so-v75-x', (center / box.width * 100) + '%');
       hits.forEach(function (item) { item.classList.toggle('so-v75-selected', item === hit); });
       nav.classList.add('so-v75-active');
     }
@@ -2017,6 +2019,13 @@
       if (hit && mobile.matches) { committed = hit; select(hit); }
     }, true);
     window.addEventListener('resize', function () { select(committed); });
+    window.addEventListener('pageshow', function () { select(committed); });
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(function () {
+        select(nav.querySelector('.so-v75-selected') || committed);
+      });
+      observer.observe(nav);
+    }
   }
 
   function setupMobileCatalogGrid() {
