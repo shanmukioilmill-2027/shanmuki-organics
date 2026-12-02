@@ -290,3 +290,65 @@
     color:#fff !important;
   }
 }
+
+/* V57: owner SVG mini search below mobile header, expands IN PLACE to the
+   reference-style large search bar; the original form and its handlers remain. */
+.so-owner-search-launcher { display:none; }
+@media (max-width:700px) {
+  /* Mobile utility bar stays hidden, matching the supplied mobile screenshots. */
+  .so-ref-utility-bar { display:none !important; }
+  .so-mini-header { min-height:94px; padding-bottom:5px; }
+  .so-mini-header__actions { gap:clamp(9px,2vw,12px); }
+  .so-owner-search-launcher { display:flex; justify-content:flex-end; align-items:center; min-height:39px; padding:0 16px 8px; background:#fff; }
+  .so-owner-search-launcher button { appearance:none; display:grid;place-items:center; border:0; border-radius:0; padding:0; width:38px; height:34px; background:transparent; cursor:pointer; }
+  .so-owner-search-launcher button img { width:38px; height:34px; object-fit:contain; }
+  .masthead.so-mobile-search-open .so-owner-search-launcher { display:none; }
+  /* The searchbar is positioned below the masthead, never above the footer or over the page. */
+  .masthead.so-mobile-search-open .masthead__in > .searchbar {
+    display:flex !important;
+    position:relative !important;
+    inset:auto !important;
+    bottom:auto !important;top:auto !important;right:auto !important;left:auto !important;
+    transform:none !important;
+    z-index:49 !important;
+    width:calc(100% - 24px) !important;
+    max-width:none !important;
+    margin:0 12px 14px !important;
+    padding:0 !important;
+    background:#efefef !important;
+    border:none !important;
+    border-radius:6px !important;
+    box-shadow:none !important;
+    height:48px;
+  }
+  .masthead.so-mobile-search-open .searchbar__field { min-width:0; }
+  .masthead.so-mobile-search-open .searchbar__owner-icon { left:14px; width:23px; height:23px; }
+  .masthead.so-mobile-search-open .searchbar input {
+    display:block !important; height:48px !important; width:100% !important;
+    border:none !important; border-radius:6px 0 0 6px !important;
+    background:#efefef !important; padding:0 14px 0 49px !important;
+    font:400 15px/1.4 Poppins,sans-serif !important;
+    color:#29342c !important;
+    box-shadow:none !important;
+  }
+  .masthead.so-mobile-search-open .searchbar input::placeholder { color:#bcbcbc !important; }
+  .masthead.so-mobile-search-open .searchbar__btn {
+    flex:0 0 auto; width:24%; min-width:88px; padding:0 10px;
+    height:48px !important; background:#307323 !important;
+    color:#fff !important; border:0 !important; border-radius:0 6px 6px 0 !important;
+    font:600 16px/1 Poppins,sans-serif !important;
+  }
+  .so-mini-header__wish .so-mini-header__badge,
+  .so-mini-header__cart .so-mini-header__badge {
+    min-width:19px; height:19px; font:600 11px/1 Poppins,sans-serif;
+    top:-4px; right:-5px; border-radius:50%;
+  }
+  .so-mini-header__wish .so-mini-header__badge[data-count="0"],
+  .so-mini-header__cart .so-mini-header__badge[data-count="0"] {
+    display:grid !important; color:#52585a !important; background:#e4e5e7 !important;
+  }
+  .so-mini-header__wish .so-mini-header__badge:not([data-count="0"]),
+  .so-mini-header__cart .so-mini-header__badge:not([data-count="0"]) {
+    display:grid !important; color:#fff !important; background:#000 !important;
+  }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 450 50">
+  <!-- Generator: Adobe Illustrator 30.6.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 109)  -->
+  <rect x="47.629" y="13.148" width="354.741" height="23.702" rx="2.9" ry="2.9" fill="#efefef"/>
+  <g>
+    <path d="M61.798,26.484c-.5.391-1.057.688-1.657.843-2.653.684-5.247-1.188-5.504-3.863-.26-2.71,1.967-5.011,4.682-4.844,2.686.166,4.642,2.699,4.046,5.376-.145.652-.455,1.259-.876,1.797l4.901,4.9-.691.692-4.901-4.902ZM55.619,22.619c-.232,1.897,1.118,3.625,3.026,3.851,1.861.22,3.579-1.105,3.822-2.979s-1.06-3.627-2.988-3.872c-1.92-.244-3.63,1.122-3.86,3.001Z" fill="#93bc8a"/>
+    <path d="M57.587,20.59s2.521-1.832,4.223,2.341c0,0-1.982-2.672-4.223-2.341Z" fill="#93bc8a"/>
+  </g>
+  <text transform="translate(71.357 27.038)" fill="#bcbcbc" font-family="Poppins-Regular, Poppins" font-size="6.32"><tspan x="0" y="0">Type to Search</tspan></text>
+  <path d="M356.677,13.148h42.754c1.623,0,2.94,1.317,2.94,2.94v17.823c0,1.623-1.317,2.94-2.94,2.94h-42.754V13.148h0Z" fill="#307323"/>
+  <text transform="translate(361.379 28.686)" fill="#fff" font-family="Poppins-Medium, Poppins" font-size="9.841" font-weight="500"><tspan x="0" y="0">Search</tspan></text>
+</svg>

@@ -959,17 +959,18 @@
   function headerHTML(active) {
     const sh = SITE.shop;
     return '' +
-      '<div class="topbar"><div class="container topbar__in">' +
-      '<p class="topbar__promo">🌿 Free Shipping on Orders Above ₹' + sh.freeShipOver + ' <span class="sep">|</span> <span class="ta">₹' + sh.freeShipOver + ' மேல் ஆர்டர் செய்யும் போது இலவச டெலிவரி</span></p>' +
-      '<div class="topbar__links">' +
-      '<a href="track-order.html">Track Order</a><span class="sep">|</span>' +
-      '<a href="bulk-enquiry.html">Bulk / Wholesale Enquiry</a><span class="sep">|</span>' +
-      '<button class="lang-toggle" data-lang-toggle>தமிழ்</button>' +
-      '<span class="topbar__social">' +
-      '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener">' + ic('fb') + '</a>' +
-      '<a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener">' + ic('ig') + '</a>' +
-      '<a href="https://wa.me/' + sh.phoneHref.replace(/\D/g, '') + '" aria-label="WhatsApp" target="_blank" rel="noopener">' + ic('wa') + '</a>' +
-      '</span></div></div></div>' +
+      // V57: top utility strip matches the owner-supplied Top Menu Bar SVG.
+      // Icons are extracted from that SVG; hyperlinks retain their existing destinations.
+      '<div class="topbar so-ref-utility-bar"><div class="so-ref-utility-bar__in">' +
+      '<div class="so-ref-utility-bar__shipping">Free Shipping on<br>Orders Above ₹' + sh.freeShipOver + '</div>' +
+      '<a class="so-ref-utility-bar__cell" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
+      '<a class="so-ref-utility-bar__cell" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
+      '<div class="so-ref-utility-bar__cell so-ref-utility-bar__language"><button class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
+      '<div class="so-ref-utility-bar__social">' +
+      '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
+      '<a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-instagram-owner.svg" alt=""></a>' +
+      '<a href="https://wa.me/' + sh.phoneHref.replace(/\D/g, '') + '" aria-label="WhatsApp" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-whatsapp-owner.svg" alt=""></a>' +
+      '</div></div></div>' +
 
       '<header class="masthead"><div class="container masthead__in">' +
       '<a class="brand" href="index.html">' +
@@ -983,10 +984,12 @@
       '<button type="button" class="so-mini-header__menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/header-menu.svg" alt=""></button>' +
       '<a href="index.html" class="so-mini-header__logo" aria-label="Shanmuki Organics home"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a>' +
       '<div class="so-mini-header__actions">' +
-      '<button type="button" class="so-mini-header__search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Search products"><img src="assets/img/reference-icons/header-search.svg" alt=""><span class="sr-only">Search</span></button>' +
       '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist"><img src="assets/img/reference-icons/header-heart.svg" alt=""><span class="sr-only">Wishlist</span><span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
       '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart"><img src="assets/img/reference-icons/header-bag.svg" alt=""><span class="sr-only">Cart</span><span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
       '</div></div>' +
+      // Collapsed search uses the owner's original MINI SVG below the mobile header.
+      // It opens the existing functional search form, which uses owner BIG bar styling.
+      '<div class="so-owner-search-launcher"><button type="button" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Expand product search"><img src="assets/img/reference-icons/search-mini-owner.svg" alt=""></button></div>' +
 
       '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
       '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/bottom-menu.svg" alt=""><span>Menu</span></button>' +
@@ -1015,8 +1018,8 @@
       '</div></nav>' +
 
       '<form class="searchbar" id="so-mobile-search" role="search" data-search>' +
-      '<span class="searchbar__field">' + ic('search') +
-      '<input type="search" name="q" placeholder="Search for rice, oils, millets, soaps…" autocomplete="off" aria-label="Search products"></span>' +
+      '<span class="searchbar__field"><img class="searchbar__owner-icon" src="assets/img/reference-icons/search-large-owner-icon.svg" alt="">' +
+      '<input type="search" name="q" placeholder="Type to Search" autocomplete="off" aria-label="Search products"></span>' +
       '<button class="searchbar__btn" type="submit">Search</button>' +
       '<div class="suggest" data-suggest></div></form>' +
 
@@ -1662,20 +1665,31 @@
       }
     });
     // SVG Search opens the existing searchbar (same autocomplete and submit).
-    const searchToggle = header.querySelector('[data-mobile-search-toggle]');
+    const searchToggles = Array.prototype.slice.call(header.querySelectorAll('[data-mobile-search-toggle]'));
     const searchInput = header.querySelector('.searchbar input[type="search"]');
-    if (searchToggle) searchToggle.addEventListener('click', function () {
-      const open = !header.classList.contains('so-mobile-search-open');
+    function setMobileSearch(open) {
       if (open && header.classList.contains('menu-open')) setOpen(false);
       header.classList.toggle('so-mobile-search-open', open);
-      searchToggle.setAttribute('aria-expanded', String(open));
-      searchToggle.setAttribute('aria-label', open ? 'Close product search' : 'Open product search');
+      searchToggles.forEach(function (trigger) {
+        trigger.setAttribute('aria-expanded', String(open));
+        trigger.setAttribute('aria-label', open ? 'Close product search' : 'Open product search');
+      });
       if (open && searchInput) searchInput.focus();
+    }
+    searchToggles.forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        const open = !header.classList.contains('so-mobile-search-open');
+        if (open && trigger.closest('.so-mobile-svg-nav') && window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        setMobileSearch(open);
+      });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && header.classList.contains('so-mobile-search-open')) {
-        header.classList.remove('so-mobile-search-open');
-        if (searchToggle) { searchToggle.setAttribute('aria-expanded', 'false'); searchToggle.focus(); }
+        setMobileSearch(false);
+        const searchToggle = searchToggles[0];
+        if (searchToggle) searchToggle.focus();
       }
     });
     if (closeButton) closeButton.addEventListener('click', function () { setOpen(false); });

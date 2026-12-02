@@ -1464,3 +1464,28 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
     line-height: .92;
   }
 }
+
+/* V57 - Card micro-adjustments only; data, hover-gallery and add-to-cart handlers unchanged. */
+@media (max-width:700px) {
+  /* Two-column quick view is a true green circle; single column retains its labelled pill. */
+  [data-plist]:not(.so-grid--one) .so-market-card__quick,
+  body[data-page="home"] .so-market-card__quick {
+    width:clamp(28px,10.5cqw,38px) !important;
+    height:clamp(28px,10.5cqw,38px) !important;
+    min-height:0 !important;
+    aspect-ratio:1/1; padding:0 !important; border-radius:50% !important;
+    background:#307323 !important;
+  }
+  [data-plist]:not(.so-grid--one) .so-market-card__quick > span,
+  body[data-page="home"] .so-market-card__quick > span { display:none !important; }
+  .so-market-card__add-label { gap:3px !important; line-height:1.14 !important; }
+  [data-plist]:not(.so-grid--one) .so-market-card__add,
+  body[data-page="home"] .so-market-card__add { font-size:clamp(10px,calc(3.55cqw + 3px),15px) !important; }
+}
+@container (max-width:190px) {
+  .so-market-card__add { font-size:9.2px !important; }
+}
+
+@media(max-width:700px) {
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label { gap:8px !important; }
+}
