@@ -25,18 +25,18 @@
   --gold-300: #f0c65a;
   --gold-100: #fbf0d3;
 
-  --cream-050: #fdfbf5;
-  --cream-100: #faf6ec;
-  --cream-200: #f5efdf;
-  --cream-300: #efe6d0;
+  --cream-050: #fafafa;
+  --cream-100: #f2f2f2;
+  --cream-200: #ebebeb;
+  --cream-300: #e2e2e2;
 
   --ink: #22302a;
   --ink-soft: #3f5045;
   --muted: #6f7d72;
   --muted-2: #92a096;
   --tamil: #4a7a52;
-  --line: #e7dfcb;
-  --line-2: #f0eade;
+  --line: #dddddd;
+  --line-2: #ebebeb;
   --red: #b5342a;
   --red-050: #fdf1ef;
   --blue: #2f6f9c;
@@ -5432,4 +5432,63 @@ html.lang-ta .pgrid .pcard.pcard--ref .pcard__nm { display: none; }
 }
 @media (min-width:701px) {
   .so-ref-utility-bar { display:none !important; }
+}
+
+
+/* V60 — style existing custom rupee glyph without changing price amounts or
+   surrounding typography; unicode ₹ remains when local owner font is absent. */
+html.shanmuki-rupee-ready .shanmuki-rupee-symbol {
+  display:inline;
+  font-family:'Shanmuki Rupee Local', 'Noto Sans', Arial, sans-serif !important;
+  font-style:normal; font-weight:400; font-size:.96em;
+  line-height:inherit; letter-spacing:0; vertical-align:baseline; color:inherit;
+  white-space:nowrap;
+}
+/* The historic 5%-gray palette applies to shared storefront backgrounds.
+   Hero artwork itself remains on clean white on desktop and mobile. */
+.hero.hero--slider { background:#fff !important; }
+@media (max-width:700px) {
+  body[data-page] { background:#f2f2f2 !important; }
+  body[data-page="home"] .hero.hero--slider,
+  body[data-page="home"] .hero__slide { background:#fff !important; }
+
+  /* Keep the colored bars stationary; roll the complete phone icon + number
+     together inside the maroon text window. Inset only the green row by 10px. */
+  .topbar.so-ref-utility-bar { background:#fff !important; }
+  .so-ref-utility-bar__in {
+    width:calc(100% - 20px) !important;
+    max-width:none !important;
+    margin:0 10px !important;
+    padding:0 !important;
+    grid-template-columns:23% 40% 13% 24% !important;
+  }
+  .so-ref-utility-bar__cell {
+    font-size:clamp(8px,2.18vw,11px) !important;
+    gap:3px !important;
+    padding:2px 1px !important;
+  }
+  .so-ref-utility-bar__cell > img {
+    width:clamp(18px,5.0vw,25px) !important;
+    height:clamp(19px,5.4vw,26px) !important;
+  }
+  .so-ref-utility-bar__wholesale > span { max-width:102px !important; }
+  .so-ref-utility-bar__language .lang-toggle { font-size:clamp(10px,3.15vw,14px) !important; }
+  .so-ref-utility-bar__social { gap:clamp(2px,.75vw,5px) !important; }
+  .so-ref-utility-bar__social a {
+    flex:0 1 24px !important; width:clamp(17px,4.8vw,24px) !important;
+    height:clamp(17px,4.8vw,24px) !important;
+  }
+  .so-ref-utility-bar__maroon-phone { justify-content:flex-start !important; gap:0 !important; }
+  .so-ref-utility-bar__phone-window { flex:1 1 auto !important; max-width:100% !important; width:100%; }
+  .so-ref-utility-bar__maroon-phone .so-ref-utility-bar__ticker-copy {
+    display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  }
+  .so-ref-utility-bar__maroon-phone .so-ref-utility-bar__ticker-copy img {
+    display:inline-block; width:16px; height:16px; flex:0 0 16px;
+    object-fit:contain;
+  }
+  .so-ref-utility-bar__rupee {
+    font-family:Arial, 'Nirmala UI', 'Noto Sans', sans-serif !important;
+    font-size:1em; font-weight:600;
+  }
 }

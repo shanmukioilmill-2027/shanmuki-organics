@@ -621,7 +621,7 @@
   function startSitewideRupeeReplacement() {
     if (window.__shanmukiRupeeObserverStarted) return;
     window.__shanmukiRupeeObserverStarted = true;
-    const excluded = 'script,style,noscript,textarea,select,option,svg,math,code,pre,[contenteditable],.shanmuki-rupee-symbol,.so-market-card__currency,.so-market-card__currency-local';
+    const excluded = 'script,style,noscript,textarea,select,option,svg,math,code,pre,[contenteditable],.shanmuki-rupee-symbol,.so-ref-utility-bar__rupee,.so-market-card__currency,.so-market-card__currency-local';
     const upgradeText = function (node) {
       if (!node || node.nodeType !== 3 || !node.nodeValue || node.nodeValue.indexOf('₹') < 0) return;
       const parent = node.parentElement;
@@ -969,10 +969,9 @@
       '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
       '</div></div>' +
       '<a class="so-ref-utility-bar__maroon-phone" href="tel:' + esc(sh.phoneHref) + '" aria-label="Call ' + esc(sh.phone) + '">' +
-      '<img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' +
       '<span class="so-ref-utility-bar__phone-window"><span class="so-ref-utility-bar__ticker-track">' +
-      '<span class="so-ref-utility-bar__ticker-copy">' + esc(sh.phone) + '</span>' +
-      '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true">' + esc(sh.phone) + '</span>' +
+      '<span class="so-ref-utility-bar__ticker-copy"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</span>' +
+      '<span class="so-ref-utility-bar__ticker-copy" aria-hidden="true"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</span>' +
       '</span></span></a></div>' +
       '<div class="so-ref-utility-bar__in">' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
