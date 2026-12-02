@@ -1982,8 +1982,33 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=74';
+    css.href = 'assets/css/mobile-v62.css?v=75';
     document.head.appendChild(css);
+  }
+
+  // V75: decorative mobile navigation selection; existing actions remain intact.
+  function setupMobileNavV75() {
+    const nav = document.querySelector('.so-mobile-svg-nav');
+    if (!nav || nav.dataset.v75Bound) return;
+    nav.dataset.v75Bound = 'true';
+    const hits = Array.from(nav.querySelectorAll('.so-mobile-svg-nav__hit'));
+    const mobile = window.matchMedia('(max-width:700px)');
+    function select(hit) {
+      if (!hit || !mobile.matches) return;
+      const i = hits.indexOf(hit);
+      if (i < 0) return;
+      const center = hit.offsetLeft + hit.offsetWidth / 2;
+      nav.style.setProperty('--so-v75-x', (center / nav.clientWidth * 100) + '%');
+      hits.forEach(function (item) { item.classList.toggle('so-v75-selected', item === hit); });
+      nav.classList.add('so-v75-active');
+    }
+    const page = document.body.dataset.page || '';
+    const route = /^(products|product|categories)$/.test(page) ? 'shop' : /^(account|account-settings|signin|signup)$/.test(page) ? 'account' : page === 'cart' ? 'cart' : '';
+    if (route) requestAnimationFrame(function () { select(nav.querySelector('.so-mobile-svg-nav__hit--' + route)); });
+    nav.addEventListener('click', function (event) {
+      select(event.target.closest('.so-mobile-svg-nav__hit'));
+    }, true);
+    window.addEventListener('resize', function () { select(nav.querySelector('.so-v75-selected')); });
   }
 
   function setupMobileCatalogGrid() {
@@ -2115,6 +2140,7 @@
           mount(active);
           setupMobileV62Home();
           setupMobileCatalogGrid();
+          setupMobileNavV75();
           wireGlobal();
           listenForWishAuth();
           $$('[data-carousel]').forEach(carousel);
