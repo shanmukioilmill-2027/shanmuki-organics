@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=75';
+    css.href = 'assets/css/mobile-v62.css?v=76';
     document.head.appendChild(css);
   }
 
@@ -2003,7 +2003,7 @@
       nav.classList.add('so-v75-active');
     }
     const page = document.body.dataset.page || '';
-    const route = /^(products|product|categories)$/.test(page) ? 'shop' : /^(account|account-settings|signin|signup)$/.test(page) ? 'account' : page === 'cart' ? 'cart' : '';
+    const route = /^(products|product|categories)$/.test(page) ? 'shop' : /^(account|account-settings|signin|signup)$/.test(page) ? 'account' : page === 'cart' ? 'cart' : 'menu';
     if (route) requestAnimationFrame(function () { select(nav.querySelector('.so-mobile-svg-nav__hit--' + route)); });
     nav.addEventListener('click', function (event) {
       select(event.target.closest('.so-mobile-svg-nav__hit'));

@@ -574,3 +574,40 @@
   .so-mobile-svg-nav, .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,
   .so-mobile-svg-nav .so-mobile-svg-nav__icon-slot { transition:none !important; }
 }
+
+
+/* V76 — mobile-only active-nav bubble refinement and top divider trim. */
+@media (max-width:700px) {
+  .masthead__in > .so-mobile-svg-nav,
+  .so-mobile-svg-nav {
+    padding-left:0 !important;
+    padding-right:0 !important;
+  }
+  .so-mobile-svg-nav.so-v75-active::after {
+    width:44px !important;
+    height:44px !important;
+    top:8px !important;
+    box-shadow:none !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected .so-mobile-svg-nav__icon-slot {
+    width:40px !important;
+    height:40px !important;
+    flex:0 0 40px !important;
+    padding:2px !important;
+    box-sizing:border-box !important;
+    border-radius:50% !important;
+    overflow:hidden !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected .so-mobile-svg-nav__icon-slot > img:not(.so-mobile-svg-nav__avatar) {
+    width:20px !important;
+    height:20px !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected .so-mobile-svg-nav__avatar:not([hidden]) {
+    width:36px !important;
+    height:36px !important;
+    border-radius:50% !important;
+    border:0 !important;
+    object-fit:cover !important;
+    background:#fff !important;
+  }
+}
