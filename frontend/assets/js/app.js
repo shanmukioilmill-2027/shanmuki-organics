@@ -1173,7 +1173,7 @@
       if (w) { e.preventDefault(); Wish.toggle(w.getAttribute('data-wish')); return; }
       const q = e.target.closest('[data-quick]');
       if (q) { e.preventDefault(); Modal.quick(q.getAttribute('data-quick')); return; }
-      if (e.target.closest('[data-open-cart]')) { e.preventDefault(); Drawer.open(); return; }
+      if (e.target.closest('[data-open-cart]')) { e.preventDefault(); if (window.matchMedia('(max-width:700px)').matches && e.target.closest('.so-mobile-svg-nav__hit--cart')) { if (document.body.dataset.page !== 'cart') location.href = 'cart.html'; } else Drawer.open(); return; }
       const lt = e.target.closest('[data-lang-toggle]');
       if (lt) {
         const current = read(K.lang, 'en');
@@ -1982,7 +1982,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=76';
+    css.href = 'assets/css/mobile-v62.css?v=77';
     document.head.appendChild(css);
   }
 
@@ -1994,7 +1994,7 @@
     const hits = Array.from(nav.querySelectorAll('.so-mobile-svg-nav__hit'));
     const mobile = window.matchMedia('(max-width:700px)');
     function select(hit) {
-      if (!hit || !mobile.matches) return;
+      if (!hit || !mobile.matches || !nav.clientWidth) return;
       const i = hits.indexOf(hit);
       if (i < 0) return;
       const center = hit.offsetLeft + hit.offsetWidth / 2;
@@ -2004,11 +2004,19 @@
     }
     const page = document.body.dataset.page || '';
     const route = /^(products|product|categories)$/.test(page) ? 'shop' : /^(account|account-settings|signin|signup)$/.test(page) ? 'account' : page === 'cart' ? 'cart' : 'menu';
-    if (route) requestAnimationFrame(function () { select(nav.querySelector('.so-mobile-svg-nav__hit--' + route)); });
+    let committed = nav.querySelector('.so-mobile-svg-nav__hit--' + route);
+    requestAnimationFrame(function () { select(committed); });
+    nav.addEventListener('pointerover', function (event) {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      const hit = event.target.closest('.so-mobile-svg-nav__hit');
+      if (hit) select(hit);
+    });
+    nav.addEventListener('pointerleave', function () { select(committed); });
     nav.addEventListener('click', function (event) {
-      select(event.target.closest('.so-mobile-svg-nav__hit'));
+      const hit = event.target.closest('.so-mobile-svg-nav__hit');
+      if (hit && mobile.matches) { committed = hit; select(hit); }
     }, true);
-    window.addEventListener('resize', function () { select(nav.querySelector('.so-v75-selected')); });
+    window.addEventListener('resize', function () { select(committed); });
   }
 
   function setupMobileCatalogGrid() {

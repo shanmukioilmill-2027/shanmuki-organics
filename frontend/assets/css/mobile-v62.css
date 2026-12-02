@@ -611,3 +611,31 @@
     background:#fff !important;
   }
 }
+
+/* V77: phone navigation only; keep all five icon centers aligned to bubble. */
+@media (max-width:700px) {
+  .so-mobile-svg-nav { background:#307323 !important; }
+  .so-mobile-svg-nav.so-v75-active { background:transparent !important; }
+  .so-mobile-svg-nav.so-v75-active::before { background:#307323 !important; }
+  .so-mobile-svg-nav.so-v75-active::after { background:#307323 !important; top:8px !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit { color:#fff !important; height:60px !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > .so-mobile-svg-nav__icon-slot {
+    position:absolute !important; top:10px !important; left:50% !important;
+    width:23px !important; height:23px !important;
+    transform:translate(-50%,0) !important;
+    transition:top .38s cubic-bezier(.22,.72,.24,1),width .38s,height .38s !important;
+  }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,
+  .so-mobile-svg-nav .so-mobile-svg-nav__icon-slot > img:not(.so-mobile-svg-nav__avatar) { filter:brightness(0) invert(1) !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > span:not(.so-mobile-svg-nav__icon-slot) { position:absolute; top:42px; left:0; width:100%; color:#fff !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected > img,
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected > .so-mobile-svg-nav__icon-slot { top:0 !important; transform:translate(-50%,-50%) !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected > .so-mobile-svg-nav__icon-slot { width:40px !important; height:40px !important; overflow:visible !important; padding:2px !important; display:grid !important; place-items:center !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected .so-mobile-svg-nav__avatar:not([hidden]) { width:40px !important; height:40px !important; }
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit.so-v75-selected .so-mobile-svg-nav__icon-slot > img:not(.so-mobile-svg-nav__avatar) { width:23px !important; height:23px !important; }
+  body[data-page="cart"] .masthead__in > .so-mobile-svg-nav { display:grid !important; }
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce) {
+  .so-mobile-svg-nav .so-mobile-svg-nav__hit > img,.so-mobile-svg-nav .so-mobile-svg-nav__hit > .so-mobile-svg-nav__icon-slot { transition:none !important; }
+}
