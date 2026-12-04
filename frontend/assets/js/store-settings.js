@@ -3,6 +3,7 @@
    No admin credentials or secret keys are used on the storefront. */
 (function () {
   'use strict';
+  if (window.StorefrontSettings) return;
   var defaults = {
     storeName: 'Shanmuki Organics',
     storeEmail: 'shanmukioilmill@gmail.com',
@@ -64,6 +65,7 @@
     return updated;
   }
   function syncDocument() {
+    apply(current);
     var root = document.body;
     if (!root) return;
     var parts = addressParts(current.address);
@@ -93,12 +95,13 @@
       }
       if (t !== next) node.nodeValue = next;
     }
+    var legacyDigits = previous.phone.map(function (p) { return p.replace(/\D/g, ''); });
     Array.prototype.forEach.call(root.querySelectorAll('a[href]'), function (a) {
       var href = a.getAttribute('href') || '';
-      if (/^tel:\+?91638004000[12]$/.test(href)) a.setAttribute('href', 'tel:' + phoneHref(current.storePhone));
+      if (/^tel:/i.test(href) && legacyDigits.indexOf(href.replace(/\D/g, '')) !== -1) a.setAttribute('href', 'tel:' + phoneHref(current.storePhone));
       if (/^mailto:(info@shanmugaorganics\.com|hello@shanmugaorganics\.in)$/i.test(href))
         a.setAttribute('href', 'mailto:' + current.storeEmail);
-      if (/^https:\/\/wa\.me\/91638004000[12]$/.test(href))
+      if (/^https:\/\/wa\.me\/\d+$/.test(href) && legacyDigits.indexOf(href.replace(/\D/g, '')) !== -1)
         a.setAttribute('href', 'https://wa.me/' + phoneHref(current.storePhone).replace(/\D/g, ''));
       if (/^https:\/\/www\.google\.com\/maps\/search\//.test(href) && /Dharapuram/i.test(href))
         a.setAttribute('href', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(current.address));
@@ -115,8 +118,8 @@
         freeShipMin: current.freeShipMin };
       if (Object.prototype.hasOwnProperty.call(values, field)) el.textContent = values[field];
     });
-    Array.prototype.forEach.call(document.querySelectorAll('meta[name="description"], img[alt]'), function (el) {
-      var attr = el.tagName.toLowerCase() === 'meta' ? 'content' : 'alt';
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="description"], img[alt], [aria-label]'), function (el) {
+      var attr = el.tagName.toLowerCase() === 'meta' ? 'content' : el.hasAttribute('aria-label') ? 'aria-label' : 'alt';
       var original = el.getAttribute(attr) || '';
       var updated = original;
       substitutions.forEach(function (item) { updated = replaceKnown(updated, item[0], item[1]); });

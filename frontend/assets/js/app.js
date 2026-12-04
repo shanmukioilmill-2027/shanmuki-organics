@@ -980,11 +980,11 @@
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__wholesale" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
       '<nav class="so-v84-desktop-nav" hidden style="display:none" aria-label="Desktop navigation">' +
-      '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home.svg" alt="">Home</a>' +
-      '<a href="products.html" class="so-v85-categories" aria-haspopup="true" aria-expanded="false" aria-controls="so-v85-category-menu"><img src="assets/img/desktop-v84/categories.svg" alt="">All Categories</a>' +
-      '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best.svg" alt="">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
-      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic">Shanmuki Organic<span class="so-v85-best-badge" aria-hidden="true">Best</span></a>' +
-      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track.svg" alt="">Track Order</a></nav>' +
+      '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home-filled-v87.svg" alt="">Home</a>' +
+      '<a href="products.html" class="so-v85-categories" aria-haspopup="true" aria-expanded="false" aria-controls="so-v85-category-menu"><img src="assets/img/desktop-v84/categories-filled-v87.svg" alt="">All Categories</a>' +
+      '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best-filled-v87.svg" alt="">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
+      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic">Shanmuki Organic<img class="so-v87-best-badge" src="assets/img/desktop-v84/organic-best-v87.svg" alt="Best"></a>' +
+      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track-filled-v87.svg" alt="">Track Order</a></nav>' +
       '<div class="so-ref-utility-bar__language"><button type="button" class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
       '<div class="so-ref-utility-bar__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
@@ -2085,7 +2085,7 @@
     css.id = 'so-mobile-v62-styles';
     css.rel = 'stylesheet';
     css.media = '(max-width: 700px)';
-    css.href = 'assets/css/mobile-v62.css?v=83';
+    css.href = 'assets/css/mobile-v62.css?v=86';
     document.head.appendChild(css);
   }
 

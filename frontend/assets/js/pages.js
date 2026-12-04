@@ -1579,6 +1579,7 @@
 
   /* ========================================================= dispatch ==== */
   A.ready(async function () {
+    if (window.StorefrontSettings) await window.StorefrontSettings.ready.catch(function () {});
     const page = document.body.getAttribute('data-page');
     // Wait for LIVE Supabase products/categories before creating cards, filters,
     // PDPs, and cart totals. Without this, browser-local catalog hides new items.
