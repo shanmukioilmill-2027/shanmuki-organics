@@ -366,11 +366,17 @@
   }
   .so-v84-desktop-nav .so-v84-organic > .so-v87-best-badge {
     width:calc(clamp(24px,1.85vw,36px) + 6px);
-    top:-8px;
+    top:0;
     transform:translateY(-50%);
   }
 
   .masthead__in .utilities, .masthead__in .auth-items {
     align-items:flex-start;
+  }
+}
+
+@media (min-width:701px) and (max-width:1700px) {
+  .so-v84-desktop-nav .so-v84-organic > .so-v87-best-badge {
+    top:1px;
   }
 }

@@ -1,9 +1,8 @@
 /* V95: mobile promo stacking, mobile hero controls, and desktop badge alignment tweaks. */
 
-/* Desktop: keep the owner badges slightly lower so they do not touch the menu line. */
+/* Desktop: keep the HOT badge slightly lower; the Best badge uses desktop-v84.css. */
 @media (min-width: 701px) {
-  .so-v84-desktop-nav .so-v84-best .so-v84-hot,
-  .so-v84-desktop-nav .so-v84-organic .so-v87-best-badge {
+  .so-v84-desktop-nav .so-v84-best .so-v84-hot {
     position: relative;
     top: 3px;
   }
