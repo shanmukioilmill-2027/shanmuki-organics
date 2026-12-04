@@ -1,12 +1,4 @@
-/* V95: mobile promo stacking, mobile hero controls, and desktop badge alignment tweaks. */
-
-/* Desktop: keep the HOT badge slightly lower; the Best badge uses desktop-v84.css. */
-@media (min-width: 701px) {
-  .so-v84-desktop-nav .so-v84-best .so-v84-hot {
-    position: relative;
-    top: 3px;
-  }
-}
+/* V95: mobile promo stacking and mobile hero controls. */
 
 /* Mobile: promo banners must appear one by one (single column), while still respecting
    however many banners are Active in Admin. */

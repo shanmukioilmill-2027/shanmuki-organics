@@ -1839,14 +1839,22 @@
     function renderCategories() {
       const tree = navCategoryTree(), seen = new Set();
       const cols = [[], [], []];
+      let submenuId = 0;
       function entry(c, depth) {
         const slug = String(c.slug);
         if (seen.has(slug)) return '';
         seen.add(slug);
         const kids = tree.children.get(slug) || [];
-        return '<div class="so-v85-cat-entry' + (kids.length ? ' so-v85-cat-parent' : '') + '"' +
-          (depth ? ' data-child="true"' : '') + '><a href="products.html?cat=' + encodeURIComponent(slug) + '">' +
-          navCategoryName(c) + '</a>' + (kids.length ? '<div class="so-v85-cat-children">' + kids.map(function(k){return entry(k,depth+1);}).join('') + '</div>' : '') + '</div>';
+        const url = 'products.html?cat=' + encodeURIComponent(slug);
+        if (!kids.length) return '<div class="so-v85-cat-entry"' + (depth ? ' data-child="true"' : '') +
+          '><a href="' + url + '">' + navCategoryName(c) + '</a></div>';
+        const id = 'so-v85-subcategories-' + (++submenuId);
+        return '<div class="so-v85-cat-entry so-v85-cat-parent"' + (depth ? ' data-child="true"' : '') + '>' +
+          '<button type="button" class="so-v85-cat-toggle" aria-expanded="false" aria-controls="' + id + '">' +
+          navCategoryName(c) + '<span class="so-v85-cat-chevron" aria-hidden="true">▾</span></button>' +
+          '<div class="so-v85-cat-children" id="' + id + '" hidden>' +
+          '<a class="so-v85-cat-view-all" href="' + url + '">View all ' + esc(c.name) + '</a>' +
+          kids.map(function(k){return entry(k,depth+1);}).join('') + '</div></div>';
       }
       const groups = tree.roots.concat(tree.all);
       groups.forEach(function(c) {
@@ -1857,6 +1865,14 @@
       panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong><a href="products.html">View All Products →</a></div>' +
         '<div class="so-v85-mega-grid">' + cols.map(function(col){return '<div class="so-v85-mega-col">'+col.join('')+'</div>';}).join('') + '</div>';
     }
+    panel.addEventListener('click', function (event) {
+      const toggle = event.target.closest('.so-v85-cat-toggle');
+      if (!desktop.matches || !toggle || !panel.contains(toggle)) return;
+      const children = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!children) return;
+      children.hidden = !children.hidden;
+      toggle.setAttribute('aria-expanded', String(!children.hidden));
+    });
     let closeTimer;
     function setOpen(open) {
       clearTimeout(closeTimer);
