@@ -800,6 +800,7 @@
     if (!window.matchMedia('(min-width:701px)').matches) return;
     const targets = [
       { grid: document.querySelector('body[data-page="home"] [data-rail="featured"]'), key: 'featured' },
+        { grid: document.querySelector('body[data-page="home"] [data-rail="bestseller"]'), key: 'bestseller' },
       { grid: document.querySelector('body[data-page="products"] [data-plist]'), key: 'catalog' }
     ];
     targets.forEach(function (target) {
@@ -830,7 +831,7 @@
         });
         try { sessionStorage.setItem('so-desktop-grid-' + target.key, String(columns)); } catch (error) {}
       };
-      let saved = target.key === 'featured' ? 4 : 3;
+      let saved = target.key === 'catalog' ? 3 : 4;
       try { saved = Number(sessionStorage.getItem('so-desktop-grid-' + target.key)) || saved; } catch (error) {}
       setColumns(saved >= 2 && saved <= 6 ? saved : 4);
       toolbar.addEventListener('click', function (event) {
