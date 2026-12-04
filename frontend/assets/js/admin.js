@@ -3951,14 +3951,14 @@
         (placement === 'hero' ? '<div class="banner-position-editor__shape" style="padding:12px;border:1px solid #cadcc8;border-radius:8px;margin:10px 0"><strong>Custom Hero SVG Shape</strong><p class="small muted">Upload a black filled silhouette on a transparent or white background. Separate shape for each preview device. Existing wave is used when no custom shape is set.</p><input type="file" id="bShapeFile" accept=".svg,image/svg+xml" class="field-input" aria-label="Upload custom SVG shape"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" id="bShapeRemove" class="btn-sm">Reset to default shape</button><span id="bShapeStatus" role="status" class="small muted"></span></div></div>' : '') +
         '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-placement="' + escHtml(placement) + '" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
         '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
-        '<p class="banner-position-editor__tip">Image fills the frame without stretching. Drag to adjust ' + (placement === 'sidebar' ? 'Up / Down' : 'Left / Right and Up / Down') + '. Desktop and mobile settings are separate.</p>' +
+        '<p class="banner-position-editor__tip">Image fills the frame without stretching. Drag to adjust ' + 'Left / Right and Up / Down' + '. Desktop and mobile settings are separate.</p>' +
         '<div class="banner-position-editor__fields">' +
         '<label>Display Mode<div class="banner-position-editor__mode">Full Width — No Stretch</div></label>' +
-        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="10" max="200" step="1" value="100">' + (placement === 'hero' ? '<span id="bAlignZoomHint" class="small muted">Desktop: 10–200%. 10% shows a wider zoom-out; 100% fills the frame and higher values zoom in.</span><input id="bAlignZoomNumber" type="number" min="10" max="200" step="1" value="100" aria-label="Desktop image zoom percentage" class="field-input" style="margin-top:6px">' : '') + '</label>' +
-        (placement !== 'sidebar' ? '<label class="banner-position-editor__field--span2">Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' : '') +
+        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="10" max="200" step="1" value="100">' + (placement === 'hero' ? '<span id="bAlignZoomHint" class="small muted">Desktop: 10–200%. 100% covers the frame; below 100% may show the background. Position never changes zoom.</span><input id="bAlignZoomNumber" type="number" min="10" max="200" step="1" value="100" aria-label="Desktop image zoom percentage" class="field-input" style="margin-top:6px">' : '') + '</label>' +
+        '<label class="banner-position-editor__field--span2">Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '<label class="banner-position-editor__field--span2">Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">' + (placement === 'sidebar' ? 'Desktop and mobile settings save separately.' : placement === 'hero' ? 'Desktop zoom is independent of alignment. Mobile Left / Right keeps its existing auto-zoom behavior. Drag both directions or use the sliders.' : 'Left / Right automatically sets 125% image size if needed to avoid empty edges. Drag both directions or use the sliders.') + ' Save to publish both desktop and mobile positions.</p>' +
+        '<p class="banner-position-editor__tip">' + 'Zoom and alignment are independent on both devices. Movement is limited to available space at the chosen zoom. Drag or use the sliders.' + ' Save to publish both desktop and mobile positions.</p>' +
         '</div>') +
       '</div>' +
       '</div>';
@@ -4035,7 +4035,7 @@
     function desktopHero() { return placement === 'hero' && device === 'desktop'; }
     var x = modal.querySelector('#bAlignX');
     var y = modal.querySelector('#bAlignY');
-    var canMoveX = stage.getAttribute('data-placement') !== 'sidebar';
+    var canMoveX = true;
     var tabs = modal.querySelectorAll('[data-banner-device]');
     var dragging = null;
     var shapeFile = modal.querySelector('#bShapeFile'), shapeStatus = modal.querySelector('#bShapeStatus');
@@ -4064,13 +4064,13 @@
         shapeStatus.textContent = v.shape ? 'Custom '+device+' shape selected' : 'Default '+device+' shape';
       }
       stage.setAttribute('data-device', device);
-      img.style.objectFit = 'cover';
-      img.style.objectPosition = '50% ' + (50 + v.y) + '%';
-      // The photo remains cover-fitted. Horizontal pan only uses the extra width from zoom;
-      // full content never slides out far enough to reveal blank side edges.
-      var panX = canMoveX ? v.x * (desktopHero() ? Math.abs(v.zoom - 1) : v.zoom - 1) : 0;
-      var panY = desktopHero() ? v.y : 0;
-      img.style.transform = desktopHero() ? 'translate(' + panX + '%,' + panY + '%) scale(' + v.zoom + ')' : 'translateX(' + panX + '%) scale(' + v.zoom + ')';
+      var geom = window.ShBannerGeometry;
+      stage.style.aspectRatio = String(geom.ratio(placement, device));
+      var g = geom.layout(img.naturalWidth, img.naturalHeight, placement, device, v);
+      if (g) {
+        geom.write(img, 'preview', g);
+        img.classList.add('v94-preview-image');
+      }
       zoom.min = desktopHero() ? '10' : '100';
       zoom.step = desktopHero() ? '1' : '5';
       zoom.value = String(Math.round(v.zoom * 100));
@@ -4100,7 +4100,6 @@
     if (x) x.addEventListener('input', function () {
       var v = settings[device];
       v.x = Number(x.value);
-      if (!(placement === 'hero' && device === 'desktop') && v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
       paint();
     });
     y.addEventListener('input', function () { settings[device].y = Number(y.value); paint(); });
@@ -4111,20 +4110,20 @@
       if (event.button !== 0 && event.pointerType === 'mouse') return;
       event.preventDefault();
       dragging = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY,
-        x: settings[device].x, y: settings[device].y, device: device };
+        x: settings[device].x, y: settings[device].y, device: device,
+        geometry: window.ShBannerGeometry.layout(img.naturalWidth, img.naturalHeight, placement, device, settings[device]) };
       stage.setPointerCapture(event.pointerId);
       stage.classList.add('is-dragging');
     });
     stage.addEventListener('pointermove', function (event) {
-      if (!dragging || dragging.id !== event.pointerId) return;
+      if (!dragging || dragging.id !== event.pointerId || dragging.device !== device || !dragging.geometry) return;
       var bounds = stage.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       var v = settings[dragging.device];
-      if (canMoveX) {
-        v.x = Math.max(-50, Math.min(50, Math.round(dragging.x + (event.clientX - dragging.clientX) / bounds.width * 100)));
-        if (!(placement === 'hero' && dragging.device === 'desktop') && v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
+      if (canMoveX && dragging.geometry.travelX > 0.0001) {
+        v.x = Math.max(-50, Math.min(50, Math.round(dragging.x + (event.clientX - dragging.clientX) / bounds.width / dragging.geometry.travelX * 100)));
       }
-      v.y = Math.max(-50, Math.min(50, Math.round(dragging.y + (event.clientY - dragging.clientY) / bounds.height * 100)));
+      if (dragging.geometry.travelY > 0.0001) v.y = Math.max(-50, Math.min(50, Math.round(dragging.y - (event.clientY - dragging.clientY) / bounds.height / dragging.geometry.travelY * 100)));
       paint();
     });
     function endDrag(event) {
@@ -4134,6 +4133,7 @@
     }
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
+    img.addEventListener('load', paint);
     paint();
   }
 

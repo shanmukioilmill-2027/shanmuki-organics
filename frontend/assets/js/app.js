@@ -1272,7 +1272,7 @@
       stopBelowAutoplay();
       if (belowCount > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         belowTimer = setInterval(function () {
-          if (!belowHover && !document.hidden) moveBelow(1);
+          if (!document.hidden) moveBelow(1);
         }, belowDelay);
       }
     }
@@ -1304,6 +1304,9 @@
         '--banner-zoom-mobile:' + m.zoom + ';--banner-y-mobile:' + m.y + '%;' +
         '--banner-pan-x-mobile:' + (m.x * (m.zoom - 1)) + '%;';
     }
+    function bindBannerImage(img, b) {
+      window.ShBannerGeometry.bind(img, b.position, bannerDisplayView(b, 'desktop'), bannerDisplayView(b, 'mobile'));
+    }
     function renderBelowFeatured(banners) {
       if (!sidebarZone || !belowTrack || !belowDots) return;
       var signature = banners.map(function (b) {
@@ -1321,8 +1324,9 @@
         return '<a class="below-featured-slider__slide" href="' + esc(bannerHref(b.link)) +
           '" aria-label="' + esc(b.title || 'View collection') + '">' +
           '<img src="' + esc(b.image) + '" alt="' + esc(b.title || '') +
-          '" style="' + bannerImageStyle(b) + '" loading="' + (index ? 'lazy' : 'eager') + '"></a>';
+          '" style="' + bannerImageStyle(b) + '" loading="eager"></a>';
       }).join('');
+      Array.prototype.forEach.call(belowTrack.querySelectorAll('img'), function (img, index) { bindBannerImage(img, banners[index]); });
       belowDots.innerHTML = banners.map(function (b, index) {
         return '<button type="button" class="below-featured-slider__dot' + (index === 0 ? ' is-active' : '') +
           '" data-below-dot="' + index + '" aria-label="Show banner ' + (index + 1) +
@@ -1373,7 +1377,7 @@
       var track = root.querySelector('.hero__track');
       var dotsWrap = root.querySelector('[data-hero-dots]');
       var signature = JSON.stringify(hero.map(function(b){return [b.slug,b.title,b.link,b.image,b.order,b.image_settings];}));
-      var rebuildHero = !desktopHeroMedia.matches || signature !== heroSignature;
+      var rebuildHero = signature !== heroSignature;
       if (track && dotsWrap && rebuildHero) {
         heroSignature = signature;
         track.innerHTML = '';
@@ -1394,6 +1398,7 @@
           if (bg) {
             bg.src = b.image; bg.alt = b.title || ''; bg.loading = index === 0 ? 'eager' : 'lazy';
             bg.setAttribute('style', bannerImageStyle(b));
+            bindBannerImage(bg, b);
             // Keep the SVG mask fixed while Admin's image zoom and offsets
             // operate on the photo inside. Desktop layout is unchanged.
             if (!bg.parentElement.classList.contains('hero__artwork')) {
@@ -1442,6 +1447,7 @@
 
       if (promoGrid) {
         var promos = active.filter(function (b) { return b.position === 'promo'; });
+        promoGrid.classList.add('v94-live-promos');
         promoGrid.style.setProperty('--promo-columns', String(Math.max(1, Math.min(3, promos.length))));
         promoGrid.innerHTML = promos.map(function (b, index) {
           var colors = ['promo--dark', 'promo--cream', 'promo--light'];
@@ -1450,6 +1456,7 @@
             '<img class="admin-banner-promo__image" src="' + esc(b.image) + '" alt="' + esc(b.title) + '" style="' + bannerImageStyle(b) + '" loading="lazy">' +
             '<span class="admin-banner-promo__shade"></span><span class="admin-banner-promo__title">' + esc(b.title) + '</span></a>';
         }).join('');
+        Array.prototype.forEach.call(promoGrid.querySelectorAll('.admin-banner-promo__image'), function (img, index) { bindBannerImage(img, promos[index]); });
         if (promoSection) { promoSection.style.display = promos.length ? '' : 'none'; promoSection.style.visibility = 'visible'; }
       }
       renderBelowFeatured(active.filter(function (b) { return b.position === 'sidebar'; }));
