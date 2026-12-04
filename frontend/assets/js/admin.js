@@ -3828,6 +3828,48 @@
   /* ============================================================ BANNERS */
   // The storefront and editor use the same X/Y (image-width/image-height %),
   // zoom and object-fit values. Each viewport has its own saved adjustment.
+  // V91: only a rasterized PNG silhouette is stored; SVG never enters the DOM.
+  function bannerShapeURL(value) {
+    return typeof value === 'string' && value.length <= 1600 && /^https:\/\/[^\s"'()\\<>]+\.png$/i.test(value) ? value : '';
+  }
+  function bannerShapeSource(value) {
+    return bannerShapeURL(value) || (typeof value === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value) && value.length <= 7000000 ? value : '');
+  }
+  async function rasterizeHeroShape(file) {
+    if (!file || !/\.svg$/i.test(file.name) || file.size > 1024 * 1024) throw new Error('Choose an SVG file up to 1 MB.');
+    var text = await file.text();
+    if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(text)) throw new Error('SVG external resources are not supported.');
+    var doc = new DOMParser().parseFromString(text, 'image/svg+xml'), svg = doc.documentElement;
+    if (svg.localName !== 'svg' || svg.namespaceURI !== 'http://www.w3.org/2000/svg' || doc.querySelector('parsererror')) throw new Error('Invalid SVG file.');
+    // Image context blocks scripts and external loads. Reject active content as well.
+    var allowed = /^(svg|g|path|rect|circle|ellipse|polygon|polyline|line|defs|clipPath|mask|use|symbol|linearGradient|radialGradient|stop|pattern|style|title|desc|metadata)$/;
+    Array.from(svg.querySelectorAll('*')).concat(svg).forEach(function(el) {
+      if (!allowed.test(el.localName)) throw new Error('Export the silhouette as vector paths (no embedded images, text or active content).');
+      Array.from(el.attributes).forEach(function(a) {
+        if (/^on/i.test(a.localName) || (a.localName === 'href' && !/^#[\w.:-]+$/.test(a.value))) throw new Error('External SVG links or events are not supported.');
+      });
+    });
+    if (/@import/i.test(text) || Array.from(text.matchAll(/url\(([^)]*)\)/gi)).some(function(m){return !/^#[\w.:-]+$/.test(m[1].trim().replace(/^['"]|['"]$/g,''));})) throw new Error('External SVG resources are not supported.');
+    var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    var w = vb.length === 4 ? vb[2] : parseFloat(svg.getAttribute('width'));
+    var h = vb.length === 4 ? vb[3] : parseFloat(svg.getAttribute('height'));
+    if (!(w > 0 && h > 0 && Number.isFinite(w) && Number.isFinite(h)) || w/h > 20 || h/w > 20) throw new Error('SVG requires a valid viewBox or width and height (aspect ratio up to 20:1).');
+    if (vb.length !== 4) svg.setAttribute('viewBox', '0 0 '+w+' '+h);
+    var scale = 2048 / Math.max(w,h), width = Math.max(1,Math.round(w*scale)), height = Math.max(1,Math.round(h*scale));
+    svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
+    var blob = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml'}));
+    try {
+      var image = new Image();
+      await new Promise(function(resolve,reject){image.onload=resolve;image.onerror=function(){reject(new Error('SVG could not be rendered.'));};image.src=blob;});
+      var canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      var ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,width,height);
+      var pixels=ctx.getImageData(0,0,width,height), d=pixels.data, hasInk=false;
+      for(var i=0;i<d.length;i+=4){var darkness=1-(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;d[i+3]=Math.round(d[i+3]*darkness);d[i]=d[i+1]=d[i+2]=0;if(d[i+3]>10)hasInk=true;}
+      if(!hasInk)throw new Error('No black silhouette found. Use a black filled shape on a transparent or white background.');
+      ctx.putImageData(pixels,0,0);
+      var result=canvas.toDataURL('image/png');if(result.length>7000000)throw new Error('Shape is too complex. Simplify the SVG.');return result;
+    } finally { URL.revokeObjectURL(blob); }
+  }
   function bannerImageView(value) {
     value = value && typeof value === 'object' ? value : {};
     function bounded(v, fallback, min, max) {
@@ -3838,7 +3880,8 @@
       fit: 'cover',
       zoom: bounded(value.zoom, 1, 1, 2),
       x: bounded(value.x, 0, -50, 50),
-      y: bounded(value.y, 0, -50, 50)
+      y: bounded(value.y, 0, -50, 50),
+      shape: bannerShapeSource(value.shape)
     };
   }
   function bannerImageSettings(raw) {
@@ -3905,6 +3948,7 @@
         '<div class="banner-position-editor__tabs" role="tablist" aria-label="Banner preview device">' +
         '<button type="button" class="is-active" data-banner-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
         '<button type="button" data-banner-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
+        (placement === 'hero' ? '<div class="banner-position-editor__shape" style="padding:12px;border:1px solid #cadcc8;border-radius:8px;margin:10px 0"><strong>Custom Hero SVG Shape</strong><p class="small muted">Upload a black filled silhouette on a transparent or white background. Separate shape for each preview device. Existing wave is used when no custom shape is set.</p><input type="file" id="bShapeFile" accept=".svg,image/svg+xml" class="field-input" aria-label="Upload custom SVG shape"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" id="bShapeRemove" class="btn-sm">Reset to default shape</button><span id="bShapeStatus" role="status" class="small muted"></span></div></div>' : '') +
         '<div class="banner-position-editor__stage-wrap"><div id="bAlignStage" class="banner-position-editor__stage" data-placement="' + escHtml(placement) + '" data-device="desktop" aria-label="Drag to move the banner image" tabindex="0">' +
         '<img id="bAlignImage" src="' + escHtml(b.image || '') + '" alt="Live banner crop preview" draggable="false"></div></div>' +
         '<p class="banner-position-editor__tip">Image fills the frame without stretching. Drag to adjust ' + (placement === 'sidebar' ? 'Up / Down' : 'Left / Right and Up / Down') + '. Desktop and mobile settings are separate.</p>' +
@@ -3990,15 +4034,40 @@
     var canMoveX = stage.getAttribute('data-placement') !== 'sidebar';
     var tabs = modal.querySelectorAll('[data-banner-device]');
     var dragging = null;
+    var shapeFile = modal.querySelector('#bShapeFile'), shapeStatus = modal.querySelector('#bShapeStatus');
+    var shapeRemove = modal.querySelector('#bShapeRemove');
+    if (shapeFile) {
+      shapeFile.addEventListener('change', async function () {
+        var file=shapeFile.files[0]; if(!file || modal._shapeBusy)return;
+        var target=device; modal._shapeBusy=true;shapeFile.disabled=true;shapeRemove.disabled=true;
+        try { settings[target].shape=await rasterizeHeroShape(file);paint(); }
+        catch(err){toast(err.message || 'Shape upload failed', 'error');}
+        finally{modal._shapeBusy=false;shapeFile.disabled=false;shapeRemove.disabled=false;shapeFile.value='';paint();}
+      });
+      shapeRemove.addEventListener('click',function(){if(!modal._shapeBusy){settings[device].shape='';paint();}});
+    }
     function paint() {
       var v = settings[device];
+      if (shapeFile) {
+        var defaultShape = device === 'desktop' ? 'assets/img/desktop-v84/wave.svg' : 'assets/img/reference-icons/hero-mobile-exact-shape.svg';
+        stage.style.maskImage = 'url("'+(v.shape || defaultShape)+'")';
+        stage.style.webkitMaskImage = stage.style.maskImage;
+        stage.style.maskSize = stage.style.webkitMaskSize = v.shape ? 'contain' : '100% 100%';
+        stage.style.aspectRatio = device === 'desktop' ? '100 / 37.71' : '100 / 84.615';
+        stage.style.borderRadius = '0';
+        stage.style.maskPosition = stage.style.webkitMaskPosition = 'center';
+        stage.style.maskRepeat = stage.style.webkitMaskRepeat = 'no-repeat';
+        shapeStatus.textContent = v.shape ? 'Custom '+device+' shape selected' : 'Default '+device+' shape';
+      }
       stage.setAttribute('data-device', device);
       img.style.objectFit = 'cover';
       img.style.objectPosition = '50% ' + (50 + v.y) + '%';
       // The photo remains cover-fitted. Horizontal pan only uses the extra width from zoom;
       // full content never slides out far enough to reveal blank side edges.
       var panX = canMoveX ? v.x * (v.zoom - 1) : 0;
-      img.style.transform = 'translateX(' + panX + '%) scale(' + v.zoom + ')';
+      var displayZoom = v.zoom;
+      if (shapeFile && device === 'desktop') { panX *= .5; displayZoom = 1 + (v.zoom - 1) * .5; }
+      img.style.transform = 'translateX(' + panX + '%) scale(' + displayZoom + ')';
       zoom.value = String(Math.round(v.zoom * 100));
       if (x) x.value = String(v.x);
       y.value = String(v.y);
@@ -4023,7 +4092,7 @@
     });
     y.addEventListener('input', function () { settings[device].y = Number(y.value); paint(); });
     modal.querySelector('#bAlignReset').addEventListener('click', function () {
-      settings[device] = bannerImageView(null); paint();
+      var shape=settings[device].shape; settings[device] = bannerImageView(null); settings[device].shape=shape; paint();
     });
     stage.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
@@ -4056,6 +4125,7 @@
   }
 
   function readBannerForm(modal) {
+    if (modal._shapeBusy) { toast('Shape is still being processed.', 'warn'); return null; }
     var title = modal.querySelector('#bTitle').value.trim();
     var image = modal.querySelector('#bImg').value;
     if (!title) { toast('Banner title is required', 'error'); return null; }
@@ -4103,12 +4173,19 @@
     if (button) { button.disabled = true; button.textContent = 'Saving…'; }
     // Refuse legacy writes BEFORE uploading or changing any banner.
     bannerApi('list').then(function (result) {
-      if (result.backendVersion !== 'v66-banner-reviews') {
-        throw new Error('Backend update required: deploy the V66 demo-payment-kit Edge Function in Supabase. No banner changes were sent.');
+      if (result.backendVersion !== 'v66-banner-reviews' || result.heroShapeSupport !== true) {
+        throw new Error('Backend update required: deploy the V91 demo-payment-kit Edge Function in Supabase. No banner changes were sent.');
       }
       return bannerUploadIfNeeded(banner.image);
     }).then(function (url) {
       banner.image = url;
+      return Promise.all(['desktop','mobile'].map(async function(device){
+        var view=banner.image_settings[device];
+        if (banner.position !== 'hero') { view.shape=''; return; }
+        if (view.shape && /^data:image\/png;base64,/.test(view.shape)) view.shape=await bannerUploadIfNeeded(view.shape);
+        if (view.shape && !bannerShapeURL(view.shape)) throw new Error('Invalid shape upload URL.');
+      }));
+    }).then(function () {
       return bannerApi('upsert', { banner: {
         slug: banner.id, title: banner.title, link: banner.link, image: banner.image,
         position: banner.position, order: banner.order, active: banner.active,

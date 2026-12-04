@@ -215,7 +215,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
           return reply({ error: 'Banner image_settings column is unavailable. Apply V65 banner SQL migration.',
             code: error.code || 'UNKNOWN' }, 503, cors);
         }
-        return reply({ banners: data || [], backendVersion: BACKEND_VERSION }, 200, cors);
+        return reply({ banners: data || [], backendVersion: BACKEND_VERSION, heroShapeSupport: true }, 200, cors);
       };
       if (body.action === 'list') return await list();
       const validSlug = (v: unknown) => typeof v === 'string' && /^b[a-z0-9-]{1,48}$/i.test(v);
@@ -235,7 +235,14 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         if (v.fit !== undefined && v.fit !== 'cover') return null;
         if (![zoom,x,y].every(Number.isFinite) || zoom < 1 || zoom > 2 ||
             x < -50 || x > 50 || y < -50 || y > 50) return null;
-        return { fit: 'cover', zoom, x, y };
+        const shape = v.shape === undefined ? '' : v.shape;
+        // Only PNG objects in this project's existing public image bucket.
+        if (typeof shape !== 'string' || shape.length > 1600) return null;
+        if (shape) {
+          const prefix = client.storage.from('shanmuga-variant-photos').getPublicUrl('shape-marker.png').data.publicUrl.replace(/shape-marker\.png$/, '');
+          if (!shape.startsWith(prefix) || !/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.png$/i.test(shape.slice(prefix.length))) return null;
+        }
+        return { fit: 'cover', zoom, x, y, shape };
       };
       const cleanImageSettings = (raw: unknown) => {
         if (raw !== null && raw !== undefined &&
@@ -255,7 +262,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         if (!validSlug(slug) || !title || title.length > 120 || /[<>]/.test(title) ||
             !validImage(b.image) || !validLink(b.link) || !['hero', 'promo', 'sidebar'].includes(position) ||
             !Number.isInteger(order) || order < 1 || order > 100 ||
-            typeof b.active !== 'boolean' || !settings) return null;
+            typeof b.active !== 'boolean' || !settings || (position !== 'hero' && (settings.desktop.shape || settings.mobile.shape))) return null;
         return { slug, title, link: b.link || '', image: b.image, position, order,
           active: b.active, image_settings: settings, updated_at: new Date().toISOString() };
       };

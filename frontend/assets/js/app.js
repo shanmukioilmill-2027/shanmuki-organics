@@ -1396,6 +1396,16 @@
               bg.parentNode.insertBefore(artwork, bg);
               artwork.appendChild(bg);
             }
+            // V91: independently saved PNG masks, never raw uploaded SVG markup.
+            var artworkNode = bg.parentElement;
+            ['desktop','mobile'].forEach(function(device){
+              var view=b.image_settings && b.image_settings[device];
+              var shape=view && view.shape;
+              if(typeof shape==='string' && shape.length<=1600 && /^https:\/\/[^\s"'()\\<>]+\.png$/i.test(shape)) {
+                artworkNode.style.setProperty('--so-v91-shape-'+device, 'url("'+shape+'")');
+                artworkNode.classList.add('so-v91-shape-'+device);
+              }
+            });
           }
           var title = slide.querySelector('.hero__title');
           if (title) {
