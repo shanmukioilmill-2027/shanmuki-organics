@@ -979,12 +979,12 @@
       '<div class="so-ref-utility-bar__in">' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__wholesale" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
-      '<nav class="so-v84-desktop-nav" hidden aria-label="Desktop navigation">' +
+      '<nav class="so-v84-desktop-nav" hidden style="display:none" aria-label="Desktop navigation">' +
       '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home.svg" alt="">Home</a>' +
-      '<a href="categories.html"><img src="assets/img/desktop-v84/categories.svg" alt="">All Categories</a>' +
+      '<a href="products.html" class="so-v85-categories" aria-haspopup="true" aria-expanded="false" aria-controls="so-v85-category-menu"><img src="assets/img/desktop-v84/categories.svg" alt="">All Categories</a>' +
       '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best.svg" alt="">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
-      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic"><img src="assets/img/desktop-v84/organic.svg" alt="Shanmuki Organic"></a>' +
-      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track.svg" alt="">Trsck Order</a></nav>' +
+      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic">Shanmuki Organic<span class="so-v85-best-badge" aria-hidden="true">Best</span></a>' +
+      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track.svg" alt="">Track Order</a></nav>' +
       '<div class="so-ref-utility-bar__language"><button type="button" class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
       '<div class="so-ref-utility-bar__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
@@ -1792,6 +1792,87 @@
     }
   }
 
+  // V85: desktop-only header; reuse the public catalog, not admin data or credentials.
+  function setupDesktopV85() {
+    const nav = document.querySelector('.so-v84-desktop-nav');
+    if (!nav || nav.dataset.v85Bound) return;
+    nav.dataset.v85Bound = '1';
+    const desktop = window.matchMedia('(min-width:701px)');
+    const bar = nav.closest('.topbar');
+    const trigger = nav.querySelector('.so-v85-categories');
+    const panel = document.createElement('div');
+    panel.id = 'so-v85-category-menu'; panel.className = 'so-v85-mega'; panel.hidden = true;
+    panel.setAttribute('aria-label', 'Shop by Category');
+    bar.appendChild(panel);
+    function renderCategories() {
+      const tree = navCategoryTree(), seen = new Set();
+      const cols = [[], [], []];
+      function entry(c, depth) {
+        const slug = String(c.slug);
+        if (seen.has(slug)) return '';
+        seen.add(slug);
+        const kids = tree.children.get(slug) || [];
+        return '<div class="so-v85-cat-entry' + (kids.length ? ' so-v85-cat-parent' : '') + '"' +
+          (depth ? ' data-child="true"' : '') + '><a href="products.html?cat=' + encodeURIComponent(slug) + '">' +
+          navCategoryName(c) + '</a>' + (kids.length ? '<div class="so-v85-cat-children">' + kids.map(function(k){return entry(k,depth+1);}).join('') + '</div>' : '') + '</div>';
+      }
+      const groups = tree.roots.concat(tree.all);
+      groups.forEach(function(c) {
+        if (seen.has(String(c.slug))) return;
+        const item = entry(c,0);
+        if (item) { const col = cols.reduce(function(a,b){return a.length <= b.length ? a : b;}); col.push(item); }
+      });
+      panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong><a href="products.html">View All Products →</a></div>' +
+        '<div class="so-v85-mega-grid">' + cols.map(function(col){return '<div class="so-v85-mega-col">'+col.join('')+'</div>';}).join('') + '</div>';
+    }
+    let closeTimer;
+    function setOpen(open) {
+      clearTimeout(closeTimer);
+      panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open));
+    }
+    function scheduleClose(){clearTimeout(closeTimer);closeTimer=setTimeout(function(){if (!panel.contains(document.activeElement) && document.activeElement !== trigger) setOpen(false);},180);}
+    trigger.addEventListener('mouseenter',function(){if(desktop.matches)setOpen(true);});
+    trigger.addEventListener('mouseleave',scheduleClose);
+    trigger.addEventListener('focus',function(){if(desktop.matches)setOpen(true);});
+    trigger.addEventListener('blur',scheduleClose);
+    trigger.addEventListener('keydown',function(e){if(desktop.matches && e.key==='ArrowDown'){e.preventDefault();setOpen(true);const link=panel.querySelector('a');if(link)link.focus();}});
+    panel.addEventListener('mouseenter',function(){clearTimeout(closeTimer);});
+    panel.addEventListener('mouseleave',scheduleClose);
+    panel.addEventListener('focusout',scheduleClose);
+    document.addEventListener('pointerdown',function(e){if(!panel.hidden && !panel.contains(e.target) && !trigger.contains(e.target))setOpen(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape' && !panel.hidden){setOpen(false);trigger.focus();setOpen(false);}});
+    const page=document.body.dataset.page || '';
+    const tag=new URLSearchParams(location.search).get('tag');
+    const active=page==='home'?'.so-v84-home':page==='about'?'.so-v84-organic':page==='track'?'a[href="track-order.html"]':page==='products'&&tag==='bestseller'?'.so-v84-best':/^(products|categories|product)$/.test(page)?'.so-v85-categories':null;
+    if(active){const link=nav.querySelector(active);if(link){link.classList.add('so-v85-current');link.setAttribute('aria-current','page');}}
+    // A separate repeating rail means mobile markup, spacing and animation remain unchanged.
+    const win=bar.querySelector('.so-ref-utility-bar__maroon-window');
+    const original=win && win.querySelector('.so-ref-utility-bar__maroon-rail');
+    let rail;
+    function ticker(){
+      if(!desktop.matches){setOpen(false);return;}
+      if(!original)return;
+      if(!rail){rail=document.createElement('div');rail.className='so-v85-ticker';rail.hidden=true;win.appendChild(rail);}
+      const source=original.querySelector('.so-ref-utility-bar__maroon-group');
+      if(!source)return;
+      const group=document.createElement('div');group.className='so-v85-ticker-sequence';
+      function copy(){const item=source.cloneNode(true);item.classList.add('so-v85-ticker-item');return item;}
+      group.appendChild(copy());rail.replaceChildren(group);
+      const width=group.getBoundingClientRect().width;
+      if(!width)return;
+      const count=Math.max(2,Math.ceil(win.clientWidth/width)+1);
+      for(let i=1;i<count;i++){const item=copy();item.setAttribute('aria-hidden','true');item.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;});group.appendChild(item);}
+      const repeat=group.cloneNode(true);repeat.setAttribute('aria-hidden','true');repeat.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;});rail.appendChild(repeat);
+      rail.style.setProperty('--so-v85-duration',Math.max(1,group.getBoundingClientRect().width/65)+'s');
+      win.classList.add('so-v85-ticker-ready');
+    }
+    renderCategories();
+    if(desktop.matches){ticker();if(typeof SITE.loadCatalog==='function')SITE.loadCatalog().then(renderCategories).catch(function(){});}
+    let resizeTimer;window.addEventListener('resize',function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(ticker,100);});
+    desktop.addEventListener('change',function(e){if(e.matches && typeof SITE.loadCatalog==='function')SITE.loadCatalog().then(renderCategories).catch(function(){});ticker();});
+    if(document.fonts && document.fonts.ready)document.fonts.ready.then(function(){if(desktop.matches)ticker();});
+  }
+
   function mount(active) {
     /* Each step is isolated so one failing feature (e.g. search, cart,
        auth) can never kill the rest of the page — most importantly the
@@ -1807,6 +1888,7 @@
       const f = $('[data-shell="footer"]');
       if (f) f.innerHTML = footerHTML();
     });
+    safe('desktop V85', setupDesktopV85);
     safe('mobile menu', wireMobileMenu);
     safe('search', function () { $$('[data-search]').forEach(wireSearch); });
     safe('desktop search V84', function () {
