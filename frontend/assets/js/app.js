@@ -979,6 +979,12 @@
       '<div class="so-ref-utility-bar__in">' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__wholesale" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
+      '<nav class="so-v84-desktop-nav" hidden aria-label="Desktop navigation">' +
+      '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home.svg" alt="">Home</a>' +
+      '<a href="categories.html"><img src="assets/img/desktop-v84/categories.svg" alt="">All Categories</a>' +
+      '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best.svg" alt="">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
+      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic"><img src="assets/img/desktop-v84/organic.svg" alt="Shanmuki Organic"></a>' +
+      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track.svg" alt="">Trsck Order</a></nav>' +
       '<div class="so-ref-utility-bar__language"><button type="button" class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
       '<div class="so-ref-utility-bar__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
@@ -1038,6 +1044,7 @@
       '<button class="searchbar__btn" type="submit">Search</button>' +
       '<div class="suggest" data-suggest></div></form>' +
 
+      '<button class="so-v84-desktop-search" hidden type="button" aria-label="Open product search" aria-expanded="false" aria-controls="so-mobile-search"><img src="assets/img/desktop-v84/search.svg" alt=""></button>' +
       '<div class="utilities">' +
       '<a class="util" href="store-locator.html"><span class="util__ic">' + ic('pin') + '</span>' +
       '<span class="util__tx"><b>Store Locator</b><span class="ta">அங்காடி உள்ளது</span></span></a>' +
@@ -1802,6 +1809,20 @@
     });
     safe('mobile menu', wireMobileMenu);
     safe('search', function () { $$('[data-search]').forEach(wireSearch); });
+    safe('desktop search V84', function () {
+      const button = document.querySelector('.so-v84-desktop-search');
+      const form = document.querySelector('.masthead__in > .searchbar');
+      if (!button || !form) return;
+      const header = button.closest('.masthead');
+      function toggle(open) {
+        header.classList.toggle('so-v84-search-open', open);
+        button.setAttribute('aria-expanded', String(open));
+        if (open) form.querySelector('input').focus();
+      }
+      button.addEventListener('click', function () { if (window.matchMedia('(min-width:701px)').matches) toggle(!header.classList.contains('so-v84-search-open')); });
+      form.addEventListener('keydown', function (event) { if (event.key === 'Escape' && window.matchMedia('(min-width:701px)').matches) { toggle(false); button.focus(); } });
+    });
+
     safe('lang', applyLang);
     safe('cart', function () { Cart.sync(); });
     safe('wish', function () { Wish.sync(); });
