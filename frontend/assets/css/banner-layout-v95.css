@@ -1,0 +1,60 @@
+/* V95: mobile promo stacking, mobile hero controls, and desktop badge alignment tweaks. */
+
+/* Desktop: keep the owner badges slightly lower so they do not touch the menu line. */
+@media (min-width: 701px) {
+  .so-v84-desktop-nav .so-v84-best .so-v84-hot,
+  .so-v84-desktop-nav .so-v84-organic .so-v87-best-badge {
+    position: relative;
+    top: 3px;
+  }
+}
+
+/* Mobile: promo banners must appear one by one (single column), while still respecting
+   however many banners are Active in Admin. */
+@media (max-width: 700px) {
+  body[data-page="home"] .container.promos.v94-live-promos {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  body[data-page="home"] .v94-live-promos .admin-banner-promo {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    aspect-ratio: 2.3 / 1 !important;
+  }
+
+  /* Show mobile hero arrows and dots like desktop. */
+  body[data-page="home"] #heroSlider .hero__arrow {
+    display: grid !important;
+    place-items: center !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 6 !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  body[data-page="home"] #heroSlider .hero__arrow--prev {
+    left: 12px !important;
+  }
+
+  body[data-page="home"] #heroSlider .hero__arrow--next {
+    right: 12px !important;
+  }
+
+  body[data-page="home"] #heroSlider .hero__dots {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 6 !important;
+  }
+
+  body[data-page="home"] #heroSlider .hero__dot {
+    display: inline-block !important;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+  }
+}
