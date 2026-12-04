@@ -3870,7 +3870,7 @@
       var result=canvas.toDataURL('image/png');if(result.length>7000000)throw new Error('Shape is too complex. Simplify the SVG.');return result;
     } finally { URL.revokeObjectURL(blob); }
   }
-  function bannerImageView(value) {
+  function bannerImageView(value, allowZoomOut) {
     value = value && typeof value === 'object' ? value : {};
     function bounded(v, fallback, min, max) {
       var n = typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
@@ -3878,15 +3878,15 @@
     }
     return {
       fit: 'cover',
-      zoom: bounded(value.zoom, 1, 1, 2),
+      zoom: bounded(value.zoom, 1, allowZoomOut ? .5 : 1, 2),
       x: bounded(value.x, 0, -50, 50),
       y: bounded(value.y, 0, -50, 50),
       shape: bannerShapeSource(value.shape)
     };
   }
-  function bannerImageSettings(raw) {
+  function bannerImageSettings(raw, placement) {
     raw = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-    return { desktop: bannerImageView(raw.desktop), mobile: bannerImageView(raw.mobile) };
+    return { desktop: bannerImageView(raw.desktop, placement === 'hero'), mobile: bannerImageView(raw.mobile) };
   }
 
   function getBannerFormHTML(b, fixedPlacement) {
@@ -3954,11 +3954,11 @@
         '<p class="banner-position-editor__tip">Image fills the frame without stretching. Drag to adjust ' + (placement === 'sidebar' ? 'Up / Down' : 'Left / Right and Up / Down') + '. Desktop and mobile settings are separate.</p>' +
         '<div class="banner-position-editor__fields">' +
         '<label>Display Mode<div class="banner-position-editor__mode">Full Width — No Stretch</div></label>' +
-        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="5" value="100"></label>' +
+        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="5" value="100">' + (placement === 'hero' ? '<span id="bAlignZoomHint" class="small muted">Desktop: 50–200%. 100% fills frame; zooming out may expose the background.</span><input id="bAlignZoomNumber" type="number" min="50" max="200" step="1" value="100" aria-label="Desktop image zoom percentage" class="field-input" style="margin-top:6px">' : '') + '</label>' +
         (placement !== 'sidebar' ? '<label class="banner-position-editor__field--span2">Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' : '') +
         '<label class="banner-position-editor__field--span2">Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
-        '<p class="banner-position-editor__tip">' + (placement === 'sidebar' ? 'Desktop and mobile settings save separately.' : 'Left / Right automatically sets 125% image size if needed to avoid empty edges. Drag both directions or use the sliders.') + ' Save to publish both desktop and mobile positions.</p>' +
+        '<p class="banner-position-editor__tip">' + (placement === 'sidebar' ? 'Desktop and mobile settings save separately.' : placement === 'hero' ? 'Desktop zoom is independent of alignment. Mobile Left / Right keeps its existing auto-zoom behavior. Drag both directions or use the sliders.' : 'Left / Right automatically sets 125% image size if needed to avoid empty edges. Drag both directions or use the sliders.') + ' Save to publish both desktop and mobile positions.</p>' +
         '</div>') +
       '</div>' +
       '</div>';
@@ -4023,12 +4023,16 @@
   }
 
   function initBannerImageEditor(modal, original) {
-    var settings = bannerImageSettings(original);
+    var stage = modal.querySelector('#bAlignStage');
+    var placement = stage.getAttribute('data-placement');
+    var settings = bannerImageSettings(original, placement);
     modal._bannerImageSettings = settings;
     var device = 'desktop';
-    var stage = modal.querySelector('#bAlignStage');
     var img = modal.querySelector('#bAlignImage');
     var zoom = modal.querySelector('#bAlignZoom');
+    var zoomNumber = modal.querySelector('#bAlignZoomNumber');
+    var zoomHint = modal.querySelector('#bAlignZoomHint');
+    function desktopHero() { return placement === 'hero' && device === 'desktop'; }
     var x = modal.querySelector('#bAlignX');
     var y = modal.querySelector('#bAlignY');
     var canMoveX = stage.getAttribute('data-placement') !== 'sidebar';
@@ -4052,7 +4056,7 @@
         var defaultShape = device === 'desktop' ? 'assets/img/desktop-v84/wave.svg' : 'assets/img/reference-icons/hero-mobile-exact-shape.svg';
         stage.style.maskImage = 'url("'+(v.shape || defaultShape)+'")';
         stage.style.webkitMaskImage = stage.style.maskImage;
-        stage.style.maskSize = stage.style.webkitMaskSize = v.shape ? 'contain' : '100% 100%';
+        stage.style.maskSize = stage.style.webkitMaskSize = v.shape && device === 'mobile' ? 'contain' : '100% 100%';
         stage.style.aspectRatio = device === 'desktop' ? '100 / 37.71' : '100 / 84.615';
         stage.style.borderRadius = '0';
         stage.style.maskPosition = stage.style.webkitMaskPosition = 'center';
@@ -4064,11 +4068,14 @@
       img.style.objectPosition = '50% ' + (50 + v.y) + '%';
       // The photo remains cover-fitted. Horizontal pan only uses the extra width from zoom;
       // full content never slides out far enough to reveal blank side edges.
-      var panX = canMoveX ? v.x * (v.zoom - 1) : 0;
-      var displayZoom = v.zoom;
-      if (shapeFile && device === 'desktop') { panX *= .5; displayZoom = 1 + (v.zoom - 1) * .5; }
-      img.style.transform = 'translateX(' + panX + '%) scale(' + displayZoom + ')';
+      var panX = canMoveX ? v.x * (desktopHero() ? Math.abs(v.zoom - 1) : v.zoom - 1) : 0;
+      var panY = desktopHero() && v.zoom < 1 ? v.y * (1 - v.zoom) : 0;
+      img.style.transform = desktopHero() ? 'translate(' + panX + '%,' + panY + '%) scale(' + v.zoom + ')' : 'translateX(' + panX + '%) scale(' + v.zoom + ')';
+      zoom.min = desktopHero() ? '50' : '100';
+      zoom.step = desktopHero() ? '1' : '5';
       zoom.value = String(Math.round(v.zoom * 100));
+      if (zoomNumber) { zoomNumber.hidden = !desktopHero(); zoomNumber.disabled = !desktopHero(); zoomNumber.value = zoom.value; }
+      if (zoomHint) zoomHint.hidden = !desktopHero();
       if (x) x.value = String(v.x);
       y.value = String(v.y);
       modal.querySelector('#bAlignZoomValue').textContent = Math.round(v.zoom * 100) + '%';
@@ -4084,10 +4091,16 @@
       tab.addEventListener('click', function () { device = tab.getAttribute('data-banner-device'); paint(); });
     });
     zoom.addEventListener('input', function () { settings[device].zoom = Number(zoom.value) / 100; paint(); });
+    if (zoomNumber) zoomNumber.addEventListener('change', function () {
+      if (!desktopHero()) return;
+      var n=Number(zoomNumber.value);
+      if (zoomNumber.value.trim() && Number.isFinite(n)) settings[device].zoom=Math.max(50,Math.min(200,Math.round(n)))/100;
+      paint();
+    });
     if (x) x.addEventListener('input', function () {
       var v = settings[device];
       v.x = Number(x.value);
-      if (v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
+      if (!(placement === 'hero' && device === 'desktop') && v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
       paint();
     });
     y.addEventListener('input', function () { settings[device].y = Number(y.value); paint(); });
@@ -4109,7 +4122,7 @@
       var v = settings[dragging.device];
       if (canMoveX) {
         v.x = Math.max(-50, Math.min(50, Math.round(dragging.x + (event.clientX - dragging.clientX) / bounds.width * 100)));
-        if (v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
+        if (!(placement === 'hero' && dragging.device === 'desktop') && v.x !== 0 && v.zoom < 1.25) v.zoom = 1.25;
       }
       v.y = Math.max(-50, Math.min(50, Math.round(dragging.y + (event.clientY - dragging.clientY) / bounds.height * 100)));
       paint();
@@ -4137,7 +4150,7 @@
       position: modal.querySelector('#bPosition').value,
       order: parseInt(modal.querySelector('#bOrder').value) || 1,
       active: modal.querySelector('#bActive').checked,
-      image_settings: bannerImageSettings(modal._bannerImageSettings)
+      image_settings: bannerImageSettings(modal._bannerImageSettings, modal.querySelector('#bPosition').value)
     };
   }
 
@@ -4156,7 +4169,7 @@
       position: String(row.position || 'hero'),
       order: Number(row.order || 1),
       active: row.active === true,
-      image_settings: bannerImageSettings(row.image_settings)
+      image_settings: bannerImageSettings(row.image_settings, String(row.position || 'hero'))
     };
   }
 
@@ -4197,8 +4210,8 @@
         return bannerApi('list').then(function (result) {
           var saved = (result.banners || []).find(function (b) { return b.slug === banner.id; });
           if (!saved || !Object.prototype.hasOwnProperty.call(saved, 'image_settings') ||
-              JSON.stringify(bannerImageSettings(saved.image_settings)) !==
-                JSON.stringify(bannerImageSettings(banner.image_settings))) {
+              JSON.stringify(bannerImageSettings(saved.image_settings, banner.position)) !==
+                JSON.stringify(bannerImageSettings(banner.image_settings, banner.position))) {
             throw new Error('Image may have saved, but position settings did not persist. Apply the image-alignment SQL and deploy the updated Supabase Edge Function.');
           }
         });

@@ -2,7 +2,7 @@
 @media (min-width:701px) {
   body[data-page="home"] .hero__artwork.so-v91-shape-desktop {
     -webkit-mask-image:var(--so-v91-shape-desktop)!important; mask-image:var(--so-v91-shape-desktop)!important;
-    -webkit-mask-size:contain!important; mask-size:contain!important;
+    -webkit-mask-size:100% 100%!important; mask-size:100% 100%!important;
     -webkit-mask-position:center!important; mask-position:center!important;
     -webkit-mask-repeat:no-repeat!important; mask-repeat:no-repeat!important;
   }

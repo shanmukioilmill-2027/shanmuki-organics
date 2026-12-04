@@ -326,3 +326,27 @@
     right: 12px;
   }
 }
+
+
+/* V92: desktop green strip and hero only. Keep the full-width mask fixed. */
+@media (min-width:701px) {
+  .topbar.so-ref-utility-bar .so-ref-utility-bar__in {
+    box-sizing:border-box!important;
+    height:auto!important;
+    min-height:calc(clamp(42px,3.125vw,60px) + 20px)!important;
+    padding-top:10px!important;
+    padding-bottom:10px!important;
+    padding-inline:0!important;
+    grid-template-rows:minmax(clamp(42px,3.125vw,60px),auto);
+    align-items:center!important;
+  }
+  body[data-page="home"] #heroSlider .hero__artwork {
+    width:100%!important; max-width:none!important; left:0!important; right:0!important;
+    background:#f5f2e8;
+  }
+  body[data-page="home"] #heroSlider .hero__artwork > .hero__bg {
+    width:100%!important; height:100%!important; object-fit:cover;
+    transform:translate(var(--banner-pan-x-desktop,0%),var(--banner-pan-y-desktop,0%)) scale(var(--banner-zoom-desktop,1))!important;
+    transform-origin:center; transition:none;
+  }
+}

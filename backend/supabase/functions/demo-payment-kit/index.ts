@@ -225,7 +225,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         (/^assets\/img\/[a-z0-9_./-]+\.(?:png|jpg|jpeg|webp|svg)$/i.test(v) || /^https:\/\/[^\s"'<>]+$/i.test(v));
       // Settings are saved PER DEVICE. Numeric values are bounded; malicious
       // or malformed values cannot be stored as arbitrary JSON or CSS.
-      const cleanView = (value: unknown) => {
+      const cleanView = (value: unknown, allowZoomOut = false) => {
         if (value !== null && value !== undefined &&
             (typeof value !== 'object' || Array.isArray(value))) return null;
         const v = (value || {}) as Record<string, unknown>;
@@ -233,7 +233,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         const x = v.x === undefined ? 0 : Number(v.x);
         const y = v.y === undefined ? 0 : Number(v.y);
         if (v.fit !== undefined && v.fit !== 'cover') return null;
-        if (![zoom,x,y].every(Number.isFinite) || zoom < 1 || zoom > 2 ||
+        if (![zoom,x,y].every(Number.isFinite) || zoom < (allowZoomOut ? .5 : 1) || zoom > 2 ||
             x < -50 || x > 50 || y < -50 || y > 50) return null;
         const shape = v.shape === undefined ? '' : v.shape;
         // Only PNG objects in this project's existing public image bucket.
@@ -244,11 +244,11 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         }
         return { fit: 'cover', zoom, x, y, shape };
       };
-      const cleanImageSettings = (raw: unknown) => {
+      const cleanImageSettings = (raw: unknown, position: string) => {
         if (raw !== null && raw !== undefined &&
             (typeof raw !== 'object' || Array.isArray(raw))) return null;
         const settings = (raw || {}) as Record<string, unknown>;
-        const desktop = cleanView(settings.desktop), mobile = cleanView(settings.mobile);
+        const desktop = cleanView(settings.desktop, position === 'hero'), mobile = cleanView(settings.mobile);
         return desktop && mobile ? { desktop, mobile } : null;
       };
       const clean = (value: unknown) => {
@@ -258,7 +258,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         const title = safe(b.title, 120);
         const position = String(b.position || '');
         const order = Number(b.order);
-        const settings = cleanImageSettings(b.image_settings);
+        const settings = cleanImageSettings(b.image_settings, position);
         if (!validSlug(slug) || !title || title.length > 120 || /[<>]/.test(title) ||
             !validImage(b.image) || !validLink(b.link) || !['hero', 'promo', 'sidebar'].includes(position) ||
             !Number.isInteger(order) || order < 1 || order > 100 ||

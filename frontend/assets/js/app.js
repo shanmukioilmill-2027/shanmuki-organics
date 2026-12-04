@@ -1293,13 +1293,14 @@
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
       return { fit: 'cover',
-        zoom: bound(raw.zoom, 1, 1, 2),
+        zoom: bound(raw.zoom, 1, banner.position === 'hero' && device === 'desktop' ? .5 : 1, 2),
         x: bound(raw.x, 0, -50, 50), y: bound(raw.y, 0, -50, 50) };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
       return '--banner-zoom-desktop:' + d.zoom + ';--banner-y-desktop:' + d.y + '%;' +
-        '--banner-pan-x-desktop:' + (d.x * (d.zoom - 1)) + '%;' +
+        '--banner-pan-x-desktop:' + (d.x * (b.position === 'hero' ? Math.abs(d.zoom - 1) : d.zoom - 1)) + '%;' +
+        '--banner-pan-y-desktop:' + (b.position === 'hero' && d.zoom < 1 ? d.y * (1 - d.zoom) : 0) + '%;' +
         '--banner-zoom-mobile:' + m.zoom + ';--banner-y-mobile:' + m.y + '%;' +
         '--banner-pan-x-mobile:' + (m.x * (m.zoom - 1)) + '%;';
     }
@@ -1363,13 +1364,18 @@
       return /^(?:[a-z0-9_-]+\.html(?:\?[a-z0-9_=&%-]+)?|https:\/\/[^\s"'<>]+)$/i.test(link) ? link : 'products.html';
     }
 
+    var heroSignature = null;
+    var desktopHeroMedia = window.matchMedia('(min-width:701px)');
     function renderBanners(rows) {
       var active = rows.filter(function (b) { return b && b.active === true; });
       active.sort(function (a, b) { return Number(a.order || 0) - Number(b.order || 0); });
       var hero = active.filter(function (b) { return b.position === 'hero'; });
       var track = root.querySelector('.hero__track');
       var dotsWrap = root.querySelector('[data-hero-dots]');
-      if (track && dotsWrap) {
+      var signature = JSON.stringify(hero.map(function(b){return [b.slug,b.title,b.link,b.image,b.order,b.image_settings];}));
+      var rebuildHero = !desktopHeroMedia.matches || signature !== heroSignature;
+      if (track && dotsWrap && rebuildHero) {
+        heroSignature = signature;
         track.innerHTML = '';
         hero.forEach(function (b, index) {
           var templateNo = /^b0?[1-5]$/i.test(b.slug) ? Number(b.slug.slice(1)) - 1 : -1;
@@ -1448,9 +1454,11 @@
       }
       renderBelowFeatured(active.filter(function (b) { return b.position === 'sidebar'; }));
       // If all hero slides were paused, stop the timer and remove stale visuals.
-      cur = 0;
-      if (hero.length > 1) startAuto();
-      else { stopAuto(); if (bar) bar.style.width = '0%'; }
+      if (rebuildHero) {
+        cur = 0; total = hero.length;
+        if (hero.length > 1) startAuto();
+        else { stopAuto(); if (bar) bar.style.width = '0%'; }
+      } else if (hero.length > 1 && timer === null) { startAuto(); }
     }
 
     function fetchLiveBanners() {
@@ -1473,6 +1481,7 @@
         console.warn('[banners] Could not load public banner state:', error && error.message);
         root.style.display = 'none';
         root.style.visibility = 'visible';
+        heroSignature = null;
         stopAuto();
         if (promoSection) { promoSection.style.display = 'none'; promoSection.style.visibility = 'visible'; }
         if (sidebarZone) { sidebarZone.hidden = true; stopBelowAutoplay(); belowSignature = null; }
@@ -1524,10 +1533,13 @@
     // auto-play
     function startAuto() {
       stopAuto();
-      timer = setInterval(function () { if (!paused) next(); }, AUTO);
+      if (desktopHeroMedia.matches && (total < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      timer = setInterval(function () {
+        if (desktopHeroMedia.matches ? !document.hidden : !paused) next();
+      }, AUTO);
       restartBar();
     }
-    function stopAuto() { clearInterval(timer); }
+    function stopAuto() { clearInterval(timer); timer = null; }
 
     /* Start the timer FIRST so the slideshow always runs, then attach
        the interactive controls — any error there can't stop playback. */
@@ -1544,8 +1556,9 @@
 
     try {
       // pause on hover
-      root.addEventListener('mouseenter', function () { paused = true; if (bar) bar.style.animationPlayState = 'paused'; });
-      root.addEventListener('mouseleave', function () { paused = false; startAuto(); });
+      root.addEventListener('mouseenter', function () { if (!desktopHeroMedia.matches) { paused = true; if (bar) bar.style.animationPlayState = 'paused'; } });
+      root.addEventListener('mouseleave', function () { paused = false; if (!desktopHeroMedia.matches) startAuto(); });
+      desktopHeroMedia.addEventListener('change', function () { paused=false; if(total>1) startAuto(); });
 
       // arrows
       var prevBtn = root.querySelector('[data-hero-prev]');
