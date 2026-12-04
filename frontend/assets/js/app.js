@@ -824,6 +824,7 @@
       grid.parentNode.insertBefore(toolbar, grid);
       const setColumns = function (columns) {
         grid.style.setProperty('--so-desktop-columns', columns);
+        grid.dataset.desktopColumns = String(columns);
         toolbar.querySelectorAll('button').forEach(function (button) {
           button.setAttribute('aria-pressed', String(button.dataset.desktopColumns === String(columns)));
         });

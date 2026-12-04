@@ -447,17 +447,33 @@
   html:not(.lang-ta) body[data-page="home"] .so-desktop-featured-section .sec-sub {display:none;}
   body[data-page="home"] .so-desktop-category-section > .container > .tc.mt-14 {display:none;}
   body[data-page="home"] .so-desktop-featured-section .sec-head {
-    flex-direction:column;
-    align-items:stretch;
-    gap:10px;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:18px;
+    padding-right:250px;
+    min-height:32px;
   }
-  body[data-page="home"] .so-desktop-featured-section .sec-head > .linkish {align-self:flex-end;}
+  body[data-page="home"] .so-desktop-featured-section .sec-head > div {order:0;}
+  body[data-page="home"] .so-desktop-featured-section .sec-head > .linkish {
+    order:-1;
+    align-self:center;
+    flex:none;
+    white-space:nowrap;
+  }
+  body[data-page="home"] .so-desktop-featured-section > .container {position:relative;}
+  body[data-page="home"] .so-desktop-featured-section .so-desktop-grid-controls {
+    position:absolute;
+    top:0;
+    right:18px;
+    margin:0;
+  }
   body[data-page="home"] .so-v64-category-dots:not([hidden]) {
     display:flex!important;
-    justify-content:flex-start;
+    justify-content:center;
     align-items:center;
     gap:8px;
-    margin:12px 0 0;
+    margin:10px 0 20px;
   }
   body[data-page="home"] .so-v64-category-dots[hidden] {display:none!important;}
   body[data-page="home"] .so-v64-category-dots button {
@@ -538,4 +554,135 @@
 }
 @media (min-width:701px) and (prefers-reduced-motion:reduce) {
   .so-market-card__photo-link .so-card-loader {animation:none;stroke-dashoffset:0;}
+}
+
+/* Desktop hero and catalog refinements; phone layout remains unchanged. */
+@media (min-width:701px) {
+  /* A banner's intrinsic image size must not change its visible slide height. */
+  body[data-page="home"] #heroSlider .hero__slide,
+  body[data-page="home"] #heroSlider .hero__artwork {
+    min-height:0;
+  }
+  body[data-page="home"] #heroSlider .hero__artwork {
+    top:0;
+    height:37.71vw !important;
+    max-height:37.71vw;
+  }
+  body[data-page="home"] #heroSlider .hero__dots {
+    top:calc(37.71vw + 58px) !important;
+  }
+  body[data-page="home"] #heroSlider .hero__slide:first-child .hero__artwork > .hero__bg {
+    left:0 !important;
+    top:0 !important;
+    width:100% !important;
+    height:100% !important;
+    max-height:100%;
+    object-fit:cover !important;
+    object-position:center !important;
+    transform:none !important;
+  }
+
+  /* All desktop column choices: a slightly wider Quick View pill and an icon divider. */
+  body[data-page="home"] [data-rail="featured"] .so-market-card__quick,
+  body[data-page="products"] [data-plist] .so-market-card__quick {
+    padding-inline:calc(1.7cqw + 2.5px);
+  }
+  body[data-page="home"] [data-rail="featured"] .so-market-card__quick svg,
+  body[data-page="products"] [data-plist] .so-market-card__quick svg {
+    box-sizing:content-box;
+    flex:none;
+    padding-right:6px;
+    border-right:1px solid rgba(255,255,255,.8);
+  }
+
+  /* Four columns: keep a modest quantity radius and leave room after the bag. */
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="4"] .so-market-card__qty {
+    border-radius:6px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="4"] .so-market-card__content {
+    padding-right:14px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="4"] .so-market-card__add {
+    --so-bag-diameter:clamp(35px,3vw,43px);
+    font-size:clamp(10px,1vw,13px);
+  }
+
+  /* Five/six columns: recover width from gaps instead of stretching the page,
+     then shorten the image and the vertical spacing inside each card. */
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) {
+    gap:10px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card {
+    padding:1.5% 1.5% 4%;
+    border-radius:10px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__media {
+    aspect-ratio:1 / .84;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__content {
+    gap:4px;
+    padding:9px 7px 0;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__description {
+    min-height:2.8em;
+    line-height:1.4;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__meta {
+    gap:3px;
+    padding-top:5px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__bottom {
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.9fr);
+    gap:5px;
+    margin-top:7px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__qty,
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__add {
+    min-height:36px;
+    border-radius:5px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__qty button,
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__qty output {
+    font-size:13px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__add-label {
+    gap:2px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="5"] .so-market-card__add {
+    --so-bag-diameter:34px;
+    padding-left:3px;
+    padding-right:31px;
+    font-size:9px !important;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="6"] .so-market-card__add {
+    --so-bag-diameter:29px;
+    padding-left:2px;
+    padding-right:27px;
+    font-size:8px !important;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="6"] .so-market-card__title {
+    font-size:clamp(15px,5.7cqw,22px);
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="6"] .so-market-card__bottom {
+    grid-template-columns:minmax(0,.76fr) minmax(0,2fr);
+    gap:4px;
+  }
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist])[data-desktop-columns="6"] .so-market-card__media {
+    aspect-ratio:1 / .76;
+  }
+}
+
+/* Prevent tiny action labels from overflowing at narrower desktop widths. */
+@media (min-width:701px) and (max-width:1100px) {
+  :is(body[data-page="home"] [data-rail="featured"], body[data-page="products"] [data-plist]):is([data-desktop-columns="5"],[data-desktop-columns="6"]) .so-market-card__add-label {
+    flex-direction:column;
+    gap:0;
+  }
+}
+@media (min-width:701px) and (max-width:900px) {
+  body[data-page="home"] .so-desktop-featured-section .sec-head {padding-right:0;flex-wrap:wrap;}
+  body[data-page="home"] .so-desktop-featured-section .so-desktop-grid-controls {
+    position:static;
+    margin:0 0 14px;
+  }
 }
