@@ -3878,7 +3878,7 @@
     }
     return {
       fit: 'cover',
-      zoom: bounded(value.zoom, 1, allowZoomOut ? .5 : 1, 2),
+      zoom: bounded(value.zoom, 1, allowZoomOut ? .1 : 1, 2),
       x: bounded(value.x, 0, -50, 50),
       y: bounded(value.y, 0, -50, 50),
       shape: bannerShapeSource(value.shape)
@@ -3954,7 +3954,7 @@
         '<p class="banner-position-editor__tip">Image fills the frame without stretching. Drag to adjust ' + (placement === 'sidebar' ? 'Up / Down' : 'Left / Right and Up / Down') + '. Desktop and mobile settings are separate.</p>' +
         '<div class="banner-position-editor__fields">' +
         '<label>Display Mode<div class="banner-position-editor__mode">Full Width — No Stretch</div></label>' +
-        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="100" max="200" step="5" value="100">' + (placement === 'hero' ? '<span id="bAlignZoomHint" class="small muted">Desktop: 50–200%. 100% fills frame; zooming out may expose the background.</span><input id="bAlignZoomNumber" type="number" min="50" max="200" step="1" value="100" aria-label="Desktop image zoom percentage" class="field-input" style="margin-top:6px">' : '') + '</label>' +
+        '<label>Image Size <output id="bAlignZoomValue">100%</output><input id="bAlignZoom" type="range" min="10" max="200" step="1" value="100">' + (placement === 'hero' ? '<span id="bAlignZoomHint" class="small muted">Desktop: 10–200%. 10% shows a wider zoom-out; 100% fills the frame and higher values zoom in.</span><input id="bAlignZoomNumber" type="number" min="10" max="200" step="1" value="100" aria-label="Desktop image zoom percentage" class="field-input" style="margin-top:6px">' : '') + '</label>' +
         (placement !== 'sidebar' ? '<label class="banner-position-editor__field--span2">Left / Right <output id="bAlignXValue">0%</output><input id="bAlignX" type="range" min="-50" max="50" step="1" value="0"></label>' : '') +
         '<label class="banner-position-editor__field--span2">Up / Down <output id="bAlignYValue">0%</output><input id="bAlignY" type="range" min="-50" max="50" step="1" value="0"></label>' +
         '</div><button type="button" id="bAlignReset" class="btn-sm">Reset this device</button>' +
@@ -4069,9 +4069,9 @@
       // The photo remains cover-fitted. Horizontal pan only uses the extra width from zoom;
       // full content never slides out far enough to reveal blank side edges.
       var panX = canMoveX ? v.x * (desktopHero() ? Math.abs(v.zoom - 1) : v.zoom - 1) : 0;
-      var panY = desktopHero() && v.zoom < 1 ? v.y * (1 - v.zoom) : 0;
+      var panY = desktopHero() ? v.y : 0;
       img.style.transform = desktopHero() ? 'translate(' + panX + '%,' + panY + '%) scale(' + v.zoom + ')' : 'translateX(' + panX + '%) scale(' + v.zoom + ')';
-      zoom.min = desktopHero() ? '50' : '100';
+      zoom.min = desktopHero() ? '10' : '100';
       zoom.step = desktopHero() ? '1' : '5';
       zoom.value = String(Math.round(v.zoom * 100));
       if (zoomNumber) { zoomNumber.hidden = !desktopHero(); zoomNumber.disabled = !desktopHero(); zoomNumber.value = zoom.value; }
@@ -4094,7 +4094,7 @@
     if (zoomNumber) zoomNumber.addEventListener('change', function () {
       if (!desktopHero()) return;
       var n=Number(zoomNumber.value);
-      if (zoomNumber.value.trim() && Number.isFinite(n)) settings[device].zoom=Math.max(50,Math.min(200,Math.round(n)))/100;
+      if (zoomNumber.value.trim() && Number.isFinite(n)) settings[device].zoom=Math.max(10,Math.min(200,Math.round(n)))/100;
       paint();
     });
     if (x) x.addEventListener('input', function () {

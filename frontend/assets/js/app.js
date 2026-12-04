@@ -1293,14 +1293,14 @@
         return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
       }
       return { fit: 'cover',
-        zoom: bound(raw.zoom, 1, banner.position === 'hero' && device === 'desktop' ? .5 : 1, 2),
+        zoom: bound(raw.zoom, 1, banner.position === 'hero' && device === 'desktop' ? .1 : 1, 2),
         x: bound(raw.x, 0, -50, 50), y: bound(raw.y, 0, -50, 50) };
     }
     function bannerImageStyle(b) {
       var d = bannerDisplayView(b, 'desktop'), m = bannerDisplayView(b, 'mobile');
       return '--banner-zoom-desktop:' + d.zoom + ';--banner-y-desktop:' + d.y + '%;' +
         '--banner-pan-x-desktop:' + (d.x * (b.position === 'hero' ? Math.abs(d.zoom - 1) : d.zoom - 1)) + '%;' +
-        '--banner-pan-y-desktop:' + (b.position === 'hero' && d.zoom < 1 ? d.y * (1 - d.zoom) : 0) + '%;' +
+        '--banner-pan-y-desktop:' + (b.position === 'hero' ? d.y : 0) + '%;' +
         '--banner-zoom-mobile:' + m.zoom + ';--banner-y-mobile:' + m.y + '%;' +
         '--banner-pan-x-mobile:' + (m.x * (m.zoom - 1)) + '%;';
     }

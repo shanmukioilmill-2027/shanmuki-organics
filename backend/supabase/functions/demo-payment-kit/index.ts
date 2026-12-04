@@ -233,7 +233,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
         const x = v.x === undefined ? 0 : Number(v.x);
         const y = v.y === undefined ? 0 : Number(v.y);
         if (v.fit !== undefined && v.fit !== 'cover') return null;
-        if (![zoom,x,y].every(Number.isFinite) || zoom < (allowZoomOut ? .5 : 1) || zoom > 2 ||
+        if (![zoom,x,y].every(Number.isFinite) || zoom < (allowZoomOut ? .1 : 1) || zoom > 2 ||
             x < -50 || x > 50 || y < -50 || y > 50) return null;
         const shape = v.shape === undefined ? '' : v.shape;
         // Only PNG objects in this project's existing public image bucket.

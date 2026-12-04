@@ -345,8 +345,32 @@
     background:#f5f2e8;
   }
   body[data-page="home"] #heroSlider .hero__artwork > .hero__bg {
-    width:100%!important; height:100%!important; object-fit:cover;
+    width:100%!important; height:100%!important; object-fit:cover; object-position:50% 50%;
     transform:translate(var(--banner-pan-x-desktop,0%),var(--banner-pan-y-desktop,0%)) scale(var(--banner-zoom-desktop,1))!important;
-    transform-origin:center; transition:none;
+    transform-origin:center center; transition:none;
+  }
+}
+
+
+/* V93 — desktop hero zoom/editor refinements only. */
+@media (min-width:701px) {
+  .masthead__in .auth-items {align-items:flex-start;}
+  .masthead__in .auth-items .util {min-width:clamp(48px,4.2vw,78px);align-items:center;}
+  .masthead__in .auth-items .util__ic {width:clamp(28px,2.35vw,42px);height:clamp(28px,2.35vw,42px);display:grid;place-items:center;}
+  .masthead__in #wishlistBtn .util__ic {background-size:92% 92%;}
+  .masthead__in #cartBtn .util__ic {background-size:88% 88%;}
+
+  .so-v84-desktop-nav .so-v84-hot {
+    width:calc(clamp(18px,1.55vw,30px) + 10px);
+    top:calc(-0.8em - 5px);
+  }
+  .so-v84-desktop-nav .so-v84-organic > .so-v87-best-badge {
+    width:calc(clamp(24px,1.85vw,36px) + 6px);
+    top:-8px;
+    transform:translateY(-50%);
+  }
+
+  .masthead__in .utilities, .masthead__in .auth-items {
+    align-items:flex-start;
   }
 }
