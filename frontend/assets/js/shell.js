@@ -24,7 +24,7 @@
   }
 
   function next(i) {
-    var files = ['assets/js/data.js', 'assets/js/store-settings.js?v=87', 'assets/js/app.js?v=87'];
+    var files = ['assets/js/data.js', 'assets/js/store-settings.js?v=88', 'assets/js/app.js?v=88'];
     if (i >= files.length) { boot(); return; }
     loadScript(files[i], function () { next(i + 1); });
   }

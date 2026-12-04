@@ -970,11 +970,11 @@
       '<div class="so-ref-utility-bar__maroon-window"><div class="so-ref-utility-bar__maroon-rail">' +
       '<div class="so-ref-utility-bar__maroon-group">' +
       '<span class="so-ref-utility-bar__maroon-shipping">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
-      '<a class="so-ref-utility-bar__maroon-phone" href="tel:' + esc(sh.phoneHref) + '" aria-label="Call ' + esc(sh.phone) + '"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</a>' +
+      '<a class="so-ref-utility-bar__maroon-phone" data-store-link="phone" href="tel:' + esc(sh.phoneHref) + '" aria-label="Call ' + esc(sh.phone) + '"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt=""><span data-store-field="phone">' + esc(sh.phone) + '</span></a>' +
       '</div>' +
       '<div class="so-ref-utility-bar__maroon-group" aria-hidden="true">' +
       '<span class="so-ref-utility-bar__maroon-shipping">Free Shipping on Orders Above <span class="so-ref-utility-bar__rupee">₹</span>' + sh.freeShipOver + '</span>' +
-      '<a class="so-ref-utility-bar__maroon-phone" tabindex="-1" href="tel:' + esc(sh.phoneHref) + '"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt="">' + esc(sh.phone) + '</a>' +
+      '<a class="so-ref-utility-bar__maroon-phone" data-store-link="phone" tabindex="-1" href="tel:' + esc(sh.phoneHref) + '"><img src="assets/img/reference-icons/top-utility-phone-owner.svg" alt=""><span data-store-field="phone">' + esc(sh.phone) + '</span></a>' +
       '</div></div></div></div>' +
       '<div class="so-ref-utility-bar__in">' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
@@ -983,13 +983,13 @@
       '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home-filled-v87.svg" alt="">Home</a>' +
       '<a href="products.html" class="so-v85-categories" aria-haspopup="true" aria-expanded="false" aria-controls="so-v85-category-menu"><img src="assets/img/desktop-v84/categories-filled-v87.svg" alt="">All Categories</a>' +
       '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best-filled-v87.svg" alt="">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
-      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic">Shanmuki Organic<img class="so-v87-best-badge" src="assets/img/desktop-v84/organic-best-v87.svg" alt="Best"></a>' +
+      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic"><img class="so-v88-organic-text" src="assets/img/desktop-v84/organic-text-v88.svg" alt="Shanmuki Organic"><img class="so-v87-best-badge" src="assets/img/desktop-v84/organic-best-v87.svg" alt="Best"></a>' +
       '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track-filled-v87.svg" alt="">Track Order</a></nav>' +
       '<div class="so-ref-utility-bar__language"><button type="button" class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
       '<div class="so-ref-utility-bar__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
       '<a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-instagram-owner.svg" alt=""></a>' +
-      '<a href="https://wa.me/' + sh.phoneHref.replace(/\D/g, '') + '" aria-label="WhatsApp" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-whatsapp-owner.svg" alt=""></a>' +
+      '<a data-store-link="whatsapp" href="https://wa.me/' + sh.phoneHref.replace(/\D/g, '') + '" aria-label="WhatsApp" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-whatsapp-owner.svg" alt=""></a>' +
       '</div></div></div>' +
 
       '<header class="masthead"><div class="container masthead__in">' +
@@ -1041,6 +1041,7 @@
       '<span class="searchbar__field"><img class="searchbar__owner-icon" src="assets/img/reference-icons/search-large-owner-icon.svg" alt="">' +
       '<input type="search" name="q" placeholder="Type to Search" autocomplete="off" aria-label="Search products"></span>' +
       '<button type="button" class="so-v62-search-collapse" data-mobile-search-toggle aria-expanded="true" aria-controls="so-mobile-search" aria-label="Close search without reloading"><img src="assets/img/reference-icons/search-large-owner-icon.svg" alt=""></button>' +
+      '<button type="button" hidden style="display:none" class="so-v88-desktop-collapse" aria-label="Close product search"><img src="assets/img/reference-icons/search-large-owner-icon.svg" alt=""></button>' +
       '<button class="searchbar__btn" type="submit">Search</button>' +
       '<div class="suggest" data-suggest></div></form>' +
 
@@ -1077,13 +1078,13 @@
     return '' +
       '<footer class="footer"><div class="container footer__in">' +
       '<div class="footer__brand">' +
-      '<img class="brand__logo" src="assets/img/logo.png" alt="' + sh.name + '">' +
+      '<img class="brand__logo" src="assets/img/logo.png" alt="' + esc(sh.name) + '">' +
       '<p class="small muted mt-8" style="max-width:230px">Traditional, chemical-free food and body care from Erode — pressed, ground and packed the way it has always been done.</p>' +
       '<div class="footer__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener">' + ic('fb') + '</a>' +
       '<a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener">' + ic('ig') + '</a>' +
       '<a href="https://youtube.com" aria-label="YouTube" target="_blank" rel="noopener">' + ic('yt') + '</a>' +
-      '<a href="https://wa.me/' + sh.phoneHref.replace(/\D/g, '') + '" aria-label="WhatsApp" target="_blank" rel="noopener">' + ic('wa') + '</a>' +
+      '<a data-store-link="whatsapp" href="https://wa.me/' + sh.phoneHref.replace(/\D/g, '') + '" aria-label="WhatsApp" target="_blank" rel="noopener">' + ic('wa') + '</a>' +
       '</div></div>' +
 
       col('Shop', [['All Products', 'products.html'], ['Oils', 'products.html?cat=cold-pressed-oils'],
@@ -1100,9 +1101,9 @@
         ['Privacy Policy', 'privacy.html'], ['Store Locator', 'store-locator.html']]) +
 
       '<div><h5>Contact Us</h5><ul class="footer__contact">' +
-      '<li>' + ic('pin') + '<span><b>' + esc(sh.name) + '</b><br>' + esc(sh.addr1) + '<br>' + esc(sh.addr2) + '</span></li>' +
-      '<li>' + ic('phone') + '<a href="tel:' + esc(sh.phoneHref) + '">' + esc(sh.phone) + '</a></li>' +
-      '<li>' + ic('mail') + '<a href="mailto:' + esc(sh.email) + '">' + esc(sh.email) + '</a></li>' +
+      '<li>' + ic('pin') + '<span><b data-store-field="name">' + esc(sh.name) + '</b><br><span data-store-field="addr1">' + esc(sh.addr1) + '</span><br><span data-store-field="addr2">' + esc(sh.addr2) + '</span></span></li>' +
+      '<li>' + ic('phone') + '<a data-store-link="phone" href="tel:' + esc(sh.phoneHref) + '" data-store-field="phone">' + esc(sh.phone) + '</a></li>' +
+      '<li>' + ic('mail') + '<a data-store-link="email" data-store-field="email" href="mailto:' + esc(sh.email) + '">' + esc(sh.email) + '</a></li>' +
       '<li>' + ic('clock') + '<span>' + sh.hours + '</span></li>' +
       '</ul></div>' +
 
@@ -1899,9 +1900,12 @@
       function toggle(open) {
         header.classList.toggle('so-v84-search-open', open);
         button.setAttribute('aria-expanded', String(open));
-        if (open) form.querySelector('input').focus();
+        if (open) form.querySelector('input').focus({preventScroll:true});
+        else { const suggestion=form.querySelector('[data-suggest]'); if(suggestion) suggestion.classList.remove('is-open'); button.focus({preventScroll:true}); }
       }
       button.addEventListener('click', function () { if (window.matchMedia('(min-width:701px)').matches) toggle(!header.classList.contains('so-v84-search-open')); });
+      const closeDesktop = form.querySelector('.so-v88-desktop-collapse');
+      if (closeDesktop) closeDesktop.addEventListener('click', function () { if (window.matchMedia('(min-width:701px)').matches) toggle(false); });
       form.addEventListener('keydown', function (event) { if (event.key === 'Escape' && window.matchMedia('(min-width:701px)').matches) { toggle(false); button.focus(); } });
     });
 

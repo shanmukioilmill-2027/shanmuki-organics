@@ -774,7 +774,7 @@
         '<button class="btn btn--ghost btn--lg" data-wish="' + p.slug + '" aria-label="Save to wishlist">' + ic('heart') + '</button></div>' +
         (p.stock ? '' : '<div class="notice notice--gold mt-14">' + ic('alert') +
           '<span>This batch has sold out. We press and pack to order, so it usually comes back within a week — call ' +
-          '<a class="linkish" href="tel:' + SITE.shop.phoneHref + '">' + SITE.shop.phone + '</a> and we will keep one aside for you.</span></div>') +
+          '<a class="linkish" data-store-field="phone" data-store-link="phone" href="tel:' + esc(SITE.shop.phoneHref) + '">' + esc(SITE.shop.phone) + '</a> and we will keep one aside for you.</span></div>') +
 
         '<div class="pdp__ticks">' + (p.highlights || []).map(function (h) {
           return '<span class="tick">' + ic('check') + esc(h) + '</span>';
@@ -788,7 +788,7 @@
         '<div class="buybox__row">' + ic('shield') + '<span><b>FSSAI Lic. ' + SITE.shop.fssai + '</b>Made and packed in our own unit</span></div>' +
         '<div class="buybox__row">' + ic('refresh') + '<span><b>48-hour replacement</b>Damaged or leaked in transit — we replace it</span></div>' +
         '<div class="buybox__row">' + ic('lock') + '<span><b>Secure payments</b>UPI, cards, net banking &amp; COD</span></div>' +
-        '<div class="buybox__row">' + ic('headset') + '<span><b>Talk to us</b><a class="linkish" href="tel:' + SITE.shop.phoneHref + '">' + SITE.shop.phone + '</a></span></div>' +
+        '<div class="buybox__row">' + ic('headset') + '<span><b>Talk to us</b><a class="linkish" data-store-field="phone" data-store-link="phone" href="tel:' + esc(SITE.shop.phoneHref) + '">' + esc(SITE.shop.phone) + '</a></span></div>' +
         '<div class="divider" style="margin:14px 0"></div>' +
         '<h5>Bulk / Wholesale</h5><p class="small muted">Slab pricing from 25 kg per SKU.</p>' +
         '<a class="btn btn--outline btn--sm btn--block mt-8" href="bulk-enquiry.html">Request a rate card</a></aside>' +
@@ -816,7 +816,7 @@
           return '<tr><th>' + esc(k) + '</th><td>' + esc(p.specs[k]) + '</td></tr>';
         }).join('') +
         '<tr><th>FSSAI licence</th><td>' + SITE.shop.fssai + '</td></tr>' +
-        '<tr><th>Marketed by</th><td>' + SITE.shop.name + ', ' + SITE.shop.addr1 + ', ' + SITE.shop.addr2 + '</td></tr>' +
+        '<tr><th>Marketed by</th><td><span data-store-field="name">' + esc(SITE.shop.name) + '</span>, <span data-store-field="address">' + esc(SITE.shop.address || [SITE.shop.addr1,SITE.shop.addr2].join(', ')) + '</span></td></tr>' +
         '</tbody></table></div>' +
 
         '<div class="tabs__panel" data-panel="r">' +
@@ -1392,7 +1392,7 @@
         '<div><h5 style="font-family:var(--font-en);font-size:13px" class="mb-8">Delivering to</h5>' +
         '<p class="small"><b>' + esc(o.addr.name || '') + '</b><br>' + esc(o.addr.addr || '') + '<br>' +
         esc(o.addr.city || '') + ', ' + esc(o.addr.state || '') + ' — ' + esc(o.addr.pin || '') + '</p>' +
-        '<div class="notice mt-14">' + ic('headset') + '<span>Questions about this order? Call <a class="linkish" href="tel:' + SITE.shop.phoneHref + '">' + SITE.shop.phone + '</a> with the order number.</span></div>' +
+        '<div class="notice mt-14">' + ic('headset') + '<span>Questions about this order? Call <a class="linkish" data-store-field="phone" data-store-link="phone" href="tel:' + esc(SITE.shop.phoneHref) + '">' + esc(SITE.shop.phone) + '</a> with the order number.</span></div>' +
         '</div></div></div>';
     }
 
