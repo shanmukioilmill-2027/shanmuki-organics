@@ -227,3 +227,102 @@
     height: 26px;
   }
 }
+
+
+/* V90 — desktop topbar alignment + mobile hero controls/spacing only. */
+@media (min-width:701px) {
+  /* Give the desktop green navigation row extra breathing room so every item,
+     including Shanmuki Organic, sits with equal top/bottom space. */
+  .so-ref-utility-bar__in {
+    height: auto !important;
+    min-height: calc(clamp(42px, 3.125vw, 60px) + 20px);
+    padding-block: 0 !important;
+    align-items: center !important;
+  }
+  .so-v84-desktop-nav[hidden] {
+    align-self: stretch;
+    display: flex !important;
+    align-items: center;
+  }
+  .so-v84-desktop-nav a {
+    min-height: calc(clamp(24px, 1.68vw, 32px) + 20px);
+    padding-block: 10px;
+    align-self: center;
+  }
+  .so-v84-desktop-nav .so-v84-organic {
+    min-height: calc(clamp(24px, 1.68vw, 32px) + 20px);
+    padding-block: 10px;
+  }
+  /* Keep the top-right social icons on one clean baseline and same visual size. */
+  .so-ref-utility-bar__social {
+    align-items: center;
+  }
+  .so-ref-utility-bar__social a {
+    display: inline-grid;
+    place-items: center;
+    width: clamp(18px, 1.5vw, 28px);
+    height: clamp(18px, 1.5vw, 28px);
+  }
+  .so-ref-utility-bar__social a[aria-label="Facebook"] img,
+  .so-ref-utility-bar__social a[aria-label="Instagram"] img,
+  .so-ref-utility-bar__social a[aria-label="WhatsApp"] img {
+    width: 78%;
+    height: 78%;
+    display: block;
+    margin: 0;
+    object-fit: contain;
+  }
+}
+
+@media (max-width:700px) {
+  /* Mobile hero: show the same slider affordances as desktop. */
+  body[data-page="home"] .hero.hero--slider {
+    position: relative;
+  }
+  body[data-page="home"] .hero__dots {
+    display: flex !important;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 85px;
+    z-index: 4;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  body[data-page="home"] .hero__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(48, 115, 35, .35);
+    border: 1px solid rgba(48, 115, 35, .6);
+  }
+  body[data-page="home"] .hero__dot.is-active {
+    width: 28px;
+    background: #307323;
+    border-color: #307323;
+  }
+  body[data-page="home"] .hero--slider .hero__in {
+    position: absolute;
+    inset: auto 0 20px;
+    z-index: 3;
+    min-height: 0;
+    justify-content: flex-start;
+  }
+  body[data-page="home"] .hero__cta {
+    margin-top: 0 !important;
+    justify-content: center;
+  }
+  body[data-page="home"] .hero__arrow {
+    display: grid !important;
+    place-items: center;
+    z-index: 4;
+    top: calc(50% - 36px);
+  }
+  body[data-page="home"] [data-hero-prev] {
+    left: 12px;
+  }
+  body[data-page="home"] [data-hero-next] {
+    right: 12px;
+  }
+}

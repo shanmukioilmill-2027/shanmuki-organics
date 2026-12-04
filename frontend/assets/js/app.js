@@ -1937,6 +1937,18 @@
         if (form.contains(event.target) || button.contains(event.target)) return;
         toggle(false, { returnFocus: false });
       });
+      document.addEventListener('focusin', function (event) {
+        if (!window.matchMedia('(min-width:701px)').matches) return;
+        if (!header.classList.contains('so-v84-search-open')) return;
+        if (form.contains(event.target) || button.contains(event.target)) return;
+        toggle(false, { returnFocus: false });
+      });
+      document.addEventListener('click', function (event) {
+        if (!window.matchMedia('(min-width:701px)').matches) return;
+        if (!header.classList.contains('so-v84-search-open')) return;
+        if (form.contains(event.target) || button.contains(event.target)) return;
+        toggle(false, { returnFocus: false });
+      });
       window.addEventListener('resize', function () {
         if (!window.matchMedia('(min-width:701px)').matches && header.classList.contains('so-v84-search-open')) {
           toggle(false, { returnFocus: false });
