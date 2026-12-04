@@ -710,6 +710,7 @@
     const imageStyle = SITE.productPhotoStyle(p, p.unit, 0);
     const hoverStyle = hoverPhoto ? SITE.productPhotoStyle(p, p.unit, nextIndex) : '';
     const placeholder = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36"/></svg>';
+    const loadingIndicator = photo ? '<svg class="so-card-loader" viewBox="0 0 72 72" aria-hidden="true" focusable="false" style="display:none"><path d="M7 48C8 24 24 10 44 10c1 19-12 36-37 38Zm2-16c16-3 29 4 34 18C27 55 12 46 9 32Zm4 28C28 50 34 31 44 20"/></svg>' : '';
     const wishlistHeart = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
     const basketIcon = '<img class="so-market-card__bag-icon so-market-card__bag-icon--base" src="assets/img/icons/shop-icon-default.svg" alt="" aria-hidden="true" decoding="async">' +
       '<img class="so-market-card__bag-icon so-market-card__bag-icon--hover" src="assets/img/icons/shop-icon-hover.svg" alt="" aria-hidden="true" decoding="async">';
@@ -726,7 +727,7 @@
       '<a class="so-market-card__photo-link' + (photo ? '' : ' is-broken') + '" href="' + url + '" aria-label="View ' + esc(name) + '">' +
       (photo ? '<img class="so-product-photo" data-so-card-image src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy" style="' + imageStyle + '">' : '') +
       (hoverPhoto ? '<img class="so-product-photo so-market-card__hover-image" data-so-card-hover-image src="' + esc(hoverPhoto) + '" alt="" aria-hidden="true" loading="lazy" style="' + hoverStyle + '">' : '') +
-      '<span class="so-market-card__fallback">' + placeholder + '<span>Product photo coming soon</span></span></a>' +
+      loadingIndicator + '<span class="so-market-card__fallback">' + placeholder + '<span>Product photo coming soon</span></span></a>' +
       (saleLabel ? '<span class="so-market-card__discount' + (!p.stock ? ' so-market-card__discount--out' : '') + '">' + esc(saleLabel) + '</span>' : '') +
       '<button type="button" class="so-market-card__wish" data-wish="' + slug + '" aria-label="Add ' + esc(name) + ' to wishlist">' + wishlistHeart + '</button>' +
       '<button type="button" class="so-market-card__quick" data-quick="' + slug + '" aria-label="Quick view ' + esc(name) + '">' + ic('eye') + '<span>Quick View</span></button>' +
@@ -756,6 +757,10 @@
   // a missing image must leave the original visible, without a broken icon.
   document.addEventListener('load', function (event) {
     const img = event.target;
+    if (img && img.matches && img.matches('img[data-so-card-image]')) {
+      const link = img.closest('.so-market-card__photo-link');
+      if (link) link.classList.add('is-loaded');
+    }
     if (img && img.matches && img.matches('img[data-so-card-hover-image]')) {
       img.classList.add('is-ready');
     }
@@ -773,6 +778,66 @@
     if (link) link.classList.add('is-broken');
     img.hidden = true;
   }, true);
+  // Cached images may finish before the card's load event can be observed.
+  function watchDesktopCardImages() {
+    if (!window.matchMedia('(min-width:701px)').matches || !document.body || typeof MutationObserver !== 'function') return;
+    const sync = function (root) {
+      if (root.nodeType !== 1) return;
+      const images = root.matches('img[data-so-card-image]') ? [root] : root.querySelectorAll('img[data-so-card-image]');
+      images.forEach(function (img) {
+        const link = img.closest('.so-market-card__photo-link');
+        if (link && img.complete && img.naturalWidth) link.classList.add('is-loaded');
+      });
+    };
+    sync(document.body);
+    const observer = new MutationObserver(function (records) {
+      records.forEach(function (record) { record.addedNodes.forEach(sync); });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function setupDesktopGridControls() {
+    if (!window.matchMedia('(min-width:701px)').matches) return;
+    const targets = [
+      { grid: document.querySelector('body[data-page="home"] [data-rail="featured"]'), key: 'featured' },
+      { grid: document.querySelector('body[data-page="products"] [data-plist]'), key: 'catalog' }
+    ];
+    targets.forEach(function (target) {
+      const grid = target.grid;
+      if (!grid || grid.dataset.desktopColumnsBound) return;
+      grid.dataset.desktopColumnsBound = 'true';
+      const toolbar = document.createElement('div');
+      toolbar.className = 'so-desktop-grid-controls';
+      toolbar.hidden = true;
+      toolbar.setAttribute('role', 'group');
+      toolbar.setAttribute('aria-label', 'Product grid columns');
+      for (let columns = 2; columns <= 6; columns++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-desktop-columns', String(columns));
+        button.setAttribute('aria-label', 'Show ' + columns + ' product columns');
+        button.title = columns + ' columns';
+        const bars = Array.from({ length: columns }, function () { return '<span></span>'; }).join('');
+        button.innerHTML = '<span class="so-desktop-grid-icon" aria-hidden="true">' + bars + '</span>';
+        toolbar.appendChild(button);
+      }
+      grid.parentNode.insertBefore(toolbar, grid);
+      const setColumns = function (columns) {
+        grid.style.setProperty('--so-desktop-columns', columns);
+        toolbar.querySelectorAll('button').forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button.dataset.desktopColumns === String(columns)));
+        });
+        try { sessionStorage.setItem('so-desktop-grid-' + target.key, String(columns)); } catch (error) {}
+      };
+      let saved = target.key === 'featured' ? 4 : 3;
+      try { saved = Number(sessionStorage.getItem('so-desktop-grid-' + target.key)) || saved; } catch (error) {}
+      setColumns(saved >= 2 && saved <= 6 ? saved : 4);
+      toolbar.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-desktop-columns]');
+        if (button && window.matchMedia('(min-width:701px)').matches) setColumns(Number(button.dataset.desktopColumns));
+      });
+    });
+  }
 
   /* ------------------------------------------------------------ carousel --- */
   function carousel(root) {
@@ -872,7 +937,7 @@
   ];
 
   /* Products navigation mirrors Admin > Categories using parent_slug.
-     Show main categories first and expand their live subcategories on click.
+     Show main categories first and expand their live subcategories on desktop hover or click.
      Missing/legacy parents are displayed as roots rather than hidden. */
   function navCategoryTree() {
     var all = Array.isArray(SITE.categories) ? SITE.categories.filter(function (c) {
@@ -1858,7 +1923,6 @@
           '<button type="button" class="so-v85-cat-toggle" aria-expanded="false" aria-controls="' + id + '">' +
           navCategoryName(c) + '<span class="so-v85-cat-chevron" aria-hidden="true">▾</span></button>' +
           '<div class="so-v85-cat-children" id="' + id + '" hidden>' +
-          '<a class="so-v85-cat-view-all" href="' + url + '">View all ' + esc(c.name) + '</a>' +
           kids.map(function(k){return entry(k,depth+1);}).join('') + '</div></div>';
       }
       const groups = tree.roots.concat(tree.all);
@@ -1867,7 +1931,7 @@
         const item = entry(c,0);
         if (item) { const col = cols.reduce(function(a,b){return a.length <= b.length ? a : b;}); col.push(item); }
       });
-      panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong><a href="products.html">View All Products →</a></div>' +
+      panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong></div>' +
         '<div class="so-v85-mega-grid">' + cols.map(function(col){return '<div class="so-v85-mega-col">'+col.join('')+'</div>';}).join('') + '</div>';
     }
     panel.addEventListener('click', function (event) {
@@ -1878,10 +1942,36 @@
       children.hidden = !children.hidden;
       toggle.setAttribute('aria-expanded', String(!children.hidden));
     });
+    panel.addEventListener('mouseover', function (event) {
+      if (!desktop.matches) return;
+      const toggle = event.target.closest('.so-v85-cat-toggle');
+      if (!toggle || !panel.contains(toggle)) return;
+      const children = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (children && children.hidden) {
+        children.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+    panel.addEventListener('mouseout', function (event) {
+      if (!desktop.matches) return;
+      const parent = event.target.closest('.so-v85-cat-parent');
+      if (!parent || parent.contains(event.relatedTarget) || parent.contains(document.activeElement)) return;
+      const toggle = parent.querySelector(':scope > .so-v85-cat-toggle');
+      const children = parent.querySelector(':scope > .so-v85-cat-children');
+      if (toggle && children) {
+        children.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
     let closeTimer;
     function setOpen(open) {
       clearTimeout(closeTimer);
       panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open));
+      if (!open) panel.querySelectorAll('.so-v85-cat-toggle[aria-expanded="true"]').forEach(function (toggle) {
+        const children = document.getElementById(toggle.getAttribute('aria-controls'));
+        if (children) children.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      });
     }
     function scheduleClose(){clearTimeout(closeTimer);closeTimer=setTimeout(function(){if (!panel.contains(document.activeElement) && document.activeElement !== trigger) setOpen(false);},180);}
     trigger.addEventListener('mouseenter',function(){if(desktop.matches)setOpen(true);});
@@ -2473,6 +2563,8 @@
         Promise.resolve(storeReady).catch(function () {}).then(function () {
           mountMobileV62Styles();
           mount(active);
+          watchDesktopCardImages();
+          setupDesktopGridControls();
           setupMobileV62Home();
           setupMobileCatalogGrid();
           setupMobileNavV75();

@@ -204,7 +204,7 @@
             zone.appendChild(btnL);
             zone.appendChild(btnR);
 
-            // V64 mobile-only progress dots: follow the ORIGINAL carousel's
+            // V64 progress dots (desktop and mobile): follow the ORIGINAL carousel's
             // state, timer and arrow clicks. No duplicate autoplay timer.
             // Put them underneath the rail, not on top of the category tiles.
             const oldDots = zone.nextElementSibling && zone.nextElementSibling.classList.contains('so-v64-category-dots')
@@ -241,7 +241,6 @@
             const start = function () { stop(); timer = setInterval(function () { off = off >= Math.max(0, total - getVisible()) ? 0 : off + 1; paint(); }, 3500); };
             const stop = function () { clearInterval(timer); };
             mobileDots.addEventListener('click', function (event) {
-              if (window.innerWidth > 700) return;
               const dot = event.target.closest('button[data-cat-position]');
               if (!dot) return;
               off = Math.max(0, Math.min(Number(dot.getAttribute('data-cat-position')) || 0, Math.max(0, total - getVisible())));
