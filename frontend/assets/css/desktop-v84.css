@@ -24,6 +24,7 @@
   .so-ref-utility-bar__language .lang-toggle {font-size:clamp(12px,1.26vw,24px);padding:2px clamp(8px,1vw,20px);border:2px solid white;line-height:1.15;}
   .so-ref-utility-bar__social {border-left:1px solid white!important;height:50%;gap:0;justify-content:space-evenly;padding:0;}
   .so-ref-utility-bar__social a {width:clamp(15px,1.4vw,27px);height:clamp(15px,1.4vw,27px);min-width:0;}
+  .so-ref-utility-bar__social a img {display:block;width:78%;height:78%;object-fit:contain;margin:auto;}
   .masthead {background:#f0f1f1!important;}
   .masthead__in {max-width:none!important;width:100%;min-height:clamp(84px,7.4vw,142px);padding:8px 2.3vw!important;gap:clamp(10px,1vw,20px);flex-wrap:wrap;justify-content:flex-end;}
   .masthead__in .brand {margin-right:auto;}
@@ -90,7 +91,6 @@
   .so-v84-desktop-nav .so-v84-organic {align-self:center;}
   .so-v84-desktop-nav .so-v84-hot {width:clamp(18px,1.55vw,30px);top:-.65em;right:4px;}
   .so-v85-best-badge {position:absolute;right:5px;top:-.65em;border:1px solid rgba(255,255,255,.7);border-radius:20px;background:#307323;color:white;font:500 clamp(6px,.5vw,10px)/1 Poppins,sans-serif;padding:1px 4px;}
-  .so-ref-utility-bar__social a[aria-label="Facebook"] img {width:78%;height:78%;}
   .masthead__in #wishlistBtn .util__ic {background-image:url('../img/desktop-v84/heart.svg?v=85');}
   .masthead__in #cartBtn .util__ic {background-image:url('../img/desktop-v84/cart.svg?v=85');}
   .so-v85-mega[hidden] {display:none!important;}
@@ -199,4 +199,31 @@
 @media (min-width:701px) and (max-width:1100px) {
   .masthead.so-v84-search-open .masthead__in > .searchbar {margin-left:max(0px,calc(clamp(20px,8vw,100px) - 10px))!important;}
   .so-v84-desktop-nav .so-v84-organic > .so-v88-organic-text {width:clamp(64px,8.3vw,91px);}
+}
+
+
+/* V89 — requested desktop/header refinements and mobile wishlist fill. */
+@media (min-width:701px) {
+  .so-ref-utility-bar__language .lang-toggle {
+    min-width: calc(clamp(70px,5.8vw,110px) + 20px);
+    min-height: calc(clamp(24px,2vw,32px) + 10px);
+    padding-inline: calc(clamp(7px,.85vw,16px) + 10px) !important;
+    padding-block: 7px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  .so-ref-utility-bar__social a[aria-label="Facebook"] img,
+  .so-ref-utility-bar__social a[aria-label="Instagram"] img {
+    width: 78%;
+    height: 78%;
+  }
+}
+@media (max-width:700px) {
+  .so-mini-header__wish svg {
+    display: block;
+    width: 27px;
+    height: 26px;
+  }
 }

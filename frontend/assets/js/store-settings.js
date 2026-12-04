@@ -23,7 +23,11 @@
     addr1: ['Dharapuram Road, Erode'],
     addr2: ['Tamil Nadu - 638 004']
   };
-  function phoneHref(phone) { return String(phone || '').replace(/[^+0-9]/g, ''); }
+  function firstPhone(phone) {
+    var parts = String(phone || '').split(/[\/|,;&]+/).map(function (v) { return v.trim(); }).filter(Boolean);
+    return parts[0] || String(phone || '').trim();
+  }
+  function phoneHref(phone) { return String(firstPhone(phone)).replace(/[^+0-9]/g, ''); }
   function addressParts(address) {
     var parts = String(address || '').split(',').map(function (v) { return v.trim(); }).filter(Boolean);
     return { first: parts.slice(0, 2).join(', '), second: parts.slice(2).join(', ') };
@@ -55,7 +59,7 @@
       sh.phone = current.storePhone;
       sh.phoneHref = phoneHref(current.storePhone);
       sh.email = current.storeEmail;
-      sh.whatsapp = current.storePhone;
+      sh.whatsapp = firstPhone(current.storePhone);
       if (desktop) sh.wholesaleEmail = current.storeEmail;
       sh.freeShipOver = current.freeShipMin;
       sh.taxRate = current.taxRate;

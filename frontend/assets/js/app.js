@@ -958,6 +958,7 @@
 
   function headerHTML(active) {
     const sh = SITE.shop;
+    const mobileWishlistFilled = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="#ed111c"><path d="M12 21.2l-1.45-1.32C5.4 15.2 2 12.1 2 8.28 2 5.2 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.2 22 8.28c0 3.82-3.4 6.92-8.55 11.6L12 21.2z"/></svg>';
     return '' +
       // V59 — preserve owner-supplied SVG colors and icons in TWO mobile rows.
       // Only the MAROON text tracks roll; the two colored bars stay fixed.
@@ -1004,7 +1005,7 @@
       '<button type="button" class="so-mini-header__menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/header-menu.svg" alt=""></button>' +
       '<a href="index.html" class="so-mini-header__logo" aria-label="Shanmuki Organics home"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a>' +
       '<div class="so-mini-header__actions">' +
-      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist"><img src="assets/img/reference-icons/header-heart.svg" alt=""><span class="sr-only">Wishlist</span><span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
+      '<a class="so-mini-header__wish" href="wishlist.html" aria-label="Wishlist">' + mobileWishlistFilled + '<span class="sr-only">Wishlist</span><span class="so-mini-header__badge" data-wish-count data-count="0">0</span></a>' +
       '<button type="button" class="so-mini-header__cart" data-open-cart aria-label="Open shopping cart"><img src="assets/img/reference-icons/header-bag.svg" alt=""><span class="sr-only">Cart</span><span class="so-mini-header__badge" data-cart-count data-count="0">0</span></button>' +
       '</div></div>' +
       // Collapsed search uses the owner's original MINI SVG below the mobile header.
@@ -1897,16 +1898,50 @@
       const form = document.querySelector('.masthead__in > .searchbar');
       if (!button || !form) return;
       const header = button.closest('.masthead');
-      function toggle(open) {
+      const input = form.querySelector('input');
+      function toggle(open, options) {
+        options = options || {};
         header.classList.toggle('so-v84-search-open', open);
         button.setAttribute('aria-expanded', String(open));
-        if (open) form.querySelector('input').focus({preventScroll:true});
-        else { const suggestion=form.querySelector('[data-suggest]'); if(suggestion) suggestion.classList.remove('is-open'); button.focus({preventScroll:true}); }
+        if (open) {
+          if (input) input.focus({preventScroll:true});
+        } else {
+          const suggestion = form.querySelector('[data-suggest]');
+          if (suggestion) suggestion.classList.remove('is-open');
+          if (input) input.blur();
+          if (options.returnFocus !== false) button.focus({preventScroll:true});
+        }
       }
-      button.addEventListener('click', function () { if (window.matchMedia('(min-width:701px)').matches) toggle(!header.classList.contains('so-v84-search-open')); });
+      button.addEventListener('click', function (event) {
+        if (!window.matchMedia('(min-width:701px)').matches) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle(!header.classList.contains('so-v84-search-open'));
+      });
       const closeDesktop = form.querySelector('.so-v88-desktop-collapse');
-      if (closeDesktop) closeDesktop.addEventListener('click', function () { if (window.matchMedia('(min-width:701px)').matches) toggle(false); });
-      form.addEventListener('keydown', function (event) { if (event.key === 'Escape' && window.matchMedia('(min-width:701px)').matches) { toggle(false); button.focus(); } });
+      if (closeDesktop) closeDesktop.addEventListener('click', function (event) {
+        if (!window.matchMedia('(min-width:701px)').matches) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle(false);
+      });
+      form.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && window.matchMedia('(min-width:701px)').matches) {
+          event.preventDefault();
+          toggle(false);
+        }
+      });
+      document.addEventListener('pointerdown', function (event) {
+        if (!window.matchMedia('(min-width:701px)').matches) return;
+        if (!header.classList.contains('so-v84-search-open')) return;
+        if (form.contains(event.target) || button.contains(event.target)) return;
+        toggle(false, { returnFocus: false });
+      });
+      window.addEventListener('resize', function () {
+        if (!window.matchMedia('(min-width:701px)').matches && header.classList.contains('so-v84-search-open')) {
+          toggle(false, { returnFocus: false });
+        }
+      });
     });
 
     safe('lang', applyLang);
