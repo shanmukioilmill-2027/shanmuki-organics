@@ -14,7 +14,7 @@ BEGIN
  END IF;
  RETURN QUERY SELECT s.review_id FROM public.so_home_review_selection_v108 s JOIN public.reviews r ON r.id=s.review_id WHERE r.approved IS TRUE;
 END; $$;
-CREATE OR REPLACE FUNCTION public.so_home_reviews_admin_set_v109(p_review_id uuid,p_selected boolean)
+CREATE OR REPLACE FUNCTION public.so_home_reviews_admin_set_v108(p_review_id uuid,p_selected boolean)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
  IF auth.uid() IS NULL OR NOT EXISTS (SELECT 1 FROM public.ownpay_payment_admins a WHERE a.user_id=auth.uid()) THEN
