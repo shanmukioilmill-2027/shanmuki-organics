@@ -307,3 +307,83 @@
     transform:none!important;
   }
 }
+
+/* V103: desktop-only, common card sizing and exact home header right alignment. */
+@media (min-width:701px) {
+  html body[data-page="home"] :is(.home-bestsellers,.bg-cream):has(.v101-home-scroll) > .container > .sec-head.v100-grid-head {
+    display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-areas:"title controls" "link controls"!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    justify-content:stretch!important;justify-items:start!important;align-items:center!important;
+    position:relative!important;box-sizing:border-box!important;
+  }
+  html body[data-page="home"] :is(.home-bestsellers,.bg-cream):has(.v101-home-scroll) > .container > .sec-head.v100-grid-head > .v100-grid-tools {
+    grid-area:controls!important;justify-self:end!important;align-self:center!important;
+    display:flex!important;position:static!important;inset:auto!important;transform:none!important;
+    float:none!important;justify-content:flex-end!important;flex-wrap:nowrap!important;
+    width:max-content!important;max-width:100%!important;margin:0 0 0 auto!important;
+  }
+  @media (max-width:1050px) {
+    html body[data-page="home"] :is(.home-bestsellers,.bg-cream):has(.v101-home-scroll) > .container > .sec-head.v100-grid-head {
+      grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title" "link" "controls"!important;
+    }
+  }
+  /* The existing cards are inline-size containers. Scale the actions with their
+     actual widths, not the browser width or just the number of columns. */
+  html body:not([data-page="admin"]) .so-market-card {
+    --v101-action-height:clamp(34px,12cqw,60px);
+    --v101-bag-size:calc(var(--v101-action-height) + 14px);
+    --v101-action-radius:clamp(7px,3cqw,12px);
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__qty :is(button,output) {
+    font-size:clamp(18px,calc(4.35cqw + 5px),27px)!important;
+    line-height:1!important;font-weight:700!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__qty output {
+    font-size:clamp(19px,calc(4.35cqw + 10px),30px)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add {
+    font-size:clamp(21px,calc(3.95cqw + 10px),28px)!important;
+    padding:0 calc(var(--v101-bag-size) + 3px) 0 3px!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled {padding:0 3px!important;}
+  /* Text has its own width container: cap the larger font at the space left
+     before the round bag. This preserves a single English line without overflow. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add > .so-market-card__add-label {
+    container-type:inline-size;flex:1 1 0!important;min-width:0!important;
+    width:100%!important;gap:.25em!important;letter-spacing:0!important;
+    flex-wrap:nowrap!important;white-space:nowrap!important;
+    font-size:inherit!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add > .so-market-card__add-label > span {
+    font-size:min(1em,11.8cqw)!important;line-height:1.1!important;letter-spacing:0!important;
+    white-space:nowrap!important;
+  }
+  html.lang-ta body:not([data-page="admin"]) .so-market-card .so-market-card__add .so-market-card__add-label::after {
+    font-size:min(1em,10.5cqw)!important;white-space:nowrap!important;line-height:1.2!important;
+  }
+  /* Preserve the round cart end in both hover and normal states. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled):hover {background:transparent!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add::before {right:calc(var(--v101-bag-size)/2)!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled::before {right:0!important;}
+  /* Same real Quick View element in featured, bestseller, catalog and all cards.
+     3px extra on each side, independent of selected grid. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media > .so-market-card__quick {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    position:absolute!important;right:5.5%!important;bottom:4.4%!important;left:auto!important;top:auto!important;
+    width:auto!important;height:auto!important;min-width:0!important;max-width:89%!important;
+    min-height:clamp(25px,8cqw,42px)!important;
+    padding:clamp(4px,1.2cqw,8px) calc(clamp(6px,1.7cqw,14px) + 3px)!important;
+    border-radius:999px!important;gap:clamp(3px,1.3cqw,6px)!important;
+    border:0!important;background:#307323!important;color:#fff!important;
+    font-size:clamp(10px,3.3cqw,16px)!important;line-height:1.1!important;
+    opacity:0!important;pointer-events:none!important;transform:translateY(4px)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__quick > span {display:inline!important;white-space:nowrap!important;font-size:inherit!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__quick > svg {width:clamp(13px,4.5cqw,21px)!important;height:clamp(13px,4.5cqw,21px)!important;flex:none!important;}
+  html body:not([data-page="admin"]) .so-market-card:hover .so-market-card__media > .so-market-card__quick,
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media > .so-market-card__quick:focus-visible {
+    opacity:1!important;pointer-events:auto!important;transform:none!important;
+  }
+}
