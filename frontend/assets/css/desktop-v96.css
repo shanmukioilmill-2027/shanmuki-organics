@@ -1,0 +1,57 @@
+/* V96: desktop-only storefront corrections. Loaded with min-width:701px. */
+@media (min-width:701px) {
+  body[data-page="home"] #heroSlider { --v96-art-height: 37.71vw; }
+  body[data-page="home"] #heroSlider .hero__track { height:calc(var(--v96-art-height) + 180px)!important; }
+  body[data-page="home"] #heroSlider .hero__slide { height:100%!important; min-height:0!important; flex:0 0 100%!important; }
+  body[data-page="home"] #heroSlider .hero__artwork { height:var(--v96-art-height)!important; min-height:0!important; max-height:none!important; }
+  body[data-page="home"] #heroSlider .hero__artwork.so-v91-shape-desktop.v96-normalized-mask {
+    mask-size:var(--v96-mask-size)!important; -webkit-mask-size:var(--v96-mask-size)!important;
+    mask-position:var(--v96-mask-position)!important; -webkit-mask-position:var(--v96-mask-position)!important;
+  }
+  /* Existing translated labels replace English, rather than appearing beside it. */
+  html.lang-en .sec-head:has(.sec-title) .sec-sub { display:none!important; }
+  html.lang-ta .sec-head:has(.sec-sub:not(:empty)) .sec-title { display:none!important; }
+  html.lang-ta .sec-head .sec-sub:not(:empty) { display:block!important; margin:0!important; font:700 clamp(20px,1.85vw,32px)/1.45 'Noto Sans Tamil',sans-serif!important; color:var(--ink,#23352c)!important; }
+  html.lang-ta .sec-head--oneline { justify-content:center!important; align-items:center!important; text-align:center!important; }
+  html.lang-en .catcard > span:not(.catcard__img):not(.catcard__count) { display:none!important; }
+  html.lang-ta .catcard:has(>span:not(.catcard__img):not(.catcard__count):not(:empty)) > b { display:none!important; }
+  html.lang-ta .catcard > span:not(.catcard__img):not(.catcard__count):not(:empty) { display:block!important; font:700 clamp(12px,1.05vw,19px)/1.45 'Noto Sans Tamil',sans-serif!important; color:var(--ink,#23352c)!important; text-align:center; white-space:normal!important; overflow-wrap:anywhere; }
+  html.lang-ta .masthead__in .auth-items .util__tx .ta { display:block!important; font:600 clamp(9px,.67vw,13px)/1.4 'Noto Sans Tamil',sans-serif; white-space:nowrap; }
+  html.lang-ta .pagehead :is(h1,h2):has(+.ta:not(:empty)) { display:none!important; }
+  html.lang-ta .pagehead :is(h1,h2)+.ta:not(:empty) { display:block!important; font:700 clamp(23px,2.3vw,40px)/1.45 'Noto Sans Tamil',sans-serif; color:var(--ink,#23352c); }
+  html.lang-en .why>.ta,html.lang-en .farm>.ta,html.lang-en .tmz__head>.ta,html.lang-en .news__body>.ta { display:none!important; }
+  html.lang-ta :is(.why,.farm,.tmz__head,.news__body):has(>.ta:not(:empty))>h3 { display:none!important; }
+  html.lang-ta :is(.why,.farm,.tmz__head,.news__body)>.ta { display:block!important; font:700 clamp(17px,1.5vw,25px)/1.45 'Noto Sans Tamil',sans-serif; color:var(--ink,#23352c); }
+  html.lang-en :is(.why__item,.news__perk)>span:last-child>span,html.lang-en .stat>span:last-child>em { display:none!important; }
+  html.lang-ta :is(.why__item,.news__perk)>span:last-child:has(>span:not(:empty))>b,html.lang-ta .stat>span:last-child:has(>em:not(:empty))>span { display:none!important; }
+  html.lang-ta :is(.why__item,.news__perk)>span:last-child>span,html.lang-ta .stat>span:last-child>em { font-weight:600; font-style:normal; }
+  html.lang-ta .v96-en:has(+.v96-ta) { display:none!important; }
+  html.lang-ta .v96-ta[hidden] { display:inline!important; font-family:'Noto Sans Tamil',sans-serif; }
+  html.lang-ta body[data-page="home"] .hero__cta>a:first-child::after { content:'இப்போது வாங்குங்கள்'; font-family:'Noto Sans Tamil',sans-serif; }
+  html.lang-ta .so-market-card__add-label>span { display:none!important; }
+  html.lang-ta .so-market-card__add:not(:disabled) .so-market-card__add-label::after { content:'கூடையில் சேர்'; white-space:normal; font-family:'Noto Sans Tamil',sans-serif; }
+  html.lang-ta .so-market-card__add:disabled .so-market-card__add-label::after { content:'இருப்பில் இல்லை'; white-space:normal; font-family:'Noto Sans Tamil',sans-serif; }
+  /* Same outline glyph and selected dark outline as the supplied mobile controls. */
+  .v96-grid-tools[hidden] { display:flex!important; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-left:auto; }
+  .v96-grid-tools button { width:40px;height:40px; flex:0 0 40px; border:2px solid transparent; border-radius:5px; display:grid;place-items:center; background:transparent; color:#277b2f; padding:3px; cursor:pointer; }
+  .v96-grid-tools button[aria-pressed="true"] { border-color:#343b38; background:#eef6e9; }
+  .v96-grid-tools button:focus-visible { outline:2px solid #307323; outline-offset:2px; }
+  .v96-grid-tools svg { width:30px;height:30px;display:block; }
+  .v96-grid-tools svg rect { fill:#eef6e9;stroke:currentColor;stroke-width:1.8; }
+  .v96-grid-tools button[aria-pressed="true"] svg rect { fill:#dfeedd; }
+  .v96-grid-tools--catalog { margin:0 0 12px; }
+  .pgrid.v96-grid { display:grid!important;grid-template-columns:repeat(var(--v96-columns,4),minmax(0,1fr))!important;align-items:stretch!important; }
+  .v96-grid .so-market-card__title { font-size:clamp(14px,6.4cqw,32px)!important;line-height:1.26!important; }
+  html.lang-ta .v96-grid .so-market-card__title { font-family:'Noto Sans Tamil',sans-serif!important;font-size:clamp(12px,5.6cqw,25px)!important;letter-spacing:0!important;line-height:1.48!important; }
+  html.lang-ta .v96-grid[data-v96-cols="5"] .so-market-card__title,html.lang-ta .v96-grid[data-v96-cols="6"] .so-market-card__title { font-size:clamp(11px,5.25cqw,20px)!important; }
+  .v96-grid .so-market-card__bottom { grid-template-columns:minmax(0,.9fr) minmax(0,1.8fr)!important;gap:6px!important; align-items:stretch; }
+  .v96-grid .so-market-card__qty { min-height:clamp(32px,11cqw,62px)!important; border-radius:7px!important; }
+  .v96-grid .so-market-card__qty :is(button,output) { font-size:clamp(11px,5cqw,24px)!important; }
+  .v96-grid .so-market-card__add { --so-bag-diameter:clamp(29px,14.7cqw,65px); min-height:clamp(32px,11cqw,62px)!important; position:relative; overflow:visible!important; border-radius:8px 999px 999px 8px!important; padding:3px calc(var(--so-bag-diameter) + 3px) 3px 5px!important; font-size:clamp(9px,4.15cqw,19px)!important; line-height:1.16!important; }
+  .v96-grid .so-market-card__add-label { display:flex;flex-wrap:wrap;gap:.15em .25em;white-space:normal;line-height:1.16; }
+  .v96-grid .so-market-card__bag { position:absolute;top:50%;right:1px!important;width:var(--so-bag-diameter)!important;height:var(--so-bag-diameter)!important;min-height:0!important;border:2px solid white!important;box-shadow:none!important;transform:translateY(-50%);border-radius:50%!important; }
+  .v96-grid .so-market-card__bag .so-market-card__bag-icon { width:55%;height:55%; }
+  .v96-grid .so-market-card__review { flex-wrap:wrap; }
+  .v96-grid .so-market-card__add:disabled { padding:3px 5px!important;border-radius:8px!important; }
+  @container (max-width: 215px) { .v96-grid .so-market-card__bottom { grid-template-columns:minmax(0,1fr)!important; } .v96-grid .so-market-card__add-label { flex-wrap:nowrap; } }
+}
