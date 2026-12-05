@@ -359,11 +359,19 @@
   function products() {
     const filterBtn = document.querySelector('[data-mobile-filter-toggle]');
     const filterPanel = document.querySelector('[data-filters]');
+    // V115: mobile-only controls; preserve the original SVG and label.
+    const mobileCatalog = window.matchMedia('(max-width: 700px)');
+    function setMobileFilter(open) {
+      if (!filterBtn || !filterPanel) return;
+      filterPanel.classList.toggle('is-open', open);
+      filterBtn.setAttribute('aria-expanded', String(open));
+      filterBtn.setAttribute('aria-label', open ? 'Close filters' : 'Open filters');
+    }
     if (filterBtn && filterPanel) {
+      setMobileFilter(false);
       filterBtn.addEventListener('click', function () {
-        const open = filterPanel.classList.toggle('is-open');
-        filterBtn.setAttribute('aria-expanded', String(open));
-        filterBtn.textContent = open ? '✕ Hide product filters / மூடு' : '☷ Show product filters / வடிகட்டி';
+        if (!mobileCatalog.matches) return;
+        setMobileFilter(!filterPanel.classList.contains('is-open'));
       });
     }
     const priceCeiling = Math.max(1000, Math.ceil(Math.max.apply(Math, SITE.products.map(function (p) { return Number(p.price) || 0; })) / 100) * 100, parseInt(qs('max') || '0', 10) || 0);
@@ -471,7 +479,18 @@
     if (maxEl) { maxEl.value = state.max; maxEl.max = String(priceCeiling); }
     if (slider) { slider.min = '0'; slider.max = String(priceCeiling); slider.step = priceCeiling > 5000 ? '100' : '10'; slider.value = state.max; }
 
+    function updateMobileCategoryTitle() {
+      const title = $('[data-mobile-cat-title]');
+      if (!title) return;
+      const names = state.cats.map(function (slug) {
+        const category = SITE.cat(slug);
+        return category ? category.name : '';
+      }).filter(Boolean);
+      title.textContent = names.length ? names.join(' / ') : 'All Products';
+    }
+
     function apply() {
+      updateMobileCategoryTitle();
       let list = SITE.products.slice();
       if (state.q) list = A.searchIndex(state.q);
       if (state.cats.length) list = list.filter(function (p) {
@@ -558,12 +577,21 @@
           if (t.checked) {
             $$('[data-f-cats] input[type="checkbox"]').forEach(function (input) {
               if (input === t) return;
-              if (categoryIsAncestor(input.value, t.value) || categoryIsAncestor(t.value, input.value))
+              // Mobile category selection replaces the previous category.
+              // Desktop retains its original multi-category behavior.
+              if (mobileCatalog.matches || categoryIsAncestor(input.value, t.value) || categoryIsAncestor(t.value, input.value))
                 input.checked = false;
             });
           }
           state.cats = $$('[data-f-cats] input[type="checkbox"]:checked').map(function (i) { return i.value; });
-          state.page = 1; apply(); return;
+          state.page = 1;
+          if (mobileCatalog.matches) {
+            setMobileFilter(false);
+            apply();
+            const heading = $('[data-mobile-cat-title]');
+            if (heading) heading.scrollIntoView({block: 'center', behavior: 'instant'});
+          } else apply();
+          return;
         }
         if (t.hasAttribute('data-f-rating')) { state.rating = +t.value; state.page = 1; apply(); return; }
         if (t.hasAttribute('data-f-stock')) { state.stockFilter = t.checked ? t.value : ''; state.page = 1; apply(); return; }
