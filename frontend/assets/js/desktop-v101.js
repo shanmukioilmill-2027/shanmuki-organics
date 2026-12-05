@@ -146,3 +146,93 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* V114: extend V112 photo recovery to storefront product grids, including
+   catalog filters/pagination, related cards and wishlist. Desktop only. */
+(function () {
+  'use strict';
+  const desktop = matchMedia('(min-width:701px)');
+  const selector = '.so-market-card .so-market-card__photo-link > img[data-so-card-image]';
+  const states = new Map();
+  const normalize = src => { try { return new URL(src, document.baseURI).href; } catch (_) { return src; } };
+  const linkOf = img => img.closest('.so-market-card__photo-link');
+  function show(img) {
+    img.hidden = false;
+    linkOf(img)?.classList.remove('is-broken');
+  }
+  function recover(img, state) {
+    if (!desktop.matches || !img.isConnected) return;
+    const next = state.photos.find(item => !state.tried.has(normalize(item.src)));
+    if (!next) {
+      img.hidden = true;
+      linkOf(img)?.classList.add('is-broken');
+      return;
+    }
+    state.tried.add(normalize(next.src));
+    show(img);
+    if (state.product && typeof window.SITE?.productPhotoStyle === 'function') {
+      img.style.cssText = window.SITE.productPhotoStyle(state.product, state.product.unit, next.index);
+    }
+    img.src = next.src;
+  }
+  function prepare(img) {
+    if (states.has(img)) return;
+    // V112 already handles the homepage rails on installations that have it.
+    if (img.closest('body[data-page="home"] :is([data-rail="featured"],[data-rail="bestseller"])') &&
+        document.querySelector('script[src*="home-desktop-photo-v112.js"]')) return;
+    const original = img.getAttribute('src');
+    if (!original || !original.trim()) return;
+    const slug = img.closest('.so-market-card')?.dataset.slug;
+    const product = window.SITE?.byslug?.(slug);
+    const variants = product?.variant_images || {};
+    const hasVariants = Object.values(variants).some(list => Array.isArray(list) && list.length);
+    const source = hasVariants ? variants[product.unit] : product?.images;
+    const photos = (Array.isArray(source) ? source : []).map((src,index) => ({src:typeof src === 'string' ? src.trim() : '',index})).filter(item => item.src);
+    const state = {product, photos, tried:new Set([normalize(original)]), original,
+      style:img.getAttribute('style'), loading:img.getAttribute('loading'), decoding:img.getAttribute('decoding')};
+    state.load = () => { if (desktop.matches && img.naturalWidth > 0) show(img); };
+    state.error = () => recover(img,state);
+    states.set(img,state);
+    img.addEventListener('load',state.load);
+    img.addEventListener('error',state.error);
+    img.loading = 'eager';
+    img.decoding = 'async';
+    if (img.complete && img.naturalWidth > 0) show(img);
+    else if (img.complete && img.naturalWidth === 0) recover(img,state);
+  }
+  function detach(img,state,restore) {
+    img.removeEventListener('load',state.load);
+    img.removeEventListener('error',state.error);
+    states.delete(img);
+    if (!restore) return;
+    for (const [key,value] of [['style',state.style],['loading',state.loading],['decoding',state.decoding]]) {
+      if (value === null) img.removeAttribute(key); else img.setAttribute(key,value);
+    }
+    if (img.getAttribute('src') !== state.original) {
+      show(img);
+      img.setAttribute('src',state.original);
+    }
+  }
+  function sync() {
+    if (!desktop.matches) return;
+    for (const [img,state] of states) if (!img.isConnected) detach(img,state,false);
+    document.querySelectorAll(selector).forEach(prepare);
+  }
+  function start() {
+    if (!document.body || document.body.dataset.page === 'admin') return;
+    const observer = new MutationObserver(sync);
+    function update() {
+      observer.disconnect();
+      if (desktop.matches) {
+        observer.observe(document.body,{childList:true,subtree:true});
+        sync();
+      } else {
+        for (const [img,state] of states) detach(img,state,img.isConnected);
+      }
+    }
+    desktop.addEventListener('change',update);
+    update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
