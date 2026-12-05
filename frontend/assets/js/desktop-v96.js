@@ -1,4 +1,4 @@
-/* V97 desktop-only fix: idempotent translations and bounded DOM observation. */
+/* V99 desktop-only grid refinement: 2-6 columns, fixed-width icons, bounded scroll wrappers. */
 (function () {
   'use strict';
   const desktop = matchMedia('(min-width:701px)');
@@ -44,11 +44,16 @@
   }
   function gridIcon(n) {
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-    // Fixed-width outlined columns: adding columns widens the glyph, not its bars.
-    const width=10,gap=3,total=n*width+(n-1)*gap;
-    svg.setAttribute('viewBox',`0 0 ${total+4} 28`);svg.setAttribute('aria-hidden','true');
-    svg.style.width=`${total+4}px`;
-    for(let i=0;i<n;i++){const r=document.createElementNS(ns,'rect');r.setAttribute('x',2+i*(width+gap));r.setAttribute('y',4);r.setAttribute('width',width);r.setAttribute('height',20);r.setAttribute('rx','.5');svg.appendChild(r);}
+    const total=26, gap=2.2, inner=total-(n-1)*gap, bar=Math.max(1.6, inner/n), outer=30;
+    svg.setAttribute('viewBox',`0 0 ${outer} 28`);svg.setAttribute('aria-hidden','true');
+    svg.style.width=`${outer}px`;
+    const used=n*bar+(n-1)*gap, start=(outer-used)/2;
+    for(let i=0;i<n;i++){
+      const r=document.createElementNS(ns,'rect');
+      r.setAttribute('x',String(start+i*(bar+gap)).slice(0,6));
+      r.setAttribute('y','4');r.setAttribute('width',String(bar).slice(0,6));r.setAttribute('height','20');r.setAttribute('rx','.7');
+      svg.appendChild(r);
+    }
     return svg;
   }
   function hideLegacyGridTools(grid,group) {
@@ -75,15 +80,23 @@
       if(numbers.every((n,i)=>n>0&&(!i||n===numbers[i-1]+1)))parent.classList.add('v98-legacy-grid-tools');
     });
   }
+  function ensureScrollWrap(grid) {
+    if(grid.parentElement?.classList.contains('v99-grid-scroll'))return grid.parentElement;
+    const wrap=document.createElement('div');
+    wrap.className='v99-grid-scroll';
+    grid.before(wrap);
+    wrap.appendChild(grid);
+    return wrap;
+  }
   function grids() {
     q('[data-rail="featured"],[data-rail="bestseller"],body[data-page="products"] [data-plist]').forEach(grid=>{
-      if(grid.classList.contains('v96-grid')){const scope=grid.dataset.rail?grid.closest('section'):grid.parentElement;const existing=scope?.querySelector('.v96-grid-tools');if(existing)hideLegacyGridTools(grid,existing);return;}
+      if(grid.classList.contains('v96-grid')){const scope=grid.dataset.rail?grid.closest('section'):grid.parentElement;const existing=scope?.querySelector('.v96-grid-tools');ensureScrollWrap(grid);if(existing)hideLegacyGridTools(grid,existing);return;}
       const rail=grid.dataset.rail||'catalog',key='so-v96-desktop-cols-'+rail;
       let value=rail==='catalog'?3:4;
-      try{const saved=Number(sessionStorage.getItem(key));if(saved>=1&&saved<=6&&Number.isInteger(saved))value=saved;}catch(_){}
+      try{const saved=Number(sessionStorage.getItem(key));if(saved>=2&&saved<=6&&Number.isInteger(saved))value=saved;}catch(_){}
       const group=document.createElement('div');group.hidden=true;group.style.display='none';group.className='v96-grid-tools'+(rail==='catalog'?' v96-grid-tools--catalog':'');group.setAttribute('role','group');group.setAttribute('aria-label','Desktop product columns');
-      function set(n){grid.dataset.v96Cols=String(n);grid.style.setProperty('--v96-columns',n);q('button',group).forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.columns)===n)));try{sessionStorage.setItem(key,String(n));}catch(_){}}
-      for(let n=1;n<=6;n++){const b=document.createElement('button');b.type='button';b.dataset.columns=String(n);b.title=n+' column'+(n===1?'':'s');b.setAttribute('aria-label',b.title);b.appendChild(gridIcon(n));b.addEventListener('click',()=>{if(desktop.matches)set(n);});group.appendChild(b);}
+      function set(n){const cols=Math.min(6,Math.max(2,Number(n)||value));grid.dataset.v96Cols=String(cols);grid.style.setProperty('--v96-columns',cols);const wrap=ensureScrollWrap(grid);wrap.dataset.v96Cols=String(cols);q('button',group).forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.columns)===cols)));try{sessionStorage.setItem(key,String(cols));}catch(_){}}
+      for(let n=2;n<=6;n++){const b=document.createElement('button');b.type='button';b.dataset.columns=String(n);b.title=n+' column'+(n===1?'':'s');b.setAttribute('aria-label',b.title);b.appendChild(gridIcon(n));b.addEventListener('click',()=>{if(desktop.matches)set(n);});group.appendChild(b);}
       const header=rail!=='catalog'&&grid.closest('section')?.querySelector('.sec-head');
       if(header)header.appendChild(group);else grid.before(group);
       grid.classList.add('v96-grid');set(value);hideLegacyGridTools(grid,group);

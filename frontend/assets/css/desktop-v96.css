@@ -114,3 +114,36 @@
   .v96-grid[data-v96-cols="5"] .so-market-card__title {font-size:clamp(11px,5.6cqw,20px)!important;}
   .v96-grid[data-v96-cols="6"] .so-market-card__title {font-size:clamp(10px,5.4cqw,18px)!important;}
 }
+
+
+/* V99 — desktop grid cleanup: remove 1-column, keep grids inside container, improve rounding. */
+@media (min-width:701px) {
+  .v96-grid-tools[hidden] { justify-content:flex-end!important; }
+  .v96-grid-tools button { min-width:40px!important; padding:4px 4px!important; }
+  .v96-grid-tools svg { width:30px!important; }
+  .v99-grid-scroll { width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; padding-bottom:8px; scrollbar-gutter:stable both-edges; }
+  .v99-grid-scroll::-webkit-scrollbar { height:10px; }
+  .v99-grid-scroll::-webkit-scrollbar-thumb { background:#c9d6c6; border-radius:999px; }
+  .v99-grid-scroll > .pgrid.v96-grid { min-width:100%; }
+  .v99-grid-scroll[data-v96-cols="5"] > .pgrid.v96-grid { min-width:1220px!important; }
+  .v99-grid-scroll[data-v96-cols="6"] > .pgrid.v96-grid { min-width:1420px!important; }
+  body[data-page="home"] section:has(.v96-grid) .sec-head>.v96-grid-tools { justify-self:end!important; margin-left:auto!important; }
+  body[data-page="home"] .home-bestsellers .sec-head,
+  body[data-page="home"] section:has([data-rail="featured"].v96-grid) .sec-head { grid-template-columns:minmax(0,1fr) auto!important; grid-template-areas:"title controls" "link controls"!important; }
+  .v96-grid .so-market-card { border-radius:20px!important; overflow:hidden!important; }
+  .v96-grid .so-market-card__media { --so-photo-radius:18px; }
+  .v96-grid[data-v96-cols="2"] .so-market-card__media { --so-photo-radius:20px; }
+  .v96-grid[data-v96-cols="3"] .so-market-card__media { --so-photo-radius:21px; }
+  .v96-grid[data-v96-cols="4"] .so-market-card__media { --so-photo-radius:19px; }
+  .v96-grid[data-v96-cols="5"] .so-market-card__media,
+  .v96-grid[data-v96-cols="6"] .so-market-card__media { --so-photo-radius:17px; }
+  .v96-grid .so-market-card__mrp { text-decoration-thickness:2px!important; text-decoration-color:#d14539!important; }
+  .v96-grid .so-market-card__qty, .v96-grid .so-market-card__add { border-radius:12px!important; }
+  .v96-grid .so-market-card__add { border-radius:12px 999px 999px 12px!important; }
+  .v96-grid .so-market-card__bottom { align-items:stretch!important; }
+  .v96-grid[data-v96-cols="2"] .so-market-card__bottom { grid-template-columns:minmax(0,.82fr) minmax(0,1.95fr)!important; }
+  .v96-grid[data-v96-cols="2"] .so-market-card__content { padding-left:14px!important; padding-right:14px!important; }
+  .v96-grid[data-v96-cols="5"] .so-market-card__add, .v96-grid[data-v96-cols="6"] .so-market-card__add { font-size:clamp(9px,4cqw,14px)!important; }
+  .v96-grid[data-v96-cols="5"] .so-market-card__title, .v96-grid[data-v96-cols="6"] .so-market-card__title { line-height:1.22!important; }
+  .v96-grid[data-v96-cols="5"] .so-market-card__bottom, .v96-grid[data-v96-cols="6"] .so-market-card__bottom { grid-template-columns:minmax(0,.92fr) minmax(0,1.8fr)!important; }
+}
