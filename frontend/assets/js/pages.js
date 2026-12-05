@@ -267,66 +267,65 @@
 
   /* ============================================================= home ==== */
   function home() {
-    /* Responsive testimonials: 1 card on phones, 2 on tablets, 3 on desktop.
-       Keep all reviews available via the dots (no reviews are discarded). */
-    const host = $('[data-tmz]');
-    if (host && Array.isArray(SITE.reviewPool) && SITE.reviewPool.length) {
-      const pool = SITE.reviewPool;
-      const track = $('.tmz__track', host), dots = $('.tmz__dots', host);
-      let per = 0, page = 0, timer = null;
-      const visible = function () {
-        return window.innerWidth <= 700 ? 1 : window.innerWidth <= 1180 ? 2 : host.hasAttribute('data-v107-reviews') ? 4 : 3;
-      };
-      const go = function (i) {
-        const pages = Math.ceil(pool.length / per);
-        page = (i + pages) % pages;
-        track.style.transform = 'translateX(' + (-page * 100) + '%)';
-        $$('button', dots).forEach(function (b, k) {
-          b.classList.toggle('is-on', k === page);
-          b.setAttribute('aria-current', k === page ? 'true' : 'false');
-        });
-      };
-      const render = function () {
-        const next = visible();
-        if (next === per) return;
-        const firstReview = per ? page * per : 0;
-        per = next;
-        if (host.hasAttribute('data-v107-reviews')) host.style.setProperty('--v107-review-count', String(per));
-        const pages = Math.ceil(pool.length / per);
-        let html = '';
-        for (let i = 0; i < pages; i++) {
-          html += '<div class="tmz__page">' + pool.slice(i * per, i * per + per).map(function (r) {
-            return '<div class="tmz__card">' + stars(r.stars) +
-              '<blockquote>“' + esc(r.text) + '”</blockquote>' +
-              '<div class="tmz__who"><img src="assets/img/avatars/' + r.av + '.svg" alt="">' +
-              '<span><b>' + esc(r.name) + '</b><span>' + esc(r.city) + '</span></span></div></div>';
-          }).join('') + '</div>';
-        }
-        track.innerHTML = html;
-        dots.innerHTML = Array.apply(null, { length: pages }).map(function (_, i) {
-          return '<button type="button" data-dot="' + i + '" aria-label="Show customer review page ' + (i + 1) + '"></button>';
-        }).join('');
-        go(Math.floor(firstReview / per));
-      };
-      const stop = function () { if (timer !== null) { clearInterval(timer); timer = null; } };
-      const start = function () {
-        stop();
-        timer = setInterval(function () { go(page + 1); }, 6000);
-      };
-      dots.addEventListener('click', function (e) {
-        const b = e.target.closest('[data-dot]');
-        if (b) { go(+b.getAttribute('data-dot')); start(); }
-      });
-      host.addEventListener('mouseenter', stop);
-      host.addEventListener('mouseleave', start);
-      host.addEventListener('focusin', stop);
-      host.addEventListener('focusout', function (e) {
-        if (!host.contains(e.relatedTarget)) start();
-      });
-      window.addEventListener('resize', render);
-      render();
-      start();
+    const host = $('[data-tmz][data-v107-reviews]');
+    if (!host || host.dataset.v108Ready) return;
+    host.dataset.v108Ready = '1';
+    const track = $('.tmz__track', host), dots = $('.tmz__dots', host), status = $('.v108-review-status',host);
+    let pool = [], signature = '', per = 0, page = 0, timer = null, busy = false;
+    const visible = () => window.innerWidth <= 700 ? 1 : window.innerWidth <= 1180 ? 2 : 4;
+    const stop = () => { if (timer !== null) clearInterval(timer); timer = null; };
+    const go = function(i) {
+      const count = Math.ceil(pool.length / (per || 1));
+      if (!count) return;
+      page = (i + count) % count;
+      track.style.transform = 'translateX(' + (-page * 100) + '%)';
+      $$('button',dots).forEach((b,k) => { b.classList.toggle('is-on',k===page);b.setAttribute('aria-current',String(k===page)); });
+    };
+    const start = () => { stop(); if (pool.length > per && !document.hidden && !host.matches(':hover') && !host.contains(document.activeElement)) timer = setInterval(() => go(page+1),6000); };
+    function render(force) {
+      const next = visible(); if (!force && per===next) return;
+      const first = per ? page*per : 0; per=next;
+      host.style.setProperty('--v107-review-count',String(per));
+      const count = Math.ceil(pool.length/per); let html='';
+      for(let i=0;i<count;i++) {
+        html += '<div class="tmz__page">'+pool.slice(i*per,i*per+per).map(r => {
+          const name=String(r.reviewer_name||'Customer');
+          const initial=Array.from(name.trim())[0]||'C';
+          const avatar=String(r.avatar_url||'');
+          const safe=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(avatar) || /^https:\/\//i.test(avatar);
+          return '<div class="tmz__card">'+stars(Math.max(1,Math.min(5,Number(r.rating)||1)))+
+            '<blockquote>“'+esc(r.comment||'')+'”</blockquote><div class="tmz__who"><span class="v108-avatar" aria-hidden="true">'+esc(initial.toUpperCase())+
+            (safe?'<img src="'+esc(avatar)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+
+            '</span><span><b>'+esc(name)+'</b></span></div></div>';
+        }).join('')+'</div>';
+      }
+      track.innerHTML=html;
+      $$('img',track).forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
+      dots.innerHTML=count>1?Array.from({length:count},(_,i)=>'<button type="button" data-dot="'+i+'" aria-label="Show customer review page '+(i+1)+'"></button>').join(''):'';
+      go(Math.min(Math.max(0,count-1),Math.floor(first/per)));start();
     }
+    async function refresh() {
+      if (busy || document.hidden || !host.isConnected) return;
+      busy=true;
+      try {
+        const client=window.SupabaseClient;if(!client)throw new Error('Unavailable');
+        const res=await client.rpc('so_home_reviews_public_v108');if(res.error)throw res.error;
+        const rows=Array.isArray(res.data)?res.data:[];const sig=JSON.stringify(rows);
+        if(sig!==signature){signature=sig;pool=rows;render(true);}
+        status.hidden=!!pool.length;status.textContent=pool.length?'':'No customer reviews selected yet.';
+      } catch(error) {
+        // Fail closed rather than displaying demo reviews or stale unpublished reviews.
+        pool=[];signature='';render(true);status.hidden=false;status.textContent='Customer reviews are temporarily unavailable.';
+      } finally {busy=false;}
+    }
+    dots.addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(b){go(Number(b.dataset.dot));start();}});
+    host.addEventListener('mouseenter',stop);host.addEventListener('mouseleave',start);
+    host.addEventListener('focusin',stop);host.addEventListener('focusout',e=>{if(!host.contains(e.relatedTarget))start();});
+    window.addEventListener('resize',()=>render(false));
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{refresh();start();}});
+    const poll=setInterval(()=>{if(!host.isConnected){clearInterval(poll);stop();return;}refresh();},30000);
+    refresh();
   }
 
   /* ========================================================= products ==== */

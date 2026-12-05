@@ -3679,14 +3679,19 @@
     content.innerHTML = '<div class="page-toolbar"><h3>Customer Product Reviews</h3>' +
       '<button type="button" class="btn-sm" id="reviewsRefresh">↻ Refresh Reviews</button></div>' +
       '<p class="small" style="margin:0 0 16px">Customer submissions stay private until approved. Account details below are visible to admins only.</p>' +
+      '<section class="review-admin-summary" style="margin-bottom:16px;display:block"><h3>What Our Customers Say</h3><p>Select approved reviews in the table to publish them on the homepage. Unselect to remove. Only the review, public reviewer name, rating and profile photo are displayed.</p><div id="v108ReviewSelectionStatus" role="status">Loading homepage selection…</div></section>' +
       '<div id="liveReviewResults" role="status" aria-live="polite">Loading reviews from Supabase…</div>';
     var refresh = content.querySelector('#reviewsRefresh');
     refresh.addEventListener('click', function () { renderReviews(page); });
-    demoAdminRequest('admin-reviews', { action: 'list', page: page }).then(function (response) {
+    Promise.all([demoAdminRequest('admin-reviews', { action: 'list', page: page }), window.SupabaseClient.rpc('so_home_reviews_admin_list_v108').then(function(r){return r;}).catch(function(){return {error:true};})]).then(function (results) {
+      var response=results[0], selection=results[1];
+      var selected=new Set((Array.isArray(selection.data)?selection.data:[]).map(function(r){return String(r.review_id);}));
+      var selectionStatus=content.querySelector('#v108ReviewSelectionStatus');
       if (nonce !== reviewPageNonce || pageTitle.textContent !== 'Reviews') return;
       var rows = Array.isArray(response.reviews) ? response.reviews : [];
       var target = content.querySelector('#liveReviewResults');
       if (!target) return;
+      if (selectionStatus) selectionStatus.textContent=selection.error?'Homepage review selection unavailable. Run the V108 SQL setup.':selected.size+' review(s) selected for homepage.';
       var pending = rows.filter(function (r) { return !r.approved; }).length;
       var approved = rows.length - pending;
       var total = Math.max(0, Number(response.total) || 0);
@@ -3714,7 +3719,7 @@
             r.account_email, r.title, r.comment, r.user_id].join(' ').toLowerCase().includes(q);
         });
         table.innerHTML = !visible.length ? '<p style="padding:20px 12px">No customer reviews match these filters.</p>' :
-          '<table class="admin-table review-admin-table"><thead><tr><th>Product</th><th>Customer / Account</th><th>Rating</th><th>Review</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+          '<table class="admin-table review-admin-table"><thead><tr><th>Product</th><th>Customer / Account</th><th>Rating</th><th>Review</th><th>Submitted</th><th>Status</th><th>What Our Customers Say</th><th>Actions</th></tr></thead><tbody>' +
           visible.map(function (r) {
             var link = r.product_slug ? 'product.html?p=' + encodeURIComponent(r.product_slug) : '';
             var date = r.created_at ? new Date(r.created_at) : null;
@@ -3733,10 +3738,20 @@
                 return /^https:\/\//i.test(photo) ? '<a target="_blank" rel="noopener noreferrer" href="' + escHtml(photo) + '" aria-label="Open customer photo ' + (index + 1) + '"><img loading="lazy" src="' + escHtml(photo) + '" alt="Customer review photo ' + (index + 1) + '"></a>' : '';
               }).join('') + '</div>' : '') + '</td>' +
               '<td>' + escHtml(when) + '</td><td><span class="status status--' + (r.approved ? 'delivered' : 'processing') + '">' + (r.approved ? 'Approved' : 'Pending') + '</span></td>' +
+              '<td><label><input type="checkbox" data-v108-home-review="'+escHtml(r.id)+'" '+(selected.has(String(r.id))?'checked ':'')+(!r.approved||selection.error?'disabled ':'')+'> Show on homepage</label></td>' +
               '<td><div class="review-admin-actions"><button type="button" class="btn-sm" data-review-approval="' + escHtml(r.id) + '" data-review-approved="' + (!r.approved) + '">' + (r.approved ? 'Unapprove' : '✓ Approve') + '</button>' +
               '<button type="button" class="btn-sm btn-sm--danger" data-review-delete="' + escHtml(r.id) + '">Delete</button></div></td></tr>';
           }).join('') + '</tbody></table>';
       }
+      table.addEventListener('change', async function(event) {
+        var box=event.target.closest('[data-v108-home-review]');if(!box||box.disabled)return;
+        var id=box.getAttribute('data-v108-home-review'), desired=box.checked;box.disabled=true;
+        try {var result=await window.SupabaseClient.rpc('so_home_reviews_admin_set_v108',{p_review_id:id,p_selected:desired});if(result.error)throw result.error;
+          if(desired)selected.add(id);else selected.delete(id);
+          if(selectionStatus)selectionStatus.textContent=selected.size+' review(s) selected for homepage.';toast(desired?'Review added to homepage.':'Review removed from homepage.');
+        } catch(error){box.checked=!desired;toast('Homepage selection could not be saved. Check V108 SQL setup.','error');}
+        finally{box.disabled=false;}
+      });
       status.addEventListener('change', draw);
       search.addEventListener('input', draw);
       table.addEventListener('click', function (event) {
