@@ -1,9 +1,9 @@
-/* V96 desktop-only enhancement. No credentials, writes, auth or Admin changes. */
+/* V97 desktop-only fix: idempotent translations and bounded DOM observation. */
 (function () {
   'use strict';
   const desktop = matchMedia('(min-width:701px)');
   const masks = new Map();
-  let scheduled = false;
+  let scheduled = false, observer = null;
   const q = (s, root=document) => Array.from(root.querySelectorAll(s));
   function maskBounds(url) {
     if (masks.has(url)) return masks.get(url);
@@ -64,14 +64,14 @@
     });
   }
   function pairText(el,ta) {
-    if(!el||!ta||el.querySelector(':scope > .v96-ta'))return;
+    if(!el||!ta||el.closest('.v96-en,.v96-ta')||el.querySelector(':scope > .v96-ta'))return;
     const nodes=Array.from(el.childNodes).filter(n=>n.nodeType===3&&n.textContent.trim());
     if(!nodes.length)return;
     const en=document.createElement('span'),other=document.createElement('span');en.className='v96-en';other.className='v96-ta';other.hidden=true;other.style.display='none';other.textContent=ta;
     nodes[0].before(en);nodes.forEach(n=>en.appendChild(n));en.after(other);
   }
   function language() {
-    const labels=[['.so-v84-home','முகப்பு'],['.so-v85-categories','அனைத்து வகைகள்'],['.so-v84-best','அதிக விற்பனை'],['.so-v84-desktop-nav a[href="track-order.html"]','ஆர்டரைக் கண்காணிக்க'],['.so-ref-utility-bar__location span','அங்காடி இருப்பிடம்'],['.so-ref-utility-bar__wholesale span','மொத்த விற்பனை விசாரணை']];
+    const labels=[['.so-v84-home','முகப்பு'],['.so-v85-categories','அனைத்து வகைகள்'],['.so-v84-best','அதிக விற்பனை'],['.so-v84-desktop-nav a[href="track-order.html"]','ஆர்டரைக் கண்காணிக்க'],['.so-ref-utility-bar__location > span:not(.v96-en):not(.v96-ta)','அங்காடி இருப்பிடம்'],['.so-ref-utility-bar__wholesale > span:not(.v96-en):not(.v96-ta)','மொத்த விற்பனை விசாரணை']];
     labels.forEach(([s,t])=>q(s).forEach(e=>pairText(e,t)));
     q('.sec-head a.linkish,.so-v62-category-cta').forEach(e=>{
       const s=e.textContent.trim();if(s==='View All Products →')pairText(e,'அனைத்து பொருட்களையும் காண →');if(s==='See All Bestsellers →')pairText(e,'அதிக விற்பனை பொருட்களைக் காண →');
@@ -85,8 +85,22 @@
     const pageTitle=document.querySelector('[data-page-title]'),pageTa=document.querySelector('[data-page-ta]');
     if(pageTitle&&pageTa){const s=pageTitle.textContent.trim();let t=s==='Bestsellers'?'அதிக விற்பனை':s==='New Arrivals'?'புதிய வரவுகள்':s.startsWith('Search: ')?'தேடல்: '+s.slice(8):null;if(t)pairText(pageTa,t);}
   }
-  function sync(){scheduled=false;if(!desktop.matches)return;hero();grids();language();}
+  function observe(){if(observer&&desktop.matches&&document.body)observer.observe(document.body,{childList:true,subtree:true,characterData:true});}
+  function sync(){
+    scheduled=false;
+    if(!desktop.matches)return;
+    // Ignore mutations made by this enhancement itself.
+    if(observer)observer.disconnect();
+    try {
+      [hero,grids,language].forEach(fn=>{try{fn();}catch(error){console.warn('[desktop enhancement]',fn.name,error);}});
+    } finally { observe(); }
+  }
   function schedule(){if(!desktop.matches||scheduled)return;scheduled=true;requestAnimationFrame(sync);}
-  function init(){const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,characterData:true});desktop.addEventListener('change',schedule);schedule();}
+  function init(){
+    observer=new MutationObserver(schedule);
+    observe();
+    desktop.addEventListener('change',()=>{if(desktop.matches){observe();schedule();}else observer.disconnect();});
+    schedule();
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
