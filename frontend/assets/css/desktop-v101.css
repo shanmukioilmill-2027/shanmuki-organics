@@ -437,3 +437,66 @@
     font-size:inherit!important;line-height:1.1!important;
   }
 }
+
+
+/* V105: only the desktop homepage Best Selling grid control alignment. */
+@media (min-width:701px) {
+  html body[data-page="home"] section.home-bestsellers > .container > .sec-head#v105-bestseller-head {
+    position:relative!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    margin-inline:0!important;
+    padding-inline:0!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:none!important;
+    justify-items:start!important;
+    justify-content:stretch!important;
+    align-items:center!important;
+  }
+  html body[data-page="home"] #v105-bestseller-head > div:first-child {
+    grid-area:1 / 1 / 2 / 2!important;
+    justify-self:start!important;
+  }
+  html body[data-page="home"] #v105-bestseller-head > a.linkish {
+    grid-area:2 / 1 / 3 / 2!important;
+    justify-self:start!important;
+  }
+  html body[data-page="home"] #v105-bestseller-head > .v100-grid-tools {
+    display:flex!important;
+    position:absolute!important;
+    inset:auto!important;
+    right:0!important;
+    top:50%!important;
+    transform:translateY(-50%)!important;
+    grid-area:auto!important;
+    width:max-content!important;
+    max-width:100%!important;
+    margin:0!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    flex-wrap:nowrap!important;
+  }
+  /* Protect headings from overlapping the existing control set. */
+  html body[data-page="home"] section.home-bestsellers > .container > .sec-head#v105-bestseller-head:has(> .v100-grid-tools) {
+    padding-right:min(55%,455px)!important;
+    min-height:40px!important;
+  }
+  @media (max-width:1050px) {
+      padding-right:0!important;
+      grid-template-columns:minmax(0,1fr)!important;
+      grid-template-rows:auto auto auto!important;
+    }
+    html body[data-page="home"] #v105-bestseller-head > .v100-grid-tools {
+      position:static!important;
+      inset:auto!important;
+      transform:none!important;
+      grid-area:3 / 1 / 4 / 2!important;
+      justify-self:end!important;
+      flex-wrap:wrap!important;
+    }
+  }
+}
