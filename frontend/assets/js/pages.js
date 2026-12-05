@@ -275,7 +275,7 @@
       const track = $('.tmz__track', host), dots = $('.tmz__dots', host);
       let per = 0, page = 0, timer = null;
       const visible = function () {
-        return window.innerWidth <= 700 ? 1 : window.innerWidth <= 1180 ? 2 : 3;
+        return window.innerWidth <= 700 ? 1 : window.innerWidth <= 1180 ? 2 : host.hasAttribute('data-v107-reviews') ? 4 : 3;
       };
       const go = function (i) {
         const pages = Math.ceil(pool.length / per);
@@ -291,6 +291,7 @@
         if (next === per) return;
         const firstReview = per ? page * per : 0;
         per = next;
+        if (host.hasAttribute('data-v107-reviews')) host.style.setProperty('--v107-review-count', String(per));
         const pages = Math.ceil(pool.length / per);
         let html = '';
         for (let i = 0; i < pages; i++) {
