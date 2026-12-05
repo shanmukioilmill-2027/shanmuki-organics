@@ -710,7 +710,6 @@
     const imageStyle = SITE.productPhotoStyle(p, p.unit, 0);
     const hoverStyle = hoverPhoto ? SITE.productPhotoStyle(p, p.unit, nextIndex) : '';
     const placeholder = '<svg viewBox="0 0 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M29 12h22v10l7 9v41a7 7 0 0 1-7 7H29a7 7 0 0 1-7-7V31l7-9z"/><path d="M29 13V8h22v5M22 39h36"/></svg>';
-    const loadingIndicator = photo ? '<svg class="so-card-loader" viewBox="0 0 72 72" aria-hidden="true" focusable="false" style="display:none"><path d="M7 48C8 24 24 10 44 10c1 19-12 36-37 38Zm2-16c16-3 29 4 34 18C27 55 12 46 9 32Zm4 28C28 50 34 31 44 20"/></svg>' : '';
     const wishlistHeart = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>';
     const basketIcon = '<img class="so-market-card__bag-icon so-market-card__bag-icon--base" src="assets/img/icons/shop-icon-default.svg" alt="" aria-hidden="true" decoding="async">' +
       '<img class="so-market-card__bag-icon so-market-card__bag-icon--hover" src="assets/img/icons/shop-icon-hover.svg" alt="" aria-hidden="true" decoding="async">';
@@ -727,7 +726,7 @@
       '<a class="so-market-card__photo-link' + (photo ? '' : ' is-broken') + '" href="' + url + '" aria-label="View ' + esc(name) + '">' +
       (photo ? '<img class="so-product-photo" data-so-card-image src="' + esc(photo) + '" alt="' + esc(name) + '" loading="lazy" style="' + imageStyle + '">' : '') +
       (hoverPhoto ? '<img class="so-product-photo so-market-card__hover-image" data-so-card-hover-image src="' + esc(hoverPhoto) + '" alt="" aria-hidden="true" loading="lazy" style="' + hoverStyle + '">' : '') +
-      loadingIndicator + '<span class="so-market-card__fallback">' + placeholder + '<span>Product photo coming soon</span></span></a>' +
+      '<span class="so-market-card__fallback">' + placeholder + '<span>Product photo coming soon</span></span></a>' +
       (saleLabel ? '<span class="so-market-card__discount' + (!p.stock ? ' so-market-card__discount--out' : '') + '">' + esc(saleLabel) + '</span>' : '') +
       '<button type="button" class="so-market-card__wish" data-wish="' + slug + '" aria-label="Add ' + esc(name) + ' to wishlist">' + wishlistHeart + '</button>' +
       '<button type="button" class="so-market-card__quick" data-quick="' + slug + '" aria-label="Quick view ' + esc(name) + '">' + ic('eye') + '<span>Quick View</span></button>' +
@@ -757,10 +756,6 @@
   // a missing image must leave the original visible, without a broken icon.
   document.addEventListener('load', function (event) {
     const img = event.target;
-    if (img && img.matches && img.matches('img[data-so-card-image]')) {
-      const link = img.closest('.so-market-card__photo-link');
-      if (link) link.classList.add('is-loaded');
-    }
     if (img && img.matches && img.matches('img[data-so-card-hover-image]')) {
       img.classList.add('is-ready');
     }
@@ -778,68 +773,6 @@
     if (link) link.classList.add('is-broken');
     img.hidden = true;
   }, true);
-  // Cached images may finish before the card's load event can be observed.
-  function watchDesktopCardImages() {
-    if (!window.matchMedia('(min-width:701px)').matches || !document.body || typeof MutationObserver !== 'function') return;
-    const sync = function (root) {
-      if (root.nodeType !== 1) return;
-      const images = root.matches('img[data-so-card-image]') ? [root] : root.querySelectorAll('img[data-so-card-image]');
-      images.forEach(function (img) {
-        const link = img.closest('.so-market-card__photo-link');
-        if (link && img.complete && img.naturalWidth) link.classList.add('is-loaded');
-      });
-    };
-    sync(document.body);
-    const observer = new MutationObserver(function (records) {
-      records.forEach(function (record) { record.addedNodes.forEach(sync); });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
-
-  function setupDesktopGridControls() {
-    if (!window.matchMedia('(min-width:701px)').matches) return;
-    const targets = [
-      { grid: document.querySelector('body[data-page="home"] [data-rail="featured"]'), key: 'featured' },
-        { grid: document.querySelector('body[data-page="home"] [data-rail="bestseller"]'), key: 'bestseller' },
-      { grid: document.querySelector('body[data-page="products"] [data-plist]'), key: 'catalog' }
-    ];
-    targets.forEach(function (target) {
-      const grid = target.grid;
-      if (!grid || grid.dataset.desktopColumnsBound) return;
-      grid.dataset.desktopColumnsBound = 'true';
-      const toolbar = document.createElement('div');
-      toolbar.className = 'so-desktop-grid-controls';
-      toolbar.hidden = true;
-      toolbar.setAttribute('role', 'group');
-      toolbar.setAttribute('aria-label', 'Product grid columns');
-      for (let columns = 2; columns <= 6; columns++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.setAttribute('data-desktop-columns', String(columns));
-        button.setAttribute('aria-label', 'Show ' + columns + ' product columns');
-        button.title = columns + ' columns';
-        const bars = Array.from({ length: columns }, function () { return '<span></span>'; }).join('');
-        button.innerHTML = '<span class="so-desktop-grid-icon" aria-hidden="true">' + bars + '</span>';
-        toolbar.appendChild(button);
-      }
-      grid.parentNode.insertBefore(toolbar, grid);
-      const setColumns = function (columns) {
-        grid.style.setProperty('--so-desktop-columns', columns);
-        grid.dataset.desktopColumns = String(columns);
-        toolbar.querySelectorAll('button').forEach(function (button) {
-          button.setAttribute('aria-pressed', String(button.dataset.desktopColumns === String(columns)));
-        });
-        try { sessionStorage.setItem('so-desktop-grid-' + target.key, String(columns)); } catch (error) {}
-      };
-      let saved = target.key === 'catalog' ? 3 : 4;
-      try { saved = Number(sessionStorage.getItem('so-desktop-grid-' + target.key)) || saved; } catch (error) {}
-      setColumns(saved >= 2 && saved <= 6 ? saved : 4);
-      toolbar.addEventListener('click', function (event) {
-        const button = event.target.closest('[data-desktop-columns]');
-        if (button && window.matchMedia('(min-width:701px)').matches) setColumns(Number(button.dataset.desktopColumns));
-      });
-    });
-  }
 
   /* ------------------------------------------------------------ carousel --- */
   function carousel(root) {
@@ -921,11 +854,6 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       const q = input.value.trim();
-      // An empty desktop header search should stay open, not browse all products.
-      if (!q && form.closest('.masthead') && window.matchMedia('(min-width:701px)').matches) {
-        input.focus();
-        return;
-      }
       location.href = 'products.html' + (q ? '?q=' + encodeURIComponent(q) : '');
     });
   }
@@ -939,7 +867,7 @@
   ];
 
   /* Products navigation mirrors Admin > Categories using parent_slug.
-     Show main categories first and expand their live subcategories on desktop hover or click.
+     Show main categories first and expand their live subcategories on click.
      Missing/legacy parents are displayed as roots rather than hidden. */
   function navCategoryTree() {
     var all = Array.isArray(SITE.categories) ? SITE.categories.filter(function (c) {
@@ -1053,11 +981,11 @@
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__location" href="store-locator.html"><img src="assets/img/reference-icons/top-utility-location-owner.svg" alt=""><span>Store Locator</span></a>' +
       '<a class="so-ref-utility-bar__cell so-ref-utility-bar__wholesale" href="bulk-enquiry.html"><img src="assets/img/reference-icons/top-utility-wholesale-owner.svg" alt=""><span>Bulk / Wholesale Enquiry</span></a>' +
       '<nav class="so-v84-desktop-nav" hidden style="display:none" aria-label="Desktop navigation">' +
-      '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home-filled-v87.svg" alt=""><img class="so-v84-hover-icon" src="assets/img/desktop-v84/home-filled-hover-v87.svg" alt="" aria-hidden="true">Home</a>' +
-      '<a href="products.html" class="so-v85-categories" aria-haspopup="true" aria-expanded="false" aria-controls="so-v85-category-menu"><img src="assets/img/desktop-v84/categories-filled-v87.svg" alt=""><img class="so-v84-hover-icon" src="assets/img/desktop-v84/categories-filled-hover-v87.svg" alt="" aria-hidden="true">All Categories</a>' +
-      '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best-filled-v87.svg" alt=""><img class="so-v84-hover-icon" src="assets/img/desktop-v84/best-filled-hover-v87.svg" alt="" aria-hidden="true">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
-      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic"><img class="so-v88-organic-text" src="assets/img/desktop-v84/organic-text-v88.svg" alt="Shanmuki Organic"><img class="so-v84-hover-icon" src="assets/img/desktop-v84/organic-text-hover-v88.svg" alt="" aria-hidden="true"><img class="so-v87-best-badge" src="assets/img/desktop-v84/organic-best-v87.svg" alt="Best"></a>' +
-      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track-filled-v87.svg" alt=""><img class="so-v84-hover-icon" src="assets/img/desktop-v84/track-filled-hover-v87.svg" alt="" aria-hidden="true">Track Order</a></nav>' +
+      '<a href="index.html" class="so-v84-home"><img src="assets/img/desktop-v84/home-filled-v87.svg" alt="">Home</a>' +
+      '<a href="products.html" class="so-v85-categories" aria-haspopup="true" aria-expanded="false" aria-controls="so-v85-category-menu"><img src="assets/img/desktop-v84/categories-filled-v87.svg" alt="">All Categories</a>' +
+      '<a href="products.html?tag=bestseller" class="so-v84-best"><img src="assets/img/desktop-v84/best-filled-v87.svg" alt="">Best Selling<img class="so-v84-hot" src="assets/img/desktop-v84/hot.svg" alt="Hot"></a>' +
+      '<a href="about.html" class="so-v84-organic" aria-label="Shanmuki Organic"><img class="so-v88-organic-text" src="assets/img/desktop-v84/organic-text-v88.svg" alt="Shanmuki Organic"><img class="so-v87-best-badge" src="assets/img/desktop-v84/organic-best-v87.svg" alt="Best"></a>' +
+      '<a href="track-order.html" aria-label="Track Order"><img src="assets/img/desktop-v84/track-filled-v87.svg" alt="">Track Order</a></nav>' +
       '<div class="so-ref-utility-bar__language"><button type="button" class="lang-toggle" data-lang-toggle>தமிழ்</button></div>' +
       '<div class="so-ref-utility-bar__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener"><img src="assets/img/reference-icons/top-utility-facebook-owner.svg" alt=""></a>' +
@@ -1085,9 +1013,9 @@
       '<div class="so-owner-search-launcher"><button type="button" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Expand product search"><img src="assets/img/reference-icons/search-mini-owner.svg" alt=""></button></div>' +
 
       '<div class="so-mobile-svg-nav" role="navigation" aria-label="Mobile navigation">' +
-      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/bottom-menu.svg" alt=""><span>Menu</span></button>' +
-      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--shop" href="products.html" aria-label="Shop all products"><img src="assets/img/reference-icons/bottom-shop.svg" alt=""><span>Shop</span></a>' +
       '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--cart" data-open-cart aria-label="Open cart"><span class="so-mobile-svg-nav__icon-slot"><img src="assets/img/reference-icons/bottom-cart.svg" alt=""><span class="so-mobile-svg-nav__cart-count" data-cart-count data-count="0">0</span></span><span>Cart</span></button>' +
+      '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--shop" href="products.html" aria-label="Shop all products"><img src="assets/img/reference-icons/bottom-shop.svg" alt=""><span>Shop</span></a>' +
+      '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--menu" data-mobile-menu aria-controls="so-mobile-nav" aria-expanded="false" aria-label="Open navigation menu"><img src="assets/img/reference-icons/bottom-menu.svg" alt=""><span>Menu</span></button>' +
       '<a class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--account" data-mobile-auth-link href="signin.html" aria-label="Log in"><span class="so-mobile-svg-nav__icon-slot"><img class="so-mobile-svg-nav__login-icon" src="assets/img/reference-icons/bottom-login.svg" alt=""><img class="so-mobile-svg-nav__avatar" data-mobile-avatar alt="" hidden></span><span class="so-mobile-svg-nav__auth-label" data-mobile-auth-label>Log in</span></a>' +
       '<button type="button" class="so-mobile-svg-nav__hit so-mobile-svg-nav__hit--search" data-mobile-search-toggle aria-expanded="false" aria-controls="so-mobile-search" aria-label="Open product search"><img src="assets/img/reference-icons/bottom-search.svg" alt=""><span>Search</span></button>' +
       '</div>' +
@@ -1151,7 +1079,7 @@
     return '' +
       '<footer class="footer"><div class="container footer__in">' +
       '<div class="footer__brand">' +
-      '<img class="brand__logo" src="assets/img/logo.png" alt="' + esc(sh.name) + '">' +
+      '<a href="index.html" aria-label="Home"><img class="brand__logo" src="assets/img/logo.png" alt="' + esc(sh.name) + '"></a>' +
       '<p class="small muted mt-8" style="max-width:230px">Traditional, chemical-free food and body care from Erode — pressed, ground and packed the way it has always been done.</p>' +
       '<div class="footer__social">' +
       '<a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noopener">' + ic('fb') + '</a>' +
@@ -1911,21 +1839,14 @@
     function renderCategories() {
       const tree = navCategoryTree(), seen = new Set();
       const cols = [[], [], []];
-      let submenuId = 0;
       function entry(c, depth) {
         const slug = String(c.slug);
         if (seen.has(slug)) return '';
         seen.add(slug);
         const kids = tree.children.get(slug) || [];
-        const url = 'products.html?cat=' + encodeURIComponent(slug);
-        if (!kids.length) return '<div class="so-v85-cat-entry"' + (depth ? ' data-child="true"' : '') +
-          '><a href="' + url + '">' + navCategoryName(c) + '</a></div>';
-        const id = 'so-v85-subcategories-' + (++submenuId);
-        return '<div class="so-v85-cat-entry so-v85-cat-parent"' + (depth ? ' data-child="true"' : '') + '>' +
-          '<button type="button" class="so-v85-cat-toggle" aria-expanded="false" aria-controls="' + id + '">' +
-          navCategoryName(c) + '<span class="so-v85-cat-chevron" aria-hidden="true">▾</span></button>' +
-          '<div class="so-v85-cat-children" id="' + id + '" hidden>' +
-          kids.map(function(k){return entry(k,depth+1);}).join('') + '</div></div>';
+        return '<div class="so-v85-cat-entry' + (kids.length ? ' so-v85-cat-parent' : '') + '"' +
+          (depth ? ' data-child="true"' : '') + '><a href="products.html?cat=' + encodeURIComponent(slug) + '">' +
+          navCategoryName(c) + '</a>' + (kids.length ? '<div class="so-v85-cat-children">' + kids.map(function(k){return entry(k,depth+1);}).join('') + '</div>' : '') + '</div>';
       }
       const groups = tree.roots.concat(tree.all);
       groups.forEach(function(c) {
@@ -1933,47 +1854,13 @@
         const item = entry(c,0);
         if (item) { const col = cols.reduce(function(a,b){return a.length <= b.length ? a : b;}); col.push(item); }
       });
-      panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong></div>' +
+      panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong><a href="products.html">View All Products →</a></div>' +
         '<div class="so-v85-mega-grid">' + cols.map(function(col){return '<div class="so-v85-mega-col">'+col.join('')+'</div>';}).join('') + '</div>';
     }
-    panel.addEventListener('click', function (event) {
-      const toggle = event.target.closest('.so-v85-cat-toggle');
-      if (!desktop.matches || !toggle || !panel.contains(toggle)) return;
-      const children = document.getElementById(toggle.getAttribute('aria-controls'));
-      if (!children) return;
-      children.hidden = !children.hidden;
-      toggle.setAttribute('aria-expanded', String(!children.hidden));
-    });
-    panel.addEventListener('mouseover', function (event) {
-      if (!desktop.matches) return;
-      const toggle = event.target.closest('.so-v85-cat-toggle');
-      if (!toggle || !panel.contains(toggle)) return;
-      const children = document.getElementById(toggle.getAttribute('aria-controls'));
-      if (children && children.hidden) {
-        children.hidden = false;
-        toggle.setAttribute('aria-expanded', 'true');
-      }
-    });
-    panel.addEventListener('mouseout', function (event) {
-      if (!desktop.matches) return;
-      const parent = event.target.closest('.so-v85-cat-parent');
-      if (!parent || parent.contains(event.relatedTarget) || parent.contains(document.activeElement)) return;
-      const toggle = parent.querySelector(':scope > .so-v85-cat-toggle');
-      const children = parent.querySelector(':scope > .so-v85-cat-children');
-      if (toggle && children) {
-        children.hidden = true;
-        toggle.setAttribute('aria-expanded', 'false');
-      }
-    });
     let closeTimer;
     function setOpen(open) {
       clearTimeout(closeTimer);
       panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open));
-      if (!open) panel.querySelectorAll('.so-v85-cat-toggle[aria-expanded="true"]').forEach(function (toggle) {
-        const children = document.getElementById(toggle.getAttribute('aria-controls'));
-        if (children) children.hidden = true;
-        toggle.setAttribute('aria-expanded', 'false');
-      });
     }
     function scheduleClose(){clearTimeout(closeTimer);closeTimer=setTimeout(function(){if (!panel.contains(document.activeElement) && document.activeElement !== trigger) setOpen(false);},180);}
     trigger.addEventListener('mouseenter',function(){if(desktop.matches)setOpen(true);});
@@ -2565,8 +2452,6 @@
         Promise.resolve(storeReady).catch(function () {}).then(function () {
           mountMobileV62Styles();
           mount(active);
-          watchDesktopCardImages();
-          setupDesktopGridControls();
           setupMobileV62Home();
           setupMobileCatalogGrid();
           setupMobileNavV75();

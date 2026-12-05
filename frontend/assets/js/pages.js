@@ -266,7 +266,33 @@
   }
 
   /* ============================================================= home ==== */
+  function setupV110Counters() {
+    const numbers = Array.from(document.querySelectorAll('[data-v110-count]'));
+    if (!numbers.length || !window.IntersectionObserver || window.__v110CountersReady) return;
+    window.__v110CountersReady = true;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(({target, isIntersecting}) => {
+        if (!isIntersecting || !target.getClientRects().length) return;
+        observer.unobserve(target);
+        const raw = target.dataset.v110Count, end = parseInt(raw, 10), suffix = raw.replace(/^\d+/, '');
+        if (reduced.matches) { target.textContent = raw; return; }
+        let start;
+        function frame(now) {
+          if (start === undefined) start = now;
+          const progress = Math.min(1, (now - start) / 850);
+          target.textContent = Math.floor(end * (1 - Math.pow(1-progress, 3))) + suffix;
+          if (progress < 1) requestAnimationFrame(frame); else target.textContent = raw;
+        }
+        target.textContent = '0' + suffix;
+        requestAnimationFrame(frame);
+      });
+    }, {threshold:0.15});
+    numbers.forEach(el => observer.observe(el));
+  }
+
   function home() {
+    setupV110Counters();
     const host = $('[data-tmz][data-v107-reviews]');
     if (!host || host.dataset.v108Ready) return;
     host.dataset.v108Ready = '1';
@@ -281,7 +307,8 @@
       track.style.transform = 'translateX(' + (-page * 100) + '%)';
       $$('button',dots).forEach((b,k) => { b.classList.toggle('is-on',k===page);b.setAttribute('aria-current',String(k===page)); });
     };
-    const start = () => { stop(); if (pool.length > per && !document.hidden && !host.matches(':hover') && !host.contains(document.activeElement)) timer = setInterval(() => go(page+1),6000); };
+    const mobileReview = () => window.matchMedia('(max-width:700px)').matches;
+    const start = () => { stop(); if (pool.length > per && !document.hidden && !(host.matches(':hover') && (!mobileReview() || window.matchMedia('(hover:hover)').matches)) && !(host.contains(document.activeElement) && (!mobileReview() || document.activeElement.matches(':focus-visible'))) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => go(page+1),mobileReview()?2500:6000); };
     function render(force) {
       const next = visible(); if (!force && per===next) return;
       const first = per ? page*per : 0; per=next;
@@ -319,9 +346,9 @@
       } finally {busy=false;}
     }
     dots.addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(b){go(Number(b.dataset.dot));start();}});
-    host.addEventListener('mouseenter',stop);host.addEventListener('mouseleave',start);
-    host.addEventListener('focusin',stop);host.addEventListener('focusout',e=>{if(!host.contains(e.relatedTarget))start();});
-    window.addEventListener('resize',()=>render(false));
+    host.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')stop();});host.addEventListener('pointerleave',start);
+    host.addEventListener('focusin',e=>{if(!mobileReview()||e.target.matches(':focus-visible'))stop();});host.addEventListener('focusout',e=>{if(!host.contains(e.relatedTarget))start();});
+    window.addEventListener('resize',()=>{render(false);start();});
     window.addEventListener('focus',refresh);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{refresh();start();}});
     const poll=setInterval(()=>{if(!host.isConnected){clearInterval(poll);stop();return;}refresh();},30000);

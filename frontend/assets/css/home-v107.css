@@ -57,3 +57,41 @@ body[data-page="home"] .v107-duo .tmz__who .v108-avatar img{position:absolute;in
 body[data-page="home"] .v107-duo .tmz__who>span:last-child{min-width:0;overflow-wrap:anywhere}
 .v108-review-status{text-align:center;padding:20px;color:#636363}.v108-review-status[hidden]{display:none!important}
 @media(max-width:700px){body[data-page="home"] .v107-duo .news__art{left:auto;right:0;top:0;width:30%;opacity:.25}}
+
+/* V110: mobile reference layout only. */
+.v110-mobile-story,.v110-news-mobile{display:none}
+body[data-page="home"] .v107-duo .news h3>.v110-news-desktop{color:inherit}
+@media(max-width:700px){
+  body[data-page="home"] .v107-story{padding:0!important}
+  body[data-page="home"] .v107-story-art,html.lang-ta body[data-page="home"] .v107-story-localized{display:none!important}
+  body[data-page="home"] .v110-mobile-story{display:block!important;width:100%;max-width:none;margin:0 auto;padding:0;box-sizing:border-box}
+  #v110-mobile-story-svg{display:block;width:100%;height:auto;font-family:Poppins,sans-serif}
+  body[data-page="home"] .v107-duo{display:grid!important;width:100%!important;max-width:none!important;padding:0!important;gap:3.30vw;justify-items:center;container-type:inline-size}
+  body[data-page="home"] .v107-duo :is(.tmz,.news){width:89.74%!important;max-width:89.74%!important;min-width:0;margin:0!important;box-sizing:border-box}
+  body[data-page="home"] .v107-duo .ta,body[data-page="home"] .v107-duo .news__perks{display:none!important}
+  body[data-page="home"] .v107-duo .tmz{--v107-review-count:1;border-radius:3.57cqw;padding:2.99cqw;min-height:88.74cqw;background:#fff;display:flex;flex-direction:column}
+  body[data-page="home"] .v107-duo .tmz__head{margin:0 0 4.8cqw;padding-top:1.3cqw;text-align:center}
+  body[data-page="home"] .v107-duo .tmz__head h3{display:block!important;font:600 5.128cqw/1.4 Poppins,sans-serif;white-space:normal;color:#111}
+  body[data-page="home"] .v107-duo .tmz__viewport{width:100%;flex:1}
+  body[data-page="home"] .v107-duo .tmz__track{transition:transform .28s cubic-bezier(.25,.7,.25,1)}
+  body[data-page="home"] .v107-duo .tmz__card{box-sizing:border-box;min-height:60.29cqw;border:1px solid #e8e8e8;border-radius:3.14cqw;background:#f6f6f6;padding:3.1cqw;text-align:left}
+  body[data-page="home"] .v107-duo .tmz__card .stars{display:flex;gap:.45cqw;color:#ffb800;align-items:center}
+  body[data-page="home"] .v107-duo .tmz__card .stars svg{width:4.4cqw;height:4.4cqw}
+  body[data-page="home"] .v107-duo .tmz__card blockquote{font:500 3.077cqw/2 Poppins,sans-serif;margin:5.5cqw 0 3.2cqw;text-align:left;color:#636363}
+  body[data-page="home"] .v107-duo .tmz__who{gap:2cqw}
+  body[data-page="home"] .v107-duo .tmz__who .v108-avatar{width:10cqw;height:10cqw}
+  body[data-page="home"] .v107-duo .tmz__who b{font:500 4.1cqw/1.35 Poppins,sans-serif}
+  body[data-page="home"] .v107-duo .tmz__dots{margin:3.8cqw 0 1.8cqw;gap:1.2cqw}
+  body[data-page="home"] .v107-duo .tmz__dots button{width:3.5cqw;height:3.5cqw}
+  body[data-page="home"] .v107-duo .tmz__dots button.is-on{width:10.5cqw}
+  body[data-page="home"] .v107-duo .news{min-height:41.41cqw;border-radius:2.44cqw;padding:2.8cqw;display:block!important}
+  body[data-page="home"] .v107-duo .news h3{display:block!important;font:600 5.243cqw/1.35 Poppins,sans-serif;margin:0 0 2.5cqw 1.6cqw;color:#111}
+  body[data-page="home"] .v107-duo .news h3>.v110-news-desktop{display:none!important}
+  body[data-page="home"] .v107-duo .news h3>.v110-news-mobile{display:inline!important;color:#111}
+  body[data-page="home"] .v107-duo .news p{font:400 2.564cqw/1.65 Poppins,sans-serif;max-width:66cqw;margin:0 0 3.2cqw 1.6cqw;color:#111}
+  body[data-page="home"] .v107-duo .news__form{display:flex;flex-direction:row;max-width:none;width:100%;margin:0;gap:0;height:10.03cqw;min-height:0}
+  body[data-page="home"] .v107-duo .news__form input{height:100%;min-height:0;padding:0 2cqw;font:400 2.25cqw/1.2 Poppins,sans-serif;border-radius:1.38cqw 0 0 1.38cqw}
+  body[data-page="home"] .v107-duo .news__form button{height:100%;min-height:0;width:17.25cqw;padding:0;font:500 2.61cqw/1.2 Poppins,sans-serif;border-radius:0 1.1cqw 1.1cqw 0}
+  body[data-page="home"] .v107-duo .news__art{left:76.9%;right:auto;top:12.25%;bottom:auto;width:23%;opacity:1;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){body[data-page="home"] .v107-duo .tmz__track{transition:none!important}}
