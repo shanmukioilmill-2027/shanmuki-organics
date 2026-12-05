@@ -44,14 +44,40 @@
   }
   function gridIcon(n) {
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-    svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');
-    const gap=n<=2?4:2, total=n===1?19:26, width=(total-(n-1)*gap)/n;
-    for(let i=0;i<n;i++){const r=document.createElementNS(ns,'rect');r.setAttribute('x',(32-total)/2+i*(width+gap));r.setAttribute('y',6.5);r.setAttribute('width',width);r.setAttribute('height',19);r.setAttribute('rx','.4');svg.appendChild(r);}
+    // Fixed-width outlined columns: adding columns widens the glyph, not its bars.
+    const width=10,gap=3,total=n*width+(n-1)*gap;
+    svg.setAttribute('viewBox',`0 0 ${total+4} 28`);svg.setAttribute('aria-hidden','true');
+    svg.style.width=`${total+4}px`;
+    for(let i=0;i<n;i++){const r=document.createElementNS(ns,'rect');r.setAttribute('x',2+i*(width+gap));r.setAttribute('y',4);r.setAttribute('width',width);r.setAttribute('height',20);r.setAttribute('rx','.5');svg.appendChild(r);}
     return svg;
+  }
+  function hideLegacyGridTools(grid,group) {
+    const scope=grid.dataset.rail?grid.closest('section'):grid.parentElement;
+    if(!scope)return;
+    const numberOfColumns=b=>{
+      for(const a of b.attributes){
+        if(/(?:column|cols|grid|density)/i.test(a.name)&&/^[1-6]$/.test(a.value))return Number(a.value);
+      }
+      const label=[b.title,b.getAttribute('aria-label'),b.textContent].filter(Boolean).join(' ');
+      const m=label.match(/(?:^|\b)([1-6])\s*[- ]?\s*(?:columns?|cols?|per row|column grid)/i);
+      if(m)return Number(m[1]);
+      // Old filled-bar buttons can be identified by repeated SVG rectangles.
+      const rects=b.querySelectorAll('svg rect');
+      return rects.length>=2&&rects.length<=6?rects.length:0;
+    };
+    q('button',scope).forEach(b=>{
+      if(group.contains(b)||grid.contains(b))return;
+      const parent=b.parentElement;if(!parent||parent===scope||parent.contains(grid)||parent.contains(group)||parent.classList.contains('v98-legacy-grid-tools'))return;
+      const buttons=Array.from(parent.children).filter(x=>x.matches('button'));
+      if(buttons.length<3||buttons.length>6||buttons.length!==parent.children.length)return;
+      const numbers=buttons.map(numberOfColumns);
+      // Require a complete consecutive set of at least three grid choices.
+      if(numbers.every((n,i)=>n>0&&(!i||n===numbers[i-1]+1)))parent.classList.add('v98-legacy-grid-tools');
+    });
   }
   function grids() {
     q('[data-rail="featured"],[data-rail="bestseller"],body[data-page="products"] [data-plist]').forEach(grid=>{
-      if(grid.classList.contains('v96-grid'))return;
+      if(grid.classList.contains('v96-grid')){const scope=grid.dataset.rail?grid.closest('section'):grid.parentElement;const existing=scope?.querySelector('.v96-grid-tools');if(existing)hideLegacyGridTools(grid,existing);return;}
       const rail=grid.dataset.rail||'catalog',key='so-v96-desktop-cols-'+rail;
       let value=rail==='catalog'?3:4;
       try{const saved=Number(sessionStorage.getItem(key));if(saved>=1&&saved<=6&&Number.isInteger(saved))value=saved;}catch(_){}
@@ -60,7 +86,7 @@
       for(let n=1;n<=6;n++){const b=document.createElement('button');b.type='button';b.dataset.columns=String(n);b.title=n+' column'+(n===1?'':'s');b.setAttribute('aria-label',b.title);b.appendChild(gridIcon(n));b.addEventListener('click',()=>{if(desktop.matches)set(n);});group.appendChild(b);}
       const header=rail!=='catalog'&&grid.closest('section')?.querySelector('.sec-head');
       if(header)header.appendChild(group);else grid.before(group);
-      grid.classList.add('v96-grid');set(value);
+      grid.classList.add('v96-grid');set(value);hideLegacyGridTools(grid,group);
     });
   }
   function pairText(el,ta) {
