@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" version="1.1" viewBox="0 0 180.941 280.576">
+  
+  <style>
+.skeleton-light { animation: breathe 1.55s ease-in-out infinite; }
+.skeleton-dark { animation: breathe 1.55s ease-in-out infinite .12s; }
+@keyframes breathe { 0%,100% { fill-opacity:1; } 50% { fill-opacity:.52; } }
+.logo-trace { fill:none; stroke-dasharray:1; stroke-dashoffset:1; animation: trace 2s ease-in-out infinite; }
+@keyframes trace { 0% { stroke-dashoffset:1; opacity:.8; } 55%,78% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .skeleton-light,.skeleton-dark,.logo-trace { animation:none; } .logo-trace { stroke-dashoffset:0; opacity:1; } }
+</style><defs>
+    <clipPath id="clippath">
+      <path d="M-27.233,54.845h235.406c3.856,0,6.987,3.131,6.987,6.987v149.927c0,3.856-3.131,6.987-6.987,6.987H-27.233c-3.856,0-6.986-3.131-6.986-6.986V61.832c0-3.856,3.131-6.987,6.987-6.987Z" transform="translate(227.265 46.325) rotate(90)" fill="none" />
+    </clipPath>
+    <clipPath id="clippath-1">
+      <rect x="-39.674" y="56.377" width="260.288" height="167.821" rx="8.947" ry="8.947" transform="translate(230.758 49.818) rotate(90)" fill="none" stroke="#59595c" stroke-miterlimit="10" stroke-width=".1" />
+    </clipPath>
+  </defs>
+  <rect x="-36.181" y="52.884" width="253.302" height="167.821" rx="8.947" ry="8.947" transform="translate(227.265 46.325) rotate(90)" fill="#fff" />
+  <g clip-path="url(#clippath)">
+    <rect x="2.794" y="-6.442" width="180.148" height="212.652" fill="#e5e5e5" class="skeleton-light" />
+  </g>
+  <g>
+    <g clip-path="url(#clippath-1)">
+      <rect x="-22.594" y="205.96" width="226.128" height="167.821" rx="8.947" ry="8.947" transform="translate(380.341 199.401) rotate(90)" fill="#fff" />
+    </g>
+    <rect x="-39.674" y="56.377" width="260.288" height="167.821" rx="8.947" ry="8.947" transform="translate(230.758 49.818) rotate(90)" fill="none" stroke="#59595c" stroke-miterlimit="10" stroke-width=".1" />
+  </g>
+  <rect x="13.849" y="183.123" width="137.424" height="18.383" rx="3.851" ry="3.851" fill="#e5e5e5" class="skeleton-light" />
+  <rect x="13.849" y="203.611" width="109.546" height="18.383" rx="3.851" ry="3.851" fill="#e5e5e5" class="skeleton-light" />
+  <rect x="13.849" y="224.099" width="109.546" height="18.383" rx="3.851" ry="3.851" fill="#e5e5e5" class="skeleton-light" />
+  <rect x="13.849" y="244.587" width="66.147" height="20.377" rx="3.851" ry="3.851" fill="#e5e5e5" class="skeleton-light" />
+  <rect x="81.379" y="244.587" width="85.304" height="20.377" rx="3.851" ry="3.851" fill="#e5e5e5" class="skeleton-light" />
+  <circle cx="157.969" cy="26.786" r="9.303" fill="#c1c1c1" class="skeleton-dark" />
+  <rect x="15.712" y="19.622" width="27.548" height="10.656" rx="1.776" ry="1.776" fill="#c1c1c1" class="skeleton-dark" />
+  <circle cx="154.693" cy="164.325" r="7.279" fill="#c1c1c1" class="skeleton-dark" />
+<svg x="52.47" y="68" width="76" height="44" viewBox="0 0 39.16 22.527" overflow="visible" aria-hidden="true"><path d="M16.879,17.225c-1.119-.821-2.325-1.188-3.737-1.111,2.458-2.579,5.772-3.354,9.16-2.396l2.684.759c-.381-.406-.773-.743-1.269-1.011-2.497-1.349-5.403-1.642-8.126-.857l-2.12.878c1.02-1.743,2.51-3.099,4.319-3.886,2.454-1.068,4.718-.514,7.076.551,1.581.714,3.033,1.563,4.505,2.477l2.283,1.384c.715.433,1.466.67,2.34.824-.722.824-1.529,1.479-2.438,2.074-3.144,2.056-6.98,3.279-10.699,2.336-1.486-.377-2.737-1.11-3.977-2.02Z" fill="none" stroke="#307323" stroke-miterlimit="10" stroke-width=".42" opacity=".18" /><path d="M16.879,17.225c-1.119-.821-2.325-1.188-3.737-1.111,2.458-2.579,5.772-3.354,9.16-2.396l2.684.759c-.381-.406-.773-.743-1.269-1.011-2.497-1.349-5.403-1.642-8.126-.857l-2.12.878c1.02-1.743,2.51-3.099,4.319-3.886,2.454-1.068,4.718-.514,7.076.551,1.581.714,3.033,1.563,4.505,2.477l2.283,1.384c.715.433,1.466.67,2.34.824-.722.824-1.529,1.479-2.438,2.074-3.144,2.056-6.98,3.279-10.699,2.336-1.486-.377-2.737-1.11-3.977-2.02Z" fill="none" stroke="#307323" stroke-miterlimit="10" stroke-width=".42" class="logo-trace" pathLength="1" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:0.0s" /><path d="M8.387,10.982c.54-.952,1.182-1.656,1.592-2.523-1.01.632-1.77,1.445-2.386,2.396-.889,1.371-1.16,2.874-1.009,4.584-1.544-1.731-2.042-3.974-.934-5.973,1.492-2.692,4.878-4.102,6.94-6.405.836,1.914,1.598,3.81,1.42,5.862-.171,1.959-1.308,3.281-2.764,4.504-1.091.916-2.399,1.809-2.767,3.192-.936-1.873-1.163-3.749-.092-5.638Z" fill="none" stroke="#307323" stroke-miterlimit="10" stroke-width=".42" opacity=".18" /><path d="M8.387,10.982c.54-.952,1.182-1.656,1.592-2.523-1.01.632-1.77,1.445-2.386,2.396-.889,1.371-1.16,2.874-1.009,4.584-1.544-1.731-2.042-3.974-.934-5.973,1.492-2.692,4.878-4.102,6.94-6.405.836,1.914,1.598,3.81,1.42,5.862-.171,1.959-1.308,3.281-2.764,4.504-1.091.916-2.399,1.809-2.767,3.192-.936-1.873-1.163-3.749-.092-5.638Z" fill="none" stroke="#307323" stroke-miterlimit="10" stroke-width=".42" class="logo-trace" pathLength="1" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:0.12s" /></svg></svg>
