@@ -653,7 +653,7 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
     }
     if (url.pathname.endsWith('/admin-category-upsert')) {
       const raw = await req.text();
-      if (raw.length > 320000) return reply({ error: 'Category image is too large (max 200 KB compressed).' }, 413, cors);
+      if (raw.length > 410000) return reply({ error: 'Category image or icon is too large.' }, 413, cors);
       let body: { category?: Record<string, unknown>; originalSlug?: string | null };
       try { body = JSON.parse(raw); } catch { return reply({ error: 'Invalid JSON' }, 400, cors); }
       const incoming = body?.category;
@@ -692,7 +692,10 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       const y = alignValue(align?.y, -50, 50, 0);
       if (scale === null || x === null || y === null) return reply({ error: 'Category image alignment out of range' }, 400, cors);
       const image_alignment = { scale, x, y };
-      const payload = { name, name_tamil, description, image_url: image_url || null, image_alignment, parent_slug };
+      const mobileIcon = incoming.mobile_icon;
+      if (mobileIcon !== undefined && (typeof mobileIcon !== 'string' || mobileIcon.length > 80000 || (mobileIcon !== '' && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(mobileIcon))))
+        return reply({ error: 'Invalid mobile category icon' }, 400, cors);
+      const payload = { name, name_tamil, description, image_url: image_url || null, image_alignment, parent_slug, ...(mobileIcon === undefined ? {} : { icon: mobileIcon || null }) };
       const originalSlug = safe(body.originalSlug, 90);
       if (originalSlug) {
         if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(originalSlug) || slug !== originalSlug)

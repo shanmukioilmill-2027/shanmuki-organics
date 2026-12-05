@@ -2167,7 +2167,7 @@
   /* Category writes are backend-only. Browser localStorage is never proof of a save. */
   function upsertCategoryToSupabase(c, originalSlug) {
     return demoAdminRequest('admin-category-upsert', {
-      category: { slug: c.slug, name: c.name, ta: c.ta, blurb: c.blurb, img: c.img, parent_slug: c.parent_slug || null, image_alignment: safeCategoryAlignment(c.image_alignment) },
+      category: { slug: c.slug, name: c.name, ta: c.ta, blurb: c.blurb, img: c.img, mobile_icon: c.mobile_icon, parent_slug: c.parent_slug || null, image_alignment: safeCategoryAlignment(c.image_alignment) },
       originalSlug: originalSlug || null
     });
   }
@@ -2457,6 +2457,7 @@
       '<span id="catImgInfo" style="font-size:11px;color:#6f7d72">Click image to zoom/move inside the fixed circle</span>' +
       '<button type="button" id="catImgRemove" style="font-size:11px;font-weight:600;color:#dc3545;background:none;border:none;cursor:pointer;padding:2px 6px">✕ Remove</button>' +
       '</div><div style="padding:6px 12px;background:#f8f9f6;text-align:center"><button type="button" id="catImgAdjust" style="color:#176b37;border:1px solid #9abb9e;padding:7px 12px;background:white;border-radius:7px;cursor:pointer">↗ Adjust Image Size &amp; Position</button></div></div></div>' +
+      '<div class="form-group"><label>Mobile menu icon (SVG)</label><input type="hidden" id="catMobileIcon" value="' + escHtml(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.icon || '') ? c.icon : '') + '"><input type="file" class="form-control" id="catMobileIconFile" accept=".svg,image/svg+xml"><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="width:38px;height:38px;border-radius:50%;background:#307323;display:grid;place-items:center;overflow:hidden"><img id="catMobileIconPreview" alt="" style="width:30px;height:30px;object-fit:contain;filter:brightness(0) invert(1)"></span><button type="button" class="btn-sm" id="catMobileIconRemove">Remove icon</button><small id="catMobileIconStatus">Separate from category photo. SVG with transparent background, max 1 MB.</small></div></div>' +
       ('<div class="form-group" id="catExtraSubWrap" style="margin-top:20px;border-top:1px solid #e1e8df;padding-top:16px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><label style="margin:0">More Subcategories (optional)</label>' +
       '<button type="button" id="catAddExtraSub" class="btn-sm" style="border:1px solid #21743c;color:#176b37;background:white">+ Add Another Subcategory</button></div>' +
@@ -2646,6 +2647,18 @@
   }
 
   function initCategoryImageUpload(modal) {
+    var mi=modal.querySelector('#catMobileIcon'), mf=modal.querySelector('#catMobileIconFile'), mp=modal.querySelector('#catMobileIconPreview'), ms=modal.querySelector('#catMobileIconStatus');
+    if(mi && mf && mp && ms){
+      var request=0; function show(){if(mi.value){mp.src=mi.value;mp.hidden=false;}else{mp.removeAttribute('src');mp.hidden=true;}} show();
+      mf.addEventListener('change',async function(){var file=mf.files[0];if(!file)return;var id=++request;delete modal.dataset.mobileIconPending;if(!/\.svg$/i.test(file.name)||file.size>1024*1024){ms.textContent='Choose an SVG file under 1 MB.';mf.value='';return;}modal.dataset.mobileIconPending='1';ms.textContent='Processing icon…';var url;
+        try {var raw=await file.text();var doc=new DOMParser().parseFromString(raw,'image/svg+xml');if(doc.documentElement.localName!=='svg'||doc.querySelector('parsererror,script,foreignObject,iframe,object,embed'))throw new Error('Invalid SVG');
+          // Image-only SVG loading prevents scripts; reject external references and event handlers.
+          if(/<!DOCTYPE|<!ENTITY|@import/i.test(raw))throw new Error('Unsupported SVG');
+          for(var el of doc.querySelectorAll('*'))for(var a of Array.from(el.attributes)){if(/^on/i.test(a.name)||(/(?:^|:)href$/i.test(a.name)&&!/^#|^data:image\/(?:png|jpeg|webp);base64,/i.test(a.value))||/url\(\s*["']?(?!#)/i.test(a.value))throw new Error('External SVG resources are not supported');}
+          url=URL.createObjectURL(new Blob([raw],{type:'image/svg+xml'}));var im=new Image();await new Promise(function(resolve,reject){im.onload=resolve;im.onerror=reject;im.src=url;});if(id!==request)return;var can=document.createElement('canvas');can.width=can.height=96;var ratio=Math.min(96/im.naturalWidth,96/im.naturalHeight);if(!Number.isFinite(ratio)||ratio<=0)throw new Error('Invalid dimensions');var w=im.naturalWidth*ratio,h=im.naturalHeight*ratio;can.getContext('2d').drawImage(im,(96-w)/2,(96-h)/2,w,h);var value=can.toDataURL('image/png');if(value.length>80000)throw new Error('Icon too large');mi.value=value;modal.dataset.mobileIconChanged='1';show();ms.textContent='Icon ready. Save to publish.';
+        }catch(err){if(id===request){ms.textContent='Could not process SVG. Use a self-contained SVG.';toast(ms.textContent,'error');}}finally{if(url)URL.revokeObjectURL(url);if(id===request)delete modal.dataset.mobileIconPending;mf.value='';}
+      });modal.querySelector('#catMobileIconRemove').addEventListener('click',function(){request++;delete modal.dataset.mobileIconPending;mi.value='';mf.value='';modal.dataset.mobileIconChanged='1';show();ms.textContent='Icon removed. Save to publish.';});
+    }
     var fileInput = modal.querySelector('#catImgFile');
     var dropzone = modal.querySelector('#catImgDropzone');
     var preview = modal.querySelector('#catImgPreview');
@@ -2875,6 +2888,7 @@
   }
 
   function categoryPayload(modal, originalSlug) {
+    if(modal.dataset.mobileIconPending){toast('Please wait for the SVG icon to finish processing.','error');return null;}
     var name = modal.querySelector('#catName').value.trim();
     var ta = modal.querySelector('#catTa').value.trim();
     var desc = modal.querySelector('#catDesc').value.trim();
@@ -2889,7 +2903,7 @@
     var slug = originalSlug || (parent_slug ? parent_slug + '-' + baseSlug : baseSlug);
     if (!slug || slug.length > 90) { toast('Use a shorter English category name.', 'error'); return null; }
     if (slug === parent_slug) { toast('Category cannot be its own parent.', 'error'); return null; }
-    return { name: name, ta: ta, blurb: desc, img: img, slug: slug, parent_slug: parent_slug, image_alignment: image_alignment };
+    return { name: name, ta: ta, blurb: desc, img: img, slug: slug, parent_slug: parent_slug, image_alignment: image_alignment, mobile_icon: modal.dataset.mobileIconChanged === '1' ? modal.querySelector('#catMobileIcon').value : undefined };
   }
 
   // openModal is synchronous: returning false keeps the dialog on screen until
