@@ -3988,6 +3988,14 @@
   /* ============================================================ REVIEWS */
   // The real Supabase review queue, never the localStorage demo review pool.
   // All reads/actions run via an authenticated, allowlisted-admin Edge Function.
+  function v127ReviewAvatar(review) {
+    var name = String(review.reviewer_name || review.account_name || 'Customer');
+    var initial = (Array.from(name.trim())[0] || 'C').toUpperCase();
+    var url = String(review.avatar_url || '').trim().replace(/#v=[0-9]+$/, '');
+    var valid = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(url) || /^https:\/\//i.test(url);
+    return '<span class="v127-review-avatar" aria-hidden="true"><span class="v127-avatar-initial">' + escHtml(initial) + '</span>' +
+      (valid ? '<img src="' + escHtml(url) + '" alt="" referrerpolicy="no-referrer" style="visibility:hidden">' : '') + '</span>';
+  }
   var reviewPageNonce = 0;
   function renderReviews(page) {
     page = Number.isInteger(page) && page >= 0 ? page : 0;
@@ -4043,7 +4051,7 @@
             var mark = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
             return '<tr>' +
               '<td>' + (link ? '<a href="' + link + '" target="_blank" rel="noopener noreferrer"><b>' + escHtml(r.product || 'Product') + '</b></a>' : '<b>' + escHtml(r.product || 'Product') + '</b>') + '<small>' + escHtml(r.product_slug || '') + '</small></td>' +
-              '<td><b>' + escHtml(r.reviewer_name || r.account_name || 'Customer') + '</b>' +
+              '<td><div class="v127-review-customer">' + v127ReviewAvatar(r) + '<b>' + escHtml(r.reviewer_name || r.account_name || 'Customer') + '</b></div>' +
               (r.account_email ? '<small>' + escHtml(r.account_email) + '</small>' : '') +
               (r.account_name && r.account_name !== r.reviewer_name ? '<small>Account: ' + escHtml(r.account_name) + '</small>' : '') +
               '<small title="Authenticated account ID">User ID: ' + escHtml(r.user_id || 'Unavailable') + '</small></td>' +
@@ -4058,6 +4066,12 @@
               '<td><div class="review-admin-actions"><button type="button" class="btn-sm" data-review-approval="' + escHtml(r.id) + '" data-review-approved="' + (!r.approved) + '">' + (r.approved ? 'Unapprove' : '✓ Approve') + '</button>' +
               '<button type="button" class="btn-sm btn-sm--danger" data-review-delete="' + escHtml(r.id) + '">Delete</button></div></td></tr>';
           }).join('') + '</tbody></table>';
+        table.querySelectorAll('.v127-review-avatar img').forEach(function(img) {
+          var loaded = function() { var initial=img.parentElement && img.parentElement.querySelector('.v127-avatar-initial'); if(initial)initial.style.display='none'; img.style.visibility='visible'; };
+          var failed = function() { img.remove(); };
+          img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});
+          if(img.complete){if(img.naturalWidth)loaded();else failed();}
+        });
       }
       table.addEventListener('change', async function(event) {
         var box=event.target.closest('[data-v108-home-review]');if(!box||box.disabled)return;

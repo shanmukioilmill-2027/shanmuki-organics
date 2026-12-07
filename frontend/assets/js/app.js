@@ -2442,8 +2442,8 @@
         button.setAttribute('data-v62-home-columns',columns);
         button.setAttribute('aria-label',columns === '1' ? 'Show one product per row' : 'Show two products per row');
         const name = columns === '1' ? 'catalog-one' : 'catalog-two';
-        button.innerHTML = '<img class="so-v62-grid-icon-idle" src="assets/img/reference-icons/' + name + '-idle.svg" alt="">' +
-          '<img class="so-v62-grid-icon-selected" src="assets/img/reference-icons/' + name + '-selected.svg" alt="">';
+        button.innerHTML = '<img class="so-v62-grid-icon-idle" src="assets/img/reference-icons/' + name + '-idle.svg?v=127" alt="">' +
+          '<img class="so-v62-grid-icon-selected" src="assets/img/reference-icons/' + name + '-selected.svg?v=127" alt="">';
         group.appendChild(button);
       });
       const header = section.querySelector('.sec-head');

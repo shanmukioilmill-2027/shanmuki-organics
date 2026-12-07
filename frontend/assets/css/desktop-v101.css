@@ -37,8 +37,8 @@
   .v96-grid-tools button[aria-pressed="true"] { border-color:#343b38; background:#eef6e9; }
   .v96-grid-tools button:focus-visible { outline:2px solid #307323; outline-offset:2px; }
   .v96-grid-tools svg { width:30px;height:30px;display:block; }
-  .v96-grid-tools svg rect { fill:#eef6e9;stroke:currentColor;stroke-width:1.8; }
-  .v96-grid-tools button[aria-pressed="true"] svg rect { fill:#dfeedd; }
+  .v96-grid-tools svg rect { fill:currentColor;stroke:currentColor;stroke-width:1.8; }
+  .v96-grid-tools button[aria-pressed="true"] svg rect { fill:currentColor; }
   .v96-grid-tools--catalog { margin:0 0 12px; }
   .pgrid.v96-grid { display:grid!important;grid-template-columns:repeat(var(--v96-columns,4),minmax(0,1fr))!important;align-items:stretch!important; }
   .v96-grid .so-market-card__title { font-size:clamp(14px,6.4cqw,32px)!important;line-height:1.26!important; }
@@ -69,7 +69,7 @@
   .v96-grid-tools button {width:auto!important;min-width:38px;height:40px;flex:0 0 auto!important;padding:4px 5px;border:1.5px solid transparent;}
   .v96-grid-tools button[aria-pressed="true"] {border-color:#277b2f!important;background:#e8f3e4;}
   .v96-grid-tools svg {height:28px!important;max-width:none;flex:none;}
-  .v96-grid-tools svg rect {stroke-width:1.6;fill:#eef6e9;}
+  .v96-grid-tools svg rect {stroke-width:1.6;fill:currentColor;}
   /* More horizontal room for dense desktop grids, not a taller narrow card. */
   .pgrid.v96-grid {gap:clamp(8px,1vw,16px)!important;}
   .v96-grid .so-market-card {container-type:inline-size;min-width:0;max-width:none;height:100%;padding:4px 4px 8px;}

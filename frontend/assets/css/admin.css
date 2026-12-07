@@ -1181,3 +1181,8 @@ textarea.field-input { resize: vertical; min-height: 80px; }
 #productGrid .product-admin-card.v126-dragging{opacity:.55;cursor:grabbing;}
 #productGrid .product-admin-card.v126-before{box-shadow:inset 4px 0 #237632,0 0 0 1px #237632;}
 #productGrid .product-admin-card.v126-after{box-shadow:inset -4px 0 #237632,0 0 0 1px #237632;}
+
+/* V127: Reviews page customer profile photo only. */
+.review-admin-table .v127-review-customer{display:flex;align-items:center;gap:9px;min-width:0}
+.review-admin-table .v127-review-avatar{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;overflow:hidden;border-radius:50%;background:#e1ebd9;color:#307323;font-weight:600}
+.review-admin-table .v127-review-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}

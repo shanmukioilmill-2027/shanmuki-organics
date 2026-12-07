@@ -320,16 +320,21 @@
         html += '<div class="tmz__page">'+pool.slice(i*per,i*per+per).map(r => {
           const name=String(r.reviewer_name||'Customer');
           const initial=Array.from(name.trim())[0]||'C';
-          const avatar=String(r.avatar_url||'');
+          const avatar=String(r.avatar_url||'').trim().replace(/#v=[0-9]+$/, '');
           const safe=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(avatar) || /^https:\/\//i.test(avatar);
           return '<div class="tmz__card">'+stars(Math.max(1,Math.min(5,Number(r.rating)||1)))+
-            '<blockquote>“'+esc(r.comment||'')+'”</blockquote><div class="tmz__who"><span class="v108-avatar" aria-hidden="true">'+esc(initial.toUpperCase())+
-            (safe?'<img src="'+esc(avatar)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+
+            '<blockquote>“'+esc(r.comment||'')+'”</blockquote><div class="tmz__who"><span class="v108-avatar" aria-hidden="true">'+'<span class="v127-avatar-initial">'+esc(initial.toUpperCase())+'</span>'+
+            (safe?'<img src="'+esc(avatar)+'" alt="" referrerpolicy="no-referrer" style="visibility:hidden">':'')+
             '</span><span><b>'+esc(name)+'</b></span></div></div>';
         }).join('')+'</div>';
       }
       track.innerHTML=html;
-      $$('img',track).forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
+      $$('.v108-avatar img',track).forEach(img=>{
+        const loaded=()=>{const initial=img.parentElement?.querySelector('.v127-avatar-initial');if(initial)initial.style.display='none';img.style.visibility='visible';};
+        const failed=()=>img.remove();
+        img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});
+        if(img.complete){if(img.naturalWidth)loaded();else failed();}
+      });
       dots.innerHTML=count>1?Array.from({length:count},(_,i)=>'<button type="button" data-dot="'+i+'" aria-label="Show customer review page '+(i+1)+'"></button>').join(''):'';
       go(Math.min(Math.max(0,count-1),Math.floor(first/per)));start();
     }

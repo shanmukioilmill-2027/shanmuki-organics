@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const BACKEND_VERSION = 'v126-product-display-order';
+const BACKEND_VERSION = 'v127-review-avatar-grid-fill';
 const env = (key: string) => Deno.env.get(key) || '';
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (value: object, status = 200, origin = '') => new Response(JSON.stringify(value), { status, headers: { ...headers, ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
@@ -86,14 +86,20 @@ Deno.serve(async req => {
           else (found.data || []).forEach(p => productMap.set(p.id, p));
         }
         const users = [...new Set(reviewRows.map(r => r.user_id).filter(Boolean))];
-        let profiles = new Map<string, { full_name?: string | null; email?: string | null }>();
+        let profiles = new Map<string, { full_name?: string | null; email?: string | null; avatar_url?: string | null }>();
         if (users.length) {
-          const result = await client.from('user_profiles').select('id,full_name,email').in('id', users);
-          if (result.error) console.warn('[admin-reviews] profile lookup unavailable', result.error.code || 'unknown');
-          else profiles = new Map((result.data || []).map(p => [p.id, p]));
+          const result = await client.from('user_profiles').select('id,full_name,email,avatar_url').in('id', users);
+          if (result.error) {
+            // Preserve moderation and account details if an old schema lacks avatar_url.
+            const legacy = await client.from('user_profiles').select('id,full_name,email').in('id', users);
+            if (legacy.error) console.warn('[admin-reviews] profile lookup unavailable', legacy.error.code || 'unknown');
+            else profiles = new Map((legacy.data || []).map(p => [p.id, p]));
+          } else profiles = new Map((result.data || []).map(p => [p.id, p]));
         }
         const reviews = await Promise.all(reviewRows.map(async r => {
           const profile = profiles.get(r.user_id);
+          const rawAvatar = typeof profile?.avatar_url === 'string' ? profile.avatar_url.trim().replace(/#v=[0-9]+$/, '') : '';
+          const avatar = (rawAvatar.length <= 1000000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(rawAvatar)) || (rawAvatar.length <= 2048 && /^https:\/\//i.test(rawAvatar)) ? rawAvatar : null;
           const item = productMap.get(r.product_id);
           const paths = Array.isArray(r.photo_paths) ? r.photo_paths.slice(0, 3) : [];
           const photos = (await Promise.all(paths.map(async (path: string) => {
@@ -104,7 +110,7 @@ Deno.serve(async req => {
           return { id: r.id, product_id: r.product_id,
             product: item?.name || 'Deleted product', product_slug: item?.slug || '',
             user_id: r.user_id, reviewer_name: r.reviewer_name || profile?.full_name || 'Customer',
-            account_name: profile?.full_name || '', account_email: profile?.email || '',
+            account_name: profile?.full_name || '', account_email: profile?.email || '', avatar_url: avatar,
             rating: r.rating, title: r.title || '', comment: r.comment || '',
             photos, approved: r.approved === true, created_at: r.created_at };
         }));
