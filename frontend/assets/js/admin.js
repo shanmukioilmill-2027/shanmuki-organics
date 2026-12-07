@@ -2226,7 +2226,7 @@
   function renderProducts() {
     var requestId = ++productsRequestId;
     content.innerHTML = '<p role="status">Loading products from Supabase…</p>';
-    Promise.all([fetchProductsFromSupabase(), fetchCategoriesFromSupabase()]).then(function (result) {
+    Promise.all([fetchProductsFromSupabase(), fetchCategoriesFromSupabase(true)]).then(function (result) {
       if (requestId !== productsRequestId || pageTitle.textContent !== 'Products') return;
       var products = result[0], cats = result[1];
       if (SITE) { SITE.products = products; SITE.categories = cats; }
@@ -2262,7 +2262,7 @@
       '<button class="btn-sm btn-sm--primary" id="addProductBtn">+ Add Product</button>' +
       '</div>' +
       '<p role="status" class="small muted">Products loaded from Supabase. Add, Edit and Delete save to the approved-admin backend. Older browser-only edits are not uploaded automatically.</p>' +
-      '<div class="cat-pills-bar" id="catPillsBar">' + catPills + '</div>' +
+      '<p class="small muted">Hold and drag a product card onto a category above its product list to move it. Drop on a category name (not All).</p><div class="cat-pills-bar" id="catPillsBar">' + catPills + '</div>' +
       '<div class="product-grid" id="productGrid"></div>';
 
     var activeCat = 'all', activeQ = '';
@@ -2280,6 +2280,32 @@
       renderProductGrid(list, selectedCategory ? selectedCategory.name : '');
     }
     renderProductGrid(allProducts);
+    var movingProduct = false;
+    var pills = $('#catPillsBar'), productGrid = $('#productGrid');
+    function productDragClear() { pills.querySelectorAll('[data-cat-filter]').forEach(function(b){b.classList.remove('v123-drop-target');}); }
+    productGrid.addEventListener('dragstart', function(e) {
+      var card = e.target.closest('.product-admin-card');
+      if (!card || movingProduct || e.target.closest('button,a,input')) {e.preventDefault();return;}
+      e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('application/x-so-product',card.dataset.slug); e.dataTransfer.setData('text/plain',card.dataset.slug);
+    });
+    productGrid.addEventListener('dragend', productDragClear);
+    pills.addEventListener('dragover', function(e) {
+      var b=e.target.closest('[data-cat-filter]');
+      if (!b || b.dataset.catFilter==='all' || movingProduct || !Array.from(e.dataTransfer.types).includes('application/x-so-product')) return;
+      e.preventDefault();e.dataTransfer.dropEffect='move';productDragClear();b.classList.add('v123-drop-target');
+    });
+    pills.addEventListener('dragleave',function(e){if(!pills.contains(e.relatedTarget))productDragClear();});
+    pills.addEventListener('drop',function(e){
+      var b=e.target.closest('[data-cat-filter]');productDragClear();
+      if(!b||b.dataset.catFilter==='all'||movingProduct)return;
+      var slug=e.dataTransfer.getData('application/x-so-product'), p=allProducts.find(function(x){return x.slug===slug;});
+      if(!p||p.cat===b.dataset.catFilter)return;
+      e.preventDefault();movingProduct=true;
+      var target=b.dataset.catFilter;
+      demoAdminRequest('admin-product-move',{slug:slug,expectedCategory:p.cat||null,categorySlug:target}).then(function(){
+        toast('Product moved to category in Supabase!');if(pageTitle.textContent==='Products')renderProducts();
+      }).catch(function(err){toast('Product not moved: '+err.message,'error');}).finally(function(){movingProduct=false;});
+    });
     $('#syncSupabaseBtn').addEventListener('click', renderProducts);
     $('#prodSearch').addEventListener('input', function () {
       activeQ = this.value.toLowerCase();
@@ -2322,9 +2348,9 @@
       var imgSrc = escHtml(p.img || 'assets/img/products/' + p.slug + '.jpg');
       var isCustom = p.custom === true;
       var uid = p.slug + '__' + idx;
-      return '<div class="product-admin-card" data-slug="' + escHtml(p.slug) + '" data-uid="' + uid + '" data-custom="' + (isCustom ? '1' : '0') + '">' +
+      return '<div class="product-admin-card" draggable="true" data-slug="' + escHtml(p.slug) + '" data-uid="' + uid + '" data-custom="' + (isCustom ? '1' : '0') + '">' +
         '<div class="product-admin-card__img">' +
-        '<img src="' + imgSrc + '" alt="' + escHtml(p.name) + '" onerror="this.parentElement.style.background=\'#e6f0e0\';this.style.display=\'none\'">' +
+        '<img draggable="false" src="' + imgSrc + '" alt="' + escHtml(p.name) + '" onerror="this.parentElement.style.background=\'#e6f0e0\';this.style.display=\'none\'">' +
         (p.badge ? '<span class="product-admin-card__badge">' + escHtml(p.badge) + '</span>' : '') +
         (isCustom ? '<span class="product-admin-card__badge" style="background:#3b82f6;right:8px;left:auto">Custom</span>' : '') +
         '</div>' +
@@ -2895,7 +2921,7 @@
       if (requestId !== categoriesRequestId || pageTitle.textContent !== 'Categories') return;
       // The database is the source of truth in this admin page. Keep existing
       // browser-only changes in localStorage for manual recovery; never auto-push them.
-      if (SITE) SITE.categories = cats.slice().sort(function (a,b) { return a.order_index - b.order_index || a.name.localeCompare(b.name); });
+      if (SITE) SITE.categories = cats.slice();
       renderCategoriesWithData(cats);
     }).catch(function (error) {
       if (requestId !== categoriesRequestId || pageTitle.textContent !== 'Categories') return;
@@ -2962,7 +2988,8 @@
       '<button class="btn-sm btn-sm--primary" id="addCatBtn">+ Add Category / Subcategory</button>' +
       '</div>' +
       '<p role="status" class="small muted">Connected to the approved-admin backend. Category changes are saved to Supabase, not only this browser. Unsynced older local edits are not automatically uploaded.</p>' +
-      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0">Click and hold a category row, drag it up or down, then release to save. Subcategories stay with their parent.</p>' +
+      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0">Hold and drag a category row. Drop at the top/bottom edge to reorder siblings, or on the middle of another row to nest it. Drop on Main Categories to move a subcategory out.</p>' +
+      '<div id="v123RootDrop" style="border:1px dashed #b8cfb4;padding:9px 12px;margin-bottom:8px;border-radius:6px;color:#307323">Main Categories — drop here to move out of a parent</div>' +
       '<div class="card"><div class="card__body" style="padding:0;overflow-x:auto">' +
       '<table class="admin-table" id="categoryOrderTable"><thead><tr><th>#</th><th>Image</th><th>Icon</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
       '<tbody>' + groupedCats.map(function (entry, i) {
@@ -3099,7 +3126,7 @@
     var gesture = null, busy = false;
     function parentOf(slug) { return bySlug.get(slug).parent_slug || null; }
     function siblings(slug) { return cats.filter(function (c) { return (c.parent_slug || null) === parentOf(slug); }).map(function (c) { return c.slug; }); }
-    function clearMarks() { rows.forEach(function (row) { row.style.boxShadow = ''; row.style.opacity = ''; }); }
+    function clearMarks() { rows.forEach(function (row) { row.style.boxShadow = ''; row.style.opacity = ''; row.classList.remove('v123-drop-target'); }); var rootDrop=$('#v123RootDrop');if(rootDrop)rootDrop.classList.remove('v123-drop-target'); }
     function save(from, target, after) {
       if (busy || !bySlug.has(from) || !bySlug.has(target) || parentOf(from) !== parentOf(target)) return;
       var expected = siblings(from), order = categorySiblingMove(expected, from, target, after);
@@ -3123,6 +3150,16 @@
         }
       });
     }
+    function saveParent(from, parent) {
+      if (busy || parentOf(from) === parent || (parent && descendantsOfCategory(cats, from)[parent])) return;
+      busy=true;table.setAttribute('aria-busy','true');status.textContent='Moving category in Supabase…';
+      var controls=Array.from(content.querySelectorAll('button')).filter(function(b){return !b.disabled;});controls.forEach(function(b){b.disabled=true;});
+      var requestId=categoriesRequestId;
+      demoAdminRequest('admin-category-move',{slug:from,expectedParent:parentOf(from),parentSlug:parent}).then(function(){
+        if(parent)expandedAdminCategories.add(parent);
+        toast('Category moved in Supabase!');if(pageTitle.textContent==='Categories'&&requestId===categoriesRequestId)renderCategories();
+      }).catch(function(err){toast('Category not moved: '+err.message,'error');if(table.isConnected){status.textContent='Move not saved. '+err.message;table.removeAttribute('aria-busy');controls.forEach(function(b){b.disabled=false;});busy=false;}});
+    }
     // V117: drag directly from the row, not a grip or arrow button.
     // Pointer capture keeps mouse movement reliable even across table cells.
     var interactive = 'button,a,input,select,textarea,label,[contenteditable="true"],[role="button"]';
@@ -3141,10 +3178,17 @@
       var target = hit && hit.closest('[data-order-slug]');
       clearMarks();
       g.row.style.opacity = '.55';
-      g.target = null;
+      g.target = null; g.mode = null;
+      var rootDrop=hit&&hit.closest('#v123RootDrop');
+      if(rootDrop && parentOf(g.from)){g.mode='parent';g.target=null;rootDrop.classList.add('v123-drop-target');return;}
       if (!target || !table.contains(target)) return;
       var slug = target.dataset.orderSlug;
-      if (!bySlug.has(slug)) return;
+      if (!bySlug.has(slug) || slug===g.from || descendantsOfCategory(cats,g.from)[slug]) return;
+      var hitBounds=target.getBoundingClientRect(), fraction=(e.clientY-hitBounds.top)/hitBounds.height;
+      if(fraction>=.25 && fraction<=.75){
+        if(parentOf(g.from)!==slug){g.mode='parent';g.target=slug;target.classList.add('v123-drop-target');}
+        return;
+      }
       // If hovering over a sibling's descendant, drop after/before that sibling
       // as a group instead of changing parent relationships.
       var ancestor = slug;
@@ -3157,7 +3201,7 @@
       if (!anchor) return;
       var bounds = anchor.getBoundingClientRect();
       g.after = ancestor !== slug || e.clientY >= bounds.top + bounds.height / 2;
-      g.target = ancestor;
+      g.target = ancestor; g.mode='order';
       // Mark the end of the sibling's subtree when inserting after it.
       var marker = anchor;
       if (g.after) {
@@ -3171,7 +3215,7 @@
       row.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
       row.addEventListener('dragstart', function (e) { e.preventDefault(); });
       row.addEventListener('pointerdown', function (e) {
-        if (busy || gesture || e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest(interactive) || siblings(slug).length < 2) return;
+        if (busy || gesture || e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest(interactive)) return;
         e.preventDefault();
         row.focus({ preventScroll: true });
         gesture = { id: e.pointerId, row: row, from: slug, x: e.clientX, y: e.clientY, active: false, target: null };
@@ -3191,7 +3235,8 @@
         if (!gesture || gesture.row !== row || gesture.id !== e.pointerId) return;
         if (gesture.active) updateTarget(e);
         var old = finish(row);
-        if (old.active && old.target) save(old.from, old.target, old.after);
+        if (old.active && old.mode==='parent') saveParent(old.from,old.target);
+        else if (old.active && old.target) save(old.from, old.target, old.after);
       });
       ['pointercancel', 'lostpointercapture'].forEach(function (eventName) {
         row.addEventListener(eventName, function (e) {

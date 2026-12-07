@@ -1597,3 +1597,18 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
   html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
   html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
 }
+
+/* V123: preview only on mobile, never leak the first photo behind the second. */
+@media (max-width:700px) {
+  html body .so-market-card__photo-link {touch-action:manipulation;}
+  html body .so-market-card__photo-link:not(.so-v123-preview) > img[data-so-card-hover-image] {opacity:0!important;}
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])) > img[data-so-card-image] {opacity:0!important;}
+  html body .so-market-card__photo-link.so-v123-preview > img[data-so-card-hover-image].is-ready:not([hidden]) {opacity:1!important;}
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])) {background:#fff!important;}
+}
+@media (max-width:600px) {
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])[style*="--so-photo-bg-mobile:transparent;"]) {background:transparent!important;}
+}
+@media (min-width:601px) and (max-width:700px) {
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])[style*="--so-photo-bg-desktop:transparent;"]) {background:transparent!important;}
+}

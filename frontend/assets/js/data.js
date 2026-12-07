@@ -564,6 +564,8 @@
       ta: String(row.name_tamil || old.ta || ''),
       blurb: String(row.description || old.blurb || ''),
       parent_slug: row.parent_slug || null,
+      admin_order_index: row.admin_order_index == null ? null : Number(row.admin_order_index),
+      order_index: Number(row.order_index) || 0,
       icon: typeof row.icon === 'string' ? row.icon : '',
       img: catalogImage(row.image_url || old.img || ''),
       image_alignment: categoryAlignment(row.image_alignment || old.image_alignment)
@@ -863,7 +865,7 @@
       async function readPublicCategories() {
         function query(useAdminOrder) {
           var q = client.from('categories')
-            .select('slug,name,name_tamil,description,icon,image_url,image_alignment,parent_slug,order_index');
+            .select('slug,name,name_tamil,description,icon,image_url,image_alignment,parent_slug,order_index' + (useAdminOrder ? ',admin_order_index' : ''));
           if (useAdminOrder) q = q.order('admin_order_index', { ascending: true, nullsFirst: false });
           return q.order('order_index', { ascending: true }).order('name', { ascending: true })
             .order('slug', { ascending: true }).range(0, 999);
@@ -893,7 +895,9 @@
       if (!Array.isArray(productRows) || !productRows.length) {
         throw new Error('No public products returned. Check Supabase SELECT/RLS policies.');
       }
-      var liveCategories = categoryRows.map(catalogCategory);
+      var liveCategories = categoryRows.map(catalogCategory).sort(function(a,b) {
+        return (a.admin_order_index == null ? Infinity : a.admin_order_index) - (b.admin_order_index == null ? Infinity : b.admin_order_index) || a.order_index-b.order_index || a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug);
+      });
       var categoryMap = new Map(liveCategories.map(function (c) { return [c.slug, c]; }));
       var liveProducts = productRows.map(function (r, i) {
         return catalogProduct(r, i, categoryMap);

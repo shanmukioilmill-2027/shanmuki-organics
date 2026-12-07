@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const BACKEND_VERSION = 'v66-banner-reviews';
+const BACKEND_VERSION = 'v123-category-product-move';
 const env = (key: string) => Deno.env.get(key) || '';
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (value: object, status = 200, origin = '') => new Response(JSON.stringify(value), { status, headers: { ...headers, ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
@@ -20,7 +20,7 @@ Deno.serve(async req => {
   const extraOrigins = env('ADMIN_ALLOWED_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
   const allowedOrigin = !origin || localOrigin || [...defaultOrigins, ...extraOrigins].includes(origin);
   const url = new URL(req.url);
-  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|category-reorder|products|product-upsert|product-delete|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
+  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|category-reorder|category-move|products|product-upsert|product-delete|product-move|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
     url.pathname.replace(/^.*\/demo-payment-kit/, '')
   );
   // Never expose demo checkout to hosted origins.
@@ -659,6 +659,21 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       const { data, error } = await query.order('order_index', { ascending: true }).order('name', { ascending: true }).order('slug', { ascending: true }).limit(500);
       if (error) { console.error('[admin-categories] list', error); return reply({ error: 'Could not load categories (' + error.code + ')' }, 500, cors); }
       return reply({ categories: data || [] }, 200, cors);
+    }
+    if (url.pathname.endsWith('/admin-category-move') || url.pathname.endsWith('/admin-product-move')) {
+      const raw = await req.text();
+      if (raw.length > 2000) return reply({error:'Request too large'},413,cors);
+      let body: any; try {body=JSON.parse(raw);} catch {return reply({error:'Invalid JSON'},400,cors);}
+      const valid = (v: unknown): v is string => typeof v==='string' && v.length<=90 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+      if (!body || !valid(body.slug)) return reply({error:'Invalid slug'},400,cors);
+      const isCategory=url.pathname.endsWith('/admin-category-move');
+      const target=isCategory?body.parentSlug:body.categorySlug;
+      const expected=isCategory?body.expectedParent:body.expectedCategory;
+      if ((target!==null && !valid(target)) || (!isCategory && target===null) || (expected!==null && !valid(expected)) || (isCategory && target===body.slug))
+        return reply({error:'Invalid category association'},400,cors);
+      const result=await client.rpc(isCategory?'admin_move_category_v123':'admin_move_product_v123',isCategory?{p_slug:body.slug,p_expected:expected,p_parent:target}:{p_slug:body.slug,p_expected:expected,p_category:target});
+      if(result.error){const code=result.error.code;console.error('[admin-move]',code);return reply({error:code==='40001'?'Catalog changed. Refresh and retry.':code==='23514'?'Cannot move a category into itself or its descendants.':code==='23503'?'Target category no longer exists.':code==='PGRST202'?'Apply V123 SQL migration first.':'Move failed ('+code+')'},['40001','23514','23503'].includes(code)?409:500,cors);}
+      return reply({saved:true},200,cors);
     }
     if (url.pathname.endsWith('/admin-category-reorder')) {
       const raw = await req.text();

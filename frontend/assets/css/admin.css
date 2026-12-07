@@ -1170,3 +1170,8 @@ textarea.field-input { resize: vertical; min-height: 80px; }
 .product-photo-editor-stage[data-background="transparent"]{background-color:#fff;background-image:conic-gradient(#e3e8e2 25%,#fff 0 50%,#e3e8e2 0 75%,#fff 0);background-size:16px 16px;}
 .product-photo-editor-stage[data-background="transparent"] img,.product-photo-editor-stage[data-background="white"] img{background:transparent;}
 .product-photo-editor-stage[data-background="white"]{background:#fff;}
+
+/* V123 category/product drop feedback. */
+.v123-drop-target {background:#e2f2dc!important;outline:2px solid #307323!important;outline-offset:-2px;}
+.product-admin-card[draggable="true"] {cursor:grab;}
+.product-admin-card[draggable="true"]:active {cursor:grabbing;}

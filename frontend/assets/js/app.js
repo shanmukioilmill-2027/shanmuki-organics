@@ -780,6 +780,34 @@
     img.hidden = true;
   }, true);
 
+  // V123: mobile product photo tap previews the alternate image; double tap opens details.
+  const mobileCardTap = window.matchMedia('(max-width:700px)');
+  let tappedPhoto = null, tappedAt = 0;
+  document.addEventListener('click', function(e) {
+    if (!mobileCardTap.matches || e.detail === 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest && e.target.closest('.so-market-card__photo-link');
+    if (!link) {
+      if (tappedPhoto) tappedPhoto.classList.remove('so-v123-preview');
+      tappedPhoto = null; tappedAt = 0; return;
+    }
+    const now = performance.now();
+    if (tappedPhoto === link && now - tappedAt <= 450) {
+      tappedPhoto = null; tappedAt = 0; return; // normal link navigation
+    }
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (tappedPhoto && tappedPhoto !== link) tappedPhoto.classList.remove('so-v123-preview');
+    tappedPhoto = link; tappedAt = now;
+    const alternate = link.querySelector('[data-so-card-hover-image]');
+    if (alternate && !alternate.hidden) {
+      if (alternate.complete && alternate.naturalWidth > 0) alternate.classList.add('is-ready');
+      link.classList.add('so-v123-preview');
+    }
+  }, true);
+  mobileCardTap.addEventListener('change', function() {
+    if (tappedPhoto) tappedPhoto.classList.remove('so-v123-preview');
+    tappedPhoto = null; tappedAt = 0;
+  });
+
   /* ------------------------------------------------------------ carousel --- */
   function carousel(root) {
     const track = $('[data-car-track]', root);
