@@ -1,4 +1,13 @@
-/* V95: mobile promo stacking and mobile hero controls. */
+/* V95: mobile promo stacking, mobile hero controls, and desktop badge alignment tweaks. */
+
+/* Desktop: keep the owner badges slightly lower so they do not touch the menu line. */
+@media (min-width: 701px) {
+  .so-v84-desktop-nav .so-v84-best .so-v84-hot,
+  .so-v84-desktop-nav .so-v84-organic .so-v87-best-badge {
+    position: relative;
+    top: 3px;
+  }
+}
 
 /* Mobile: promo banners must appear one by one (single column), while still respecting
    however many banners are Active in Admin. */
@@ -48,4 +57,17 @@
     height: 10px;
     border-radius: 999px;
   }
+}
+
+/* V124 mobile hero: all live dots, 20px after artwork, then 15px before CTA. */
+@media (max-width:700px) {
+  body[data-page=home] #heroSlider {--v124-hero-art-height:84.615vw;position:relative;}
+  body[data-page=home] #heroSlider .hero__artwork {height:var(--v124-hero-art-height)!important;}
+  body[data-page=home] #heroSlider .hero__track {height:calc(var(--v124-hero-art-height) + 20px + 10px + 15px + 48px + 24px)!important;min-height:0!important;}
+  body[data-page=home] #heroSlider .hero__dots {position:absolute!important;top:calc(var(--v124-hero-art-height) + 20px)!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;display:flex!important;gap:8px!important;height:10px!important;align-items:center!important;justify-content:center!important;z-index:10!important;}
+  body[data-page=home] #heroSlider .hero__dot {display:block!important;box-sizing:border-box;width:10px!important;height:10px!important;flex:0 0 10px!important;padding:0!important;border:1px solid #307323!important;border-radius:50%!important;background:#b4cbaa!important;opacity:1!important;}
+  body[data-page=home] #heroSlider .hero__dot.is-active {background:#307323!important;}
+  body[data-page=home] #heroSlider .hero__in {position:absolute!important;top:calc(var(--v124-hero-art-height) + 45px)!important;bottom:auto!important;left:0!important;right:0!important;height:48px!important;min-height:0!important;padding:0!important;justify-content:center!important;}
+  body[data-page=home] #heroSlider .hero__arrow {top:calc(var(--v124-hero-art-height) / 2 - 21px)!important;transform:none!important;}
+  body[data-page=home] #heroSlider.v124-single-hero .hero__arrow {display:none!important;}
 }

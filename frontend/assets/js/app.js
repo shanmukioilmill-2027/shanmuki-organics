@@ -862,7 +862,7 @@
     const close = function () { box.classList.remove('is-open'); cursor = -1; };
     const draw = function () {
       const q = input.value.trim();
-      if (q.length < 2) { close(); return; }
+      if (q.length < 2) { items = []; close(); return; }
       items = searchIndex(q).slice(0, 7);
       if (!items.length) {
         box.innerHTML = '<div class="suggest__empty">No products match “' + esc(q) + '”.<br><a class="linkish" href="products.html">Browse all products</a></div>';
@@ -881,14 +881,15 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); cursor = clamp(cursor + 1, 0, items.length - 1); draw(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); cursor = clamp(cursor - 1, -1, items.length - 1); draw(); }
-      else if (e.key === 'Enter' && cursor > -1 && items[cursor]) { e.preventDefault(); location.href = 'product.html?p=' + items[cursor].slug; }
+      else if (e.key === 'Enter' && input.value.trim() && cursor > -1 && items[cursor]) { e.preventDefault(); location.href = 'product.html?p=' + items[cursor].slug; }
       else if (e.key === 'Escape') close();
     });
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) close(); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       const q = input.value.trim();
-      location.href = 'products.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+      if (!q) { close(); Toast.show('Type a category or product name', 'Please enter a search term.', 'warn'); input.focus(); return; }
+      location.href = 'products.html?q=' + encodeURIComponent(q);
     });
   }
 
@@ -1474,7 +1475,8 @@
         Array.prototype.forEach.call(slideControls, function (control) {
           control.style.display = hero.length > 1 ? '' : 'none';
         });
-        dotsWrap.style.display = hero.length > 1 ? '' : 'none';
+        dotsWrap.style.display = hero.length ? '' : 'none';
+        root.classList.toggle('v124-single-hero', hero.length === 1);
       }
       root.style.display = hero.length ? '' : 'none';
       root.style.visibility = 'visible';
@@ -1552,6 +1554,7 @@
       cur = idx;
       slides[cur].classList.add('is-active');
       if (dots[cur]) dots[cur].classList.add('is-active');
+      dots.forEach(function(dot,i){dot.setAttribute('aria-current', i === cur ? 'true' : 'false');});
       /* Bootstrap-style horizontal slide: translate the flex track */
       if (track) track.style.transform = 'translateX(' + (-cur * 100) + '%)';
       restartBar();
@@ -1574,7 +1577,7 @@
     // auto-play
     function startAuto() {
       stopAuto();
-      if (desktopHeroMedia.matches && (total < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      if (total < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       timer = setInterval(function () {
         if (desktopHeroMedia.matches ? !document.hidden : !paused) next();
       }, AUTO);
@@ -1808,38 +1811,9 @@
         setMobileSearch(open, fromBottom);
       });
     });
-    // V66: on mobile the green Search button is also a CLOSE button when the
-    // search field is empty. The pre-existing submit handler is retained for
-    // nonempty searches (so typing a product and searching still works).
+    // V124: the common search submit guard handles empty input on both devices.
     const mobileSearchMedia = window.matchMedia('(max-width: 700px)');
     if (mobileSearchMedia.addEventListener) mobileSearchMedia.addEventListener('change', function (event) { if (!event.matches) setMobileSearch(false); });
-    const expandedSearchForm = header.querySelector('#so-mobile-search');
-    const expandedSearchSubmit = expandedSearchForm && expandedSearchForm.querySelector('.searchbar__btn');
-    if (expandedSearchSubmit) {
-      expandedSearchSubmit.addEventListener('click', function (event) {
-        if (window.matchMedia('(max-width: 700px)').matches &&
-            header.classList.contains('so-mobile-search-open') &&
-            searchInput && !searchInput.value.trim()) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          searchInput.blur();
-          setMobileSearch(false);
-        }
-      });
-    }
-    // Enter with an empty search field follows the same no-reload close action.
-    if (expandedSearchForm) {
-      expandedSearchForm.addEventListener('submit', function (event) {
-        if (window.matchMedia('(max-width: 700px)').matches &&
-            header.classList.contains('so-mobile-search-open') &&
-            searchInput && !searchInput.value.trim()) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          searchInput.blur();
-          setMobileSearch(false);
-        }
-      }, true);
-    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && header.classList.contains('so-mobile-search-open')) {
         const searchToggle = header.classList.contains('so-v71-bottom-search') ? header.querySelector('.so-mobile-svg-nav__hit--search') : searchToggles[0];
@@ -1904,15 +1878,18 @@
     bar.appendChild(panel);
     function renderCategories() {
       const tree = navCategoryTree(), seen = new Set();
-      const cols = [[], [], []];
+      const cols = [];
       function entry(c, depth) {
         const slug = String(c.slug);
         if (seen.has(slug)) return '';
         seen.add(slug);
         const kids = tree.children.get(slug) || [];
-        return '<div class="so-v85-cat-entry' + (kids.length ? ' so-v85-cat-parent' : '') + '"' +
-          (depth ? ' data-child="true"' : '') + '><a href="products.html?cat=' + encodeURIComponent(slug) + '">' +
-          navCategoryName(c) + '</a>' + (kids.length ? '<div class="so-v85-cat-children">' + kids.map(function(k){return entry(k,depth+1);}).join('') + '</div>' : '') + '</div>';
+        const url = 'products.html?cat=' + encodeURIComponent(slug);
+        const label = navCategoryName(c);
+        if (!kids.length) return '<div class="so-v85-cat-entry"><a href="'+url+'">'+label+'</a></div>';
+        return '<div class="so-v85-cat-entry so-v85-cat-parent"><button type="button" class="so-v124-cat-toggle" aria-expanded="false" data-v124-cat-toggle aria-controls="so-v124-cat-'+esc(slug)+'">'+label+'<span aria-hidden="true">'+ic('chevD')+'</span></button>'+
+          '<div class="so-v85-cat-children" id="so-v124-cat-'+esc(slug)+'" hidden><a class="so-v124-cat-all" href="'+url+'">View all '+esc(c.name)+'</a>'+kids.map(function(k){return entry(k,depth+1);}).join('')+'</div></div>';
+
       }
       const groups = tree.roots.concat(tree.all), orderedEntries = [];
       groups.forEach(function(c) {
@@ -1920,18 +1897,17 @@
         const item = entry(c,0);
         if (item) orderedEntries.push(item);
       });
-      // Read top-to-bottom, then left-to-right, in the same order as Admin.
-      const base = Math.floor(orderedEntries.length / cols.length);
-      const extra = orderedEntries.length % cols.length;
-      let offset = 0;
-      cols.forEach(function(col,i){
-        const count = base + (i < extra ? 1 : 0);
-        col.push.apply(col, orderedEntries.slice(offset, offset + count));
-        offset += count;
-      });
+      // Three main categories in each column, in Admin order; no huge empty columns.
+      for(let i=0;i<orderedEntries.length;i+=3) cols.push(orderedEntries.slice(i,i+3));
       panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong><a href="products.html">View All Products →</a></div>' +
         '<div class="so-v85-mega-grid">' + cols.map(function(col){return '<div class="so-v85-mega-col">'+col.join('')+'</div>';}).join('') + '</div>';
     }
+    panel.addEventListener('click',function(e){
+      const button=e.target.closest('[data-v124-cat-toggle]');if(!button)return;
+      const children=button.nextElementSibling;if(!children)return;
+      const open=button.getAttribute('aria-expanded')!=='true';
+      button.setAttribute('aria-expanded',String(open));children.hidden=!open;
+    });
     let closeTimer;
     function setOpen(open) {
       clearTimeout(closeTimer);
@@ -1973,6 +1949,18 @@
       rail.style.setProperty('--so-v85-duration',Math.max(1,group.getBoundingClientRect().width/65)+'s');
       win.classList.add('so-v85-ticker-ready');
     }
+    function positionBadges(){
+      if(!desktop.matches)return;
+      const green=bar.querySelector('.so-ref-utility-bar__in');if(!green)return;
+      const y=green.getBoundingClientRect().top;
+      nav.querySelectorAll('.so-v84-hot,.so-v87-best-badge').forEach(function(img){
+        const a=img.closest('a');if(a)img.style.setProperty('--v124-badge-top',(y+10-a.getBoundingClientRect().top-a.clientTop)+'px');
+      });
+    }
+    positionBadges();
+    if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(positionBadges);ro.observe(bar);ro.observe(nav);}
+    window.addEventListener('resize',positionBadges);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(positionBadges);
     renderCategories();
     if(desktop.matches){ticker();if(typeof SITE.loadCatalog==='function')SITE.loadCatalog().then(renderCategories).catch(function(){});}
     let resizeTimer;window.addEventListener('resize',function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(ticker,100);});

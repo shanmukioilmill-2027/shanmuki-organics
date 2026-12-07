@@ -134,7 +134,7 @@
         const n = SITE.products.filter(function (p) { return categoryIsAncestor(c.slug, p.cat); }).length;
         const imgSrc = c.img ? c.img : 'assets/img/categories/' + c.slug + '.svg';
         const imgStyle = c.img ? 'width:100%;height:100%;object-fit:contain;object-position:center;transform:none;background:transparent' : '';
-        const fallback = 'assets/img/categories/' + c.slug + '.svg';
+        const fallback = 'assets/img/categories/category-placeholder.svg';
         return '<a class="catcard" href="products.html?cat=' + c.slug + '" data-cat-slug="' + c.slug + '">' +
           '<span class="catcard__img"><img src="' + imgSrc + '" alt="' + esc(c.name) + '" loading="lazy" style="' + imgStyle + '" data-category-fit="' + (c.img ? esc(c.slug) : '') + '" data-fallback="' + fallback + '"></span>' +
           '<b>' + esc(c.name) + '</b><span>' + esc(c.ta) + '</span>' +
@@ -146,6 +146,8 @@
           img.removeAttribute('data-category-fit');
           var ambient = img.parentElement && img.parentElement.querySelector('[data-category-ambient]');
           if (ambient) ambient.remove();
+          if (img.getAttribute('data-v124-fallback') === '1') return;
+          img.setAttribute('data-v124-fallback','1');
           img.src = img.getAttribute('data-fallback');
           img.style.cssText = '';
         });
@@ -180,7 +182,7 @@
           const total = visibleCategories.length;
           // Match the visible circle count to the CSS breakpoint.
           const getVisible = function () { return window.innerWidth <= 540 ? 2 : window.innerWidth <= 1180 ? 3 : 5; };
-          if (total > 2) {
+          if (total > 0) {
             /* the arrows live in .catrail-wrap — the same width as the rail, so
                nothing about the animation crosses the banner's edges */
             let zone = host.closest('.catrail-wrap');
@@ -223,7 +225,9 @@
               off = Math.min(off, maxOff);
               // The flex track width is the rail width, so percentages use the
               // actual number of cards visible at the current viewport.
-              track.style.transform = 'translateX(-' + (off * (100 / visible)) + '%)';
+              const first=track.firstElementChild, second=first && first.nextElementSibling;
+              const stride=second ? second.offsetLeft-first.offsetLeft : first ? first.getBoundingClientRect().width : 0;
+              track.style.transform = 'translateX(-' + (off * stride) + 'px)';
               btnL.classList.toggle('is-off', off === 0);
               btnR.classList.toggle('is-off', off === maxOff);
               const dotCount = maxOff + 1;
@@ -238,21 +242,19 @@
                 dot.setAttribute('aria-current', i === off ? 'true' : 'false');
               });
             };
-            const start = function () { stop(); timer = setInterval(function () { off = off >= Math.max(0, total - getVisible()) ? 0 : off + 1; paint(); }, 3500); };
+            const start = function () { stop(); if(total <= getVisible() || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return; timer = setInterval(function () { off = off >= Math.max(0, total - getVisible()) ? 0 : off + 1; paint(); }, 3500); };
             const stop = function () { clearInterval(timer); };
             mobileDots.addEventListener('click', function (event) {
-              if (window.innerWidth > 700) return;
               const dot = event.target.closest('button[data-cat-position]');
               if (!dot) return;
               off = Math.max(0, Math.min(Number(dot.getAttribute('data-cat-position')) || 0, Math.max(0, total - getVisible())));
               paint();
-              stop(); // Manual selection pauses autoplay, like a swipe.
-              zone.setAttribute('data-v62-mobile-manual', 'true');
+              if(window.innerWidth <= 700){stop(); zone.setAttribute('data-v62-mobile-manual', 'true');} else start();
             });
 
             btnL.addEventListener('click', function () { if (off > 0) { off--; paint(); } });
             btnR.addEventListener('click', function () { if (off < Math.max(0, total - getVisible())) { off++; paint(); } });
-            window.addEventListener('resize', paint);
+            window.addEventListener('resize', function(){paint();start();});
             zone.addEventListener('mouseenter', stop);
             zone.addEventListener('mouseleave', start);
             paint();

@@ -2988,7 +2988,7 @@
       '<button class="btn-sm btn-sm--primary" id="addCatBtn">+ Add Category / Subcategory</button>' +
       '</div>' +
       '<p role="status" class="small muted">Connected to the approved-admin backend. Category changes are saved to Supabase, not only this browser. Unsynced older local edits are not automatically uploaded.</p>' +
-      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0">Hold and drag a category row. Drop at the top/bottom edge to reorder siblings, or on the middle of another row to nest it. Drop on Main Categories to move a subcategory out.</p>' +
+      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0;min-height:2.8em">Hold and drag a category row. Drop on a category name or row center to make it a subcategory. Drop at the very top/bottom edge to reorder siblings. Drop on Main Categories to move a subcategory out.</p>' +
       '<div id="v123RootDrop" style="border:1px dashed #b8cfb4;padding:9px 12px;margin-bottom:8px;border-radius:6px;color:#307323">Main Categories — drop here to move out of a parent</div>' +
       '<div class="card"><div class="card__body" style="padding:0;overflow-x:auto">' +
       '<table class="admin-table" id="categoryOrderTable"><thead><tr><th>#</th><th>Image</th><th>Icon</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
@@ -3176,17 +3176,18 @@
       if (!g) return;
       var hit = document.elementFromPoint(e.clientX, e.clientY);
       var target = hit && hit.closest('[data-order-slug]');
+      if (!target) target=rows.find(function(r){if(r.hidden)return false;var b=r.getBoundingClientRect();return e.clientY>=b.top&&e.clientY<=b.bottom&&e.clientX>=b.left&&e.clientX<=b.right;});
       clearMarks();
       g.row.style.opacity = '.55';
-      g.target = null; g.mode = null;
+      g.target = null; g.mode = null;status.textContent='Drag onto a category name or row center to make it a subcategory.';
       var rootDrop=hit&&hit.closest('#v123RootDrop');
       if(rootDrop && parentOf(g.from)){g.mode='parent';g.target=null;rootDrop.classList.add('v123-drop-target');return;}
       if (!target || !table.contains(target)) return;
       var slug = target.dataset.orderSlug;
       if (!bySlug.has(slug) || slug===g.from || descendantsOfCategory(cats,g.from)[slug]) return;
       var hitBounds=target.getBoundingClientRect(), fraction=(e.clientY-hitBounds.top)/hitBounds.height;
-      if(fraction>=.25 && fraction<=.75){
-        if(parentOf(g.from)!==slug){g.mode='parent';g.target=slug;target.classList.add('v123-drop-target');}
+      if(fraction>=.15 && fraction<=.85){
+        if(parentOf(g.from)!==slug){g.mode='parent';g.target=slug;target.classList.add('v123-drop-target');status.textContent='Release to move '+bySlug.get(g.from).name+' into '+bySlug.get(slug).name+' as a subcategory.';}
         return;
       }
       // If hovering over a sibling's descendant, drop after/before that sibling
@@ -3201,7 +3202,7 @@
       if (!anchor) return;
       var bounds = anchor.getBoundingClientRect();
       g.after = ancestor !== slug || e.clientY >= bounds.top + bounds.height / 2;
-      g.target = ancestor; g.mode='order';
+      g.target = ancestor; g.mode='order';status.textContent='Release to reorder '+bySlug.get(g.from).name+'.';
       // Mark the end of the sibling's subtree when inserting after it.
       var marker = anchor;
       if (g.after) {

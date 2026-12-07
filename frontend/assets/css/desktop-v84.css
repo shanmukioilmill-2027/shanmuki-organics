@@ -392,3 +392,24 @@
     opacity:1!important;visibility:visible!important;
   }
 }
+
+/* V124 desktop header and category carousel */
+@media (min-width:701px) {
+  html body .topbar.so-ref-utility-bar .so-v84-desktop-nav .so-v84-hot,
+  html body .topbar.so-ref-utility-bar .so-v84-desktop-nav .so-v87-best-badge {position:absolute!important;top:var(--v124-badge-top,0px)!important;transform:none!important;z-index:2;}
+  body[data-page=home] #heroSlider.v124-single-hero .hero__dots {display:none!important;}
+  .so-v85-mega .so-v85-mega-grid {display:flex!important;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:24px 50px!important;}
+  .so-v85-mega .so-v85-mega-col {flex:0 1 auto;min-width:0;max-width:100%;}
+  .so-v85-mega .so-v124-cat-toggle {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid #e6e9e3;background:transparent;text-align:left;cursor:pointer;padding:9px 4px;color:#202520;font:500 clamp(13px,.98vw,19px)/1.45 Poppins,sans-serif;}
+  .so-v85-mega .so-v124-cat-toggle:hover,.so-v85-mega .so-v124-cat-toggle:focus-visible {background:#eff5eb;color:#307323;}
+  .so-v85-mega .so-v124-cat-toggle span[aria-hidden] {display:flex;flex:none;}
+  .so-v85-mega .so-v124-cat-toggle svg {width:16px;height:16px;}
+  .so-v85-mega .so-v124-cat-toggle[aria-expanded=true] span[aria-hidden] {transform:rotate(180deg);}
+  .so-v85-mega .so-v85-cat-children[hidden] {display:none!important;}
+  .so-v85-mega .so-v124-cat-all {display:block;padding:8px 4px;color:#307323;font-size:13px;}
+  body[data-page=home] .so-v64-category-dots:not([hidden]) {display:flex!important;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;width:100%;}
+  body[data-page=home] .so-v64-category-dots[hidden] {display:none!important;}
+  body[data-page=home] .so-v64-category-dots button {appearance:none;border:1px solid #307323;background:#fff;width:10px;height:10px;padding:0;border-radius:50%;flex:0 0 10px;cursor:pointer;}
+  body[data-page=home] .so-v64-category-dots button.is-active {background:#307323;}
+  body[data-page=home] .so-v64-category-dots button:focus-visible {outline:2px solid #307323;outline-offset:3px;}
+}
