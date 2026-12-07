@@ -1543,6 +1543,22 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
   body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label { gap:8px !important; }
 }
 
+/* V120 — force selected White background on the actual image layer too.
+   This guarantees hover/alternate photos show a full white canvas instead of
+   revealing the previous photo around transparent PNG edges. */
+@media (min-width:601px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:white;"] { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+}
+@media (max-width:600px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+}
+
 /* V119 — saved photo background only; no layout changes. */
 @media (min-width:601px) {
   html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-desktop:white;"]:not([data-so-card-hover-image])) { background:#fff !important; }
@@ -1569,4 +1585,15 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
   html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"]) > img[data-so-card-image] { opacity:0; }
   html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"]) { background:transparent !important; }
   html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"]) > img[data-so-card-image] { opacity:0; }
+}
+
+
+/* V120 final override — keep White/Transparent on the image layer after all older rules. */
+@media (min-width:601px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+}
+@media (max-width:600px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
 }
