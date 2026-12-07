@@ -1175,3 +1175,9 @@ textarea.field-input { resize: vertical; min-height: 80px; }
 .v123-drop-target {background:#e2f2dc!important;outline:2px solid #307323!important;outline-offset:-2px;}
 .product-admin-card[draggable="true"] {cursor:grab;}
 .product-admin-card[draggable="true"]:active {cursor:grabbing;}
+
+/* V126: admin product card reorder only */
+#productGrid .product-admin-card[draggable=true]{cursor:grab;}
+#productGrid .product-admin-card.v126-dragging{opacity:.55;cursor:grabbing;}
+#productGrid .product-admin-card.v126-before{box-shadow:inset 4px 0 #237632,0 0 0 1px #237632;}
+#productGrid .product-admin-card.v126-after{box-shadow:inset -4px 0 #237632,0 0 0 1px #237632;}

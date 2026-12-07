@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const BACKEND_VERSION = 'v123-category-product-move';
+const BACKEND_VERSION = 'v126-product-display-order';
 const env = (key: string) => Deno.env.get(key) || '';
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (value: object, status = 200, origin = '') => new Response(JSON.stringify(value), { status, headers: { ...headers, ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
@@ -20,7 +20,7 @@ Deno.serve(async req => {
   const extraOrigins = env('ADMIN_ALLOWED_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
   const allowedOrigin = !origin || localOrigin || [...defaultOrigins, ...extraOrigins].includes(origin);
   const url = new URL(req.url);
-  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|category-reorder|category-move|products|product-upsert|product-delete|product-move|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
+  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|category-reorder|category-move|products|product-upsert|product-delete|product-move|product-reorder|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
     url.pathname.replace(/^.*\/demo-payment-kit/, '')
   );
   // Never expose demo checkout to hosted origins.
@@ -454,9 +454,19 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
     if (url.pathname.endsWith('/admin-products')) {
       const { data, error } = await client.from('products')
         .select('id,slug,name,category_slug,price,unit,in_stock,image_url,description,mrp,admin_details')
-        .order('name', { ascending: true }).limit(500);
+        .order('admin_order_index', { ascending: true, nullsFirst: false }).order('name', { ascending: true }).order('slug', { ascending: true }).limit(500);
       if (error) { console.error('[admin-products] list', error); return reply({ error: 'Could not load products (' + error.code + ')' }, 500, cors); }
       return reply({ products: data || [] }, 200, cors);
+    }
+    if (url.pathname.endsWith('/admin-product-reorder')) {
+      const raw = await req.text();
+      if (raw.length > 100000) return reply({error:'Request too large'},413,cors);
+      let body: any; try { body=JSON.parse(raw); } catch { return reply({error:'Invalid JSON'},400,cors); }
+      const validList = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.length <= 500 && v.every(s=>typeof s==='string' && s.length<=90 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)) && new Set(v).size===v.length;
+      if (!body || !validList(body.expected) || !validList(body.order) || body.expected.length!==body.order.length || !body.order.every((s:string)=>body.expected.includes(s))) return reply({error:'Invalid product order'},400,cors);
+      const result=await client.rpc('admin_reorder_products_v126',{p_expected:body.expected,p_order:body.order});
+      if(result.error){const code=result.error.code;return reply({error:code==='40001'?'Product catalog changed or exceeds the 500-product reorder limit. Refresh and retry.':code==='PGRST202'?'Apply the V126 product order SQL migration first.':'Product order save failed ('+code+')'},code==='40001'?409:500,cors);}
+      return reply({saved:true},200,cors);
     }
     if (url.pathname.endsWith('/admin-product-upsert')) {
       const raw = await req.text();

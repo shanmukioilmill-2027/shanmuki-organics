@@ -48,6 +48,7 @@
         </button>
         <button type="button" class="so-catalog-sort" data-mobile-sort-toggle aria-controls="so-catalog-sort-options" aria-expanded="false">Sort <img class="so-ref-sort-icon" src="assets/img/reference-icons/catalog-sort.svg" alt=""></button>
         <div class="so-catalog-sort-options" id="so-catalog-sort-options" hidden aria-label="Sort products">
+          <button type="button" data-mobile-sort-value="store">Store order</button>
           <button type="button" data-mobile-sort-value="popular">Popularity</button>
           <button type="button" data-mobile-sort-value="price-asc">Price: low to high</button>
           <button type="button" data-mobile-sort-value="price-desc">Price: high to low</button>
@@ -137,6 +138,7 @@
           <span class="small muted">Sort by</span>
           <span class="selectish">
             <select data-sort aria-label="Sort products">
+              <option value="store">Store order</option>
               <option value="popular">Popularity</option>
               <option value="price-asc">Price: low to high</option>
               <option value="price-desc">Price: high to low</option>
@@ -159,10 +161,10 @@
 
 <div data-shell="footer"></div>
 
-<script src="assets/js/data.js?v=123"></script>
+<script src="assets/js/data.js?v=126"></script>
 <script src="assets/js/store-settings.js?v=88"></script>
 <script src="assets/js/app.js?v=124"></script>
-<script src="assets/js/pages.js?v=124"></script>
+<script src="assets/js/pages.js?v=126"></script>
 <script>App.init('products');</script>
   <script src="plugins/cms/content-cms.js?v=1"></script>
 </body>

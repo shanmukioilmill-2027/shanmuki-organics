@@ -385,7 +385,7 @@
       max: parseInt(qs('max') || '0', 10) || priceCeiling,
       rating: 0,
       stockFilter: '',
-      sort: 'popular',
+      sort: 'store',
       page: 1,
       per: 12
     };
@@ -511,7 +511,7 @@
       else if (s === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
       else if (s === 'new') list.sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || b.id - a.id; });
       else if (s === 'discount') list.sort(function (a, b) { return b.off - a.off; });
-      else if (!state.q) list.sort(function (a, b) { return (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0) || b.reviews - a.reviews; });
+      else if (s === 'popular' || (s === 'store' && !state.q && !SITE.products.some(function(p){return p.admin_order_index != null;}))) list.sort(function (a, b) { return (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0) || b.reviews - a.reviews; });
 
       const total = list.length;
       const pages = Math.max(1, Math.ceil(total / state.per));

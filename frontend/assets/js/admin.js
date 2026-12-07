@@ -2262,7 +2262,7 @@
       '<button class="btn-sm btn-sm--primary" id="addProductBtn">+ Add Product</button>' +
       '</div>' +
       '<p role="status" class="small muted">Products loaded from Supabase. Add, Edit and Delete save to the approved-admin backend. Older browser-only edits are not uploaded automatically.</p>' +
-      '<p class="small muted">Hold and drag a product card onto a category above its product list to move it. Drop on a category name (not All).</p><div class="cat-pills-bar" id="catPillsBar">' + catPills + '</div>' +
+      '<p class="small muted">In All (with search cleared), hold and drag a card to the left or right of another card to rearrange products. Drop on a category name above to change category. The order is saved to Supabase.</p><div class="cat-pills-bar" id="catPillsBar">' + catPills + '</div>' +
       '<div class="product-grid" id="productGrid"></div>';
 
     var activeCat = 'all', activeQ = '';
@@ -2282,13 +2282,55 @@
     renderProductGrid(allProducts);
     var movingProduct = false;
     var pills = $('#catPillsBar'), productGrid = $('#productGrid');
-    function productDragClear() { pills.querySelectorAll('[data-cat-filter]').forEach(function(b){b.classList.remove('v123-drop-target');}); }
+    function productDragClear() {
+      pills.querySelectorAll('[data-cat-filter]').forEach(function(b){b.classList.remove('v123-drop-target');});
+      productGrid.querySelectorAll('.v126-before,.v126-after,.v126-dragging').forEach(function(c){c.classList.remove('v126-before','v126-after','v126-dragging');});
+    }
+    var draggedSlug = null;
+    function canReorder() { return activeCat === 'all' && !activeQ && !movingProduct; }
+    function clearInsert() { productGrid.querySelectorAll('.v126-before,.v126-after').forEach(function(c){c.classList.remove('v126-before','v126-after');}); }
+    function insertion(e) {
+      var card = e.target.closest('.product-admin-card');
+      if (!card) {
+        var cards=productGrid.querySelectorAll('.product-admin-card');
+        if(e.target===productGrid && cards.length) return {slug:cards[cards.length-1].dataset.slug,after:true,card:cards[cards.length-1]};
+        return null;
+      }
+      if(card.dataset.slug===draggedSlug) return null;
+      var rect=card.getBoundingClientRect();
+      return {slug:card.dataset.slug,after:e.clientX>=rect.left+rect.width/2,card:card};
+    }
+    productGrid.addEventListener('dragover',function(e){
+      if(!canReorder() || !draggedSlug || !Array.from(e.dataTransfer.types).includes('application/x-so-product')) return;
+      clearInsert(); var target=insertion(e); if(!target)return;
+      e.preventDefault();e.dataTransfer.dropEffect='move';target.card.classList.add(target.after?'v126-after':'v126-before');
+    });
+    productGrid.addEventListener('dragleave',function(e){if(!productGrid.contains(e.relatedTarget))clearInsert();});
+    productGrid.addEventListener('drop',function(e){
+      if(!canReorder() || !draggedSlug)return;
+      var from=e.dataTransfer.getData('application/x-so-product'), target=insertion(e);
+      if(from!==draggedSlug || !target)return;
+      e.preventDefault();productDragClear();
+      var expected=allProducts.map(function(x){return x.slug;});
+      var order=expected.filter(function(x){return x!==from;});
+      var at=order.indexOf(target.slug);if(at<0)return;
+      order.splice(at+(target.after?1:0),0,from);
+      if(order.join('\n')===expected.join('\n'))return;
+      movingProduct=true;productGrid.setAttribute('aria-busy','true');
+      demoAdminRequest('admin-product-reorder',{expected:expected,order:order}).then(function(){
+        var bySlug=new Map(allProducts.map(function(x){return [x.slug,x];}));
+        allProducts.splice.apply(allProducts,[0,allProducts.length].concat(order.map(function(slug){return bySlug.get(slug);}))); 
+        toast('Product order saved in Supabase!');
+        if(productGrid.isConnected)applyFilters();
+      }).catch(function(err){toast('Product order not saved: '+err.message,'error');})
+        .finally(function(){movingProduct=false;productGrid.removeAttribute('aria-busy');});
+    });
     productGrid.addEventListener('dragstart', function(e) {
       var card = e.target.closest('.product-admin-card');
       if (!card || movingProduct || e.target.closest('button,a,input')) {e.preventDefault();return;}
-      e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('application/x-so-product',card.dataset.slug); e.dataTransfer.setData('text/plain',card.dataset.slug);
+      draggedSlug=card.dataset.slug; card.classList.add('v126-dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('application/x-so-product',card.dataset.slug); e.dataTransfer.setData('text/plain',card.dataset.slug);
     });
-    productGrid.addEventListener('dragend', productDragClear);
+    productGrid.addEventListener('dragend', function(){draggedSlug=null;productDragClear();});
     pills.addEventListener('dragover', function(e) {
       var b=e.target.closest('[data-cat-filter]');
       if (!b || b.dataset.catFilter==='all' || movingProduct || !Array.from(e.dataTransfer.types).includes('application/x-so-product')) return;

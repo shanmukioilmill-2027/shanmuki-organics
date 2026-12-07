@@ -664,6 +664,7 @@
     var inStock = row.in_stock !== false;
     return {
       id: i + 1, dbId: row.id, slug: String(row.slug),
+      admin_order_index: row.admin_order_index == null ? null : Number(row.admin_order_index),
       name: String(row.name || old.name || row.slug),
       ta: String(detail.ta || old.ta || ''), cat: cat,
       catName: category ? category.name : cat,
@@ -880,12 +881,18 @@
         }
         return result;
       }
-      var results = await Promise.all([
-        readPublicCategories(),
-        client.from('products')
-          .select('id,slug,name,category_slug,price,unit,in_stock,image_url,description,mrp,rating,reviews_count,admin_details')
-          .order('name', { ascending: true }).range(0, 999)
-      ]);
+      async function readPublicProducts() {
+        var columns='id,slug,name,category_slug,price,unit,in_stock,image_url,description,mrp,rating,reviews_count,admin_details';
+        function query(ordered) {
+          var q=client.from('products').select(columns+(ordered?',admin_order_index':''));
+          if(ordered)q=q.order('admin_order_index',{ascending:true,nullsFirst:false});
+          return q.order('name',{ascending:true}).order('slug',{ascending:true}).range(0,999);
+        }
+        var res=await query(true);
+        if(res.error && ['42703','PGRST204'].includes(res.error.code) && /admin_order_index/i.test(String(res.error.message||'')+' '+String(res.error.details||''))) return query(false);
+        return res;
+      }
+      var results = await Promise.all([readPublicCategories(),readPublicProducts()]);
       if (results[0].error) throw new Error('Categories read failed: ' + results[0].error.message);
       if (results[1].error) throw new Error('Products read failed: ' + results[1].error.message);
       var categoryRows = results[0].data, productRows = results[1].data;
