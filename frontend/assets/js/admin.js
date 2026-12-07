@@ -2988,8 +2988,8 @@
       '<button class="btn-sm btn-sm--primary" id="addCatBtn">+ Add Category / Subcategory</button>' +
       '</div>' +
       '<p role="status" class="small muted">Connected to the approved-admin backend. Category changes are saved to Supabase, not only this browser. Unsynced older local edits are not automatically uploaded.</p>' +
-      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0;min-height:2.8em">Hold and drag a category row. Drop on a category name or row center to make it a subcategory. Drop at the very top/bottom edge to reorder siblings. Drop on Main Categories to move a subcategory out.</p>' +
-      '<div id="v123RootDrop" style="border:1px dashed #b8cfb4;padding:9px 12px;margin-bottom:8px;border-radius:6px;color:#307323">Main Categories — drop here to move out of a parent</div>' +
+      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0;height:3.2em;overflow:hidden">Hold and drag a category row. Drop in the middle of another row to nest it. Drop between main category rows, or on either Main Categories drop area, to move a subcategory out.</p>' +
+      '<div id="v123RootDrop" data-v125-root-drop="first" style="border:1px dashed #b8cfb4;padding:9px 12px;margin-bottom:8px;border-radius:6px;color:#307323">Main Categories — drop here to move out of a parent</div>' +
       '<div class="card"><div class="card__body" style="padding:0;overflow-x:auto">' +
       '<table class="admin-table" id="categoryOrderTable"><thead><tr><th>#</th><th>Image</th><th>Icon</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
       '<tbody>' + groupedCats.map(function (entry, i) {
@@ -3015,7 +3015,7 @@
           '<button class="btn-sm" data-add-sub="' + escHtml(c.slug) + '">+ Subcategory</button> ' +
           '<button class="btn-sm btn-sm--danger" data-delete-cat="' + escHtml(c.slug) + '">🗑️</button></td></tr>';
       }).join('') +
-      '</tbody></table><p class="small muted" style="padding:8px 12px">* Product counts use the current browser catalog; the server also checks DB references before deletion.</p></div></div>';
+      '</tbody></table><div data-v125-root-drop="last" style="border:1px dashed #b8cfb4;padding:12px;margin:8px 12px;border-radius:6px;color:#307323">Main Categories — drop here to move out of a parent</div><p class="small muted" style="padding:8px 12px">* Product counts use the current browser catalog; the server also checks DB references before deletion.</p></div></div>';
 
     // Keep descendants in the DOM for existing edit/delete/drag bindings, but
     // only expose rows whose ancestor disclosures are all expanded.
@@ -3126,7 +3126,7 @@
     var gesture = null, busy = false;
     function parentOf(slug) { return bySlug.get(slug).parent_slug || null; }
     function siblings(slug) { return cats.filter(function (c) { return (c.parent_slug || null) === parentOf(slug); }).map(function (c) { return c.slug; }); }
-    function clearMarks() { rows.forEach(function (row) { row.style.boxShadow = ''; row.style.opacity = ''; row.classList.remove('v123-drop-target'); }); var rootDrop=$('#v123RootDrop');if(rootDrop)rootDrop.classList.remove('v123-drop-target'); }
+    function clearMarks() { rows.forEach(function (row) { row.style.boxShadow = ''; row.style.opacity = ''; row.classList.remove('v123-drop-target'); }); content.querySelectorAll('[data-v125-root-drop]').forEach(function(el){el.classList.remove('v123-drop-target');el.style.boxShadow='';}); }
     function save(from, target, after) {
       if (busy || !bySlug.has(from) || !bySlug.has(target) || parentOf(from) !== parentOf(target)) return;
       var expected = siblings(from), order = categorySiblingMove(expected, from, target, after);
@@ -3150,12 +3150,12 @@
         }
       });
     }
-    function saveParent(from, parent) {
+    function saveParent(from, parent, anchor, after) {
       if (busy || parentOf(from) === parent || (parent && descendantsOfCategory(cats, from)[parent])) return;
       busy=true;table.setAttribute('aria-busy','true');status.textContent='Moving category in Supabase…';
       var controls=Array.from(content.querySelectorAll('button')).filter(function(b){return !b.disabled;});controls.forEach(function(b){b.disabled=true;});
       var requestId=categoriesRequestId;
-      demoAdminRequest('admin-category-move',{slug:from,expectedParent:parentOf(from),parentSlug:parent}).then(function(){
+      demoAdminRequest('admin-category-move',{slug:from,expectedParent:parentOf(from),parentSlug:parent,anchorSlug:anchor||null,after:!!after}).then(function(){
         if(parent)expandedAdminCategories.add(parent);
         toast('Category moved in Supabase!');if(pageTitle.textContent==='Categories'&&requestId===categoriesRequestId)renderCategories();
       }).catch(function(err){toast('Category not moved: '+err.message,'error');if(table.isConnected){status.textContent='Move not saved. '+err.message;table.removeAttribute('aria-busy');controls.forEach(function(b){b.disabled=false;});busy=false;}});
@@ -3180,13 +3180,31 @@
       clearMarks();
       g.row.style.opacity = '.55';
       g.target = null; g.mode = null;status.textContent='Drag onto a category name or row center to make it a subcategory.';
-      var rootDrop=hit&&hit.closest('#v123RootDrop');
-      if(rootDrop && parentOf(g.from)){g.mode='parent';g.target=null;rootDrop.classList.add('v123-drop-target');return;}
+      // Root drop areas are outside the table; pointer capture does not change
+      // elementFromPoint, but use coordinates as a fallback for nested overlays.
+      var rootDrop=hit&&hit.closest('[data-v125-root-drop]');
+      if(!rootDrop) rootDrop=Array.from(content.querySelectorAll('[data-v125-root-drop]')).find(function(el){var b=el.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;});
+      g.anchor=null;g.after=false;
+      if(rootDrop && parentOf(g.from)){
+        g.mode='parent';g.target=null;
+        if(rootDrop.dataset.v125RootDrop==='first'){g.anchor=cats.find(function(c){return !c.parent_slug;}).slug;}
+        rootDrop.classList.add('v123-drop-target');rootDrop.style.boxShadow='inset 0 0 0 2px #21743c';
+        status.textContent='Release to make '+bySlug.get(g.from).name+' a Main Category.';return;
+      }
       if (!target || !table.contains(target)) return;
       var slug = target.dataset.orderSlug;
       if (!bySlug.has(slug) || slug===g.from || descendantsOfCategory(cats,g.from)[slug]) return;
       var hitBounds=target.getBoundingClientRect(), fraction=(e.clientY-hitBounds.top)/hitBounds.height;
-      if(fraction>=.15 && fraction<=.85){
+      // A child dropped onto the edge of a MAIN row becomes a main category
+      // at that precise position (rather than silently rejecting cross-parent reorder).
+      if(parentOf(g.from) && !parentOf(slug) && (fraction<.25 || fraction>.75)){
+        g.mode='parent';g.target=null;g.anchor=slug;g.after=fraction>.75;
+        status.textContent='Release to make '+bySlug.get(g.from).name+' a Main Category '+(g.after?'after ':'before ')+bySlug.get(slug).name+'.';
+        var rootMarker=target;
+        if(g.after){var subtree=descendantsOfCategory(cats,slug);rows.forEach(function(r){if(!r.hidden&&subtree[r.dataset.orderSlug])rootMarker=r;});}
+        rootMarker.style.boxShadow=g.after?'inset 0 -3px #21743c':'inset 0 3px #21743c';return;
+      }
+      if(fraction>=.25 && fraction<=.75){
         if(parentOf(g.from)!==slug){g.mode='parent';g.target=slug;target.classList.add('v123-drop-target');status.textContent='Release to move '+bySlug.get(g.from).name+' into '+bySlug.get(slug).name+' as a subcategory.';}
         return;
       }
@@ -3236,7 +3254,7 @@
         if (!gesture || gesture.row !== row || gesture.id !== e.pointerId) return;
         if (gesture.active) updateTarget(e);
         var old = finish(row);
-        if (old.active && old.mode==='parent') saveParent(old.from,old.target);
+        if (old.active && old.mode==='parent') saveParent(old.from,old.target,old.anchor,old.after);
         else if (old.active && old.target) save(old.from, old.target, old.after);
       });
       ['pointercancel', 'lostpointercapture'].forEach(function (eventName) {

@@ -671,8 +671,10 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       const expected=isCategory?body.expectedParent:body.expectedCategory;
       if ((target!==null && !valid(target)) || (!isCategory && target===null) || (expected!==null && !valid(expected)) || (isCategory && target===body.slug))
         return reply({error:'Invalid category association'},400,cors);
-      const result=await client.rpc(isCategory?'admin_move_category_v123':'admin_move_product_v123',isCategory?{p_slug:body.slug,p_expected:expected,p_parent:target}:{p_slug:body.slug,p_expected:expected,p_category:target});
-      if(result.error){const code=result.error.code;console.error('[admin-move]',code);return reply({error:code==='40001'?'Catalog changed. Refresh and retry.':code==='23514'?'Cannot move a category into itself or its descendants.':code==='23503'?'Target category no longer exists.':code==='PGRST202'?'Apply V123 SQL migration first.':'Move failed ('+code+')'},['40001','23514','23503'].includes(code)?409:500,cors);}
+      const anchor=body.anchorSlug ?? null;
+      if(isCategory && anchor!==null && (!valid(anchor) || anchor===body.slug || target!==null || typeof body.after!=='boolean')) return reply({error:'Invalid root insertion position'},400,cors);
+      const result=await client.rpc(isCategory?(anchor===null?'admin_move_category_v123':'admin_move_category_v125'):'admin_move_product_v123',isCategory?(anchor===null?{p_slug:body.slug,p_expected:expected,p_parent:target}:{p_slug:body.slug,p_expected:expected,p_anchor:anchor,p_after:body.after}):{p_slug:body.slug,p_expected:expected,p_category:target});
+      if(result.error){const code=result.error.code;console.error('[admin-move]',code);return reply({error:code==='40001'?'Catalog changed. Refresh and retry.':code==='23514'?'Cannot move a category into itself or its descendants.':code==='23503'?'Target category no longer exists.':code==='PGRST202'?'Apply the category move SQL migrations (V123 and V125) first.':'Move failed ('+code+')'},['40001','23514','23503'].includes(code)?409:500,cors);}
       return reply({saved:true},200,cors);
     }
     if (url.pathname.endsWith('/admin-category-reorder')) {
