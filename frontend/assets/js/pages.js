@@ -794,10 +794,10 @@
       host.innerHTML =
         '<div class="pdp">' +
         /* gallery — only the product's uploaded images become thumbnails */
-        '<div><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="transform:' + transformForPhoto(size, 0) + ';transform-origin:center center"></div>' +
+        '<div><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="transform:' + transformForPhoto(size, 0) + ';transform-origin:center center;' + SITE.productPhotoBackgroundStyle(p, size, 0) + '"></div>' +
         (gallerySrcs.length ? '<div class="gallery__thumbs">' +
         gallerySrcs.map(function (src, i) {
-          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="transform:' + transformForPhoto(size, i) + ';transform-origin:center center"></button>';
+          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="transform:' + transformForPhoto(size, i) + ';transform-origin:center center;' + SITE.productPhotoBackgroundStyle(p, size, i) + '"></button>';
         }).join('') + '</div>' : '') + '</div>' +
 
         /* main column */
@@ -958,6 +958,8 @@
         if (imageEl) {
           imageEl.src = th.getAttribute('data-thumb');
           imageEl.style.transform = transformForPhoto(size, Number(th.getAttribute('data-thumb-index')));
+          var bgStyle = SITE.productPhotoBackgroundStyle(p, size, Number(th.getAttribute('data-thumb-index')));
+          bgStyle.split(';').filter(Boolean).forEach(function (entry) { var pair = entry.split(':'); imageEl.style.setProperty(pair[0], pair[1]); });
         }
         $$('.gallery__thumbs button').forEach(function (b) { b.classList.toggle('is-on', b === th); });
         return;

@@ -1542,3 +1542,31 @@ html.shanmuki-rupee-ready .so-market-card__currency-local {
 @media(max-width:700px) {
   body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label { gap:8px !important; }
 }
+
+/* V119 — saved photo background only; no layout changes. */
+@media (min-width:601px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-desktop:white;"]:not([data-so-card-hover-image])) { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:white;"] { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-desktop:transparent;"]:not([data-so-card-hover-image])) { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+}
+@media (max-width:600px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-mobile:white;"]:not([data-so-card-hover-image])) { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-mobile:transparent;"]:not([data-so-card-hover-image])) { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+}
+
+@media (min-width:601px) and (hover:hover) and (pointer:fine) {
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:white;"]) { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:white;"]) > img[data-so-card-image] { opacity:0; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:transparent;"]) { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:transparent;"]) > img[data-so-card-image] { opacity:0; }
+}
+
+@media (max-width:600px) and (hover:hover) and (pointer:fine) {
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"]) { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"]) > img[data-so-card-image] { opacity:0; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"]) { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"]) > img[data-so-card-image] { opacity:0; }
+}

@@ -552,18 +552,21 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       const positionsInput = p.variant_image_positions === undefined ? {} : p.variant_image_positions;
       if (!positionsInput || typeof positionsInput !== 'object' || Array.isArray(positionsInput))
         return reply({ error: 'Invalid image alignment settings' }, 400, cors);
-      const variant_image_positions: Record<string, { x: number; y: number }[]> = {};
+      const variant_image_positions: Record<string, { x: number; y: number; background?: "white" | "transparent" }[]> = {};
       for (const [label, rawPositions] of Object.entries(positionsInput)) {
         const photos = variant_images[label] || [];
         if (!allowedSizes.has(label) || !Array.isArray(rawPositions) || rawPositions.length !== photos.length)
           return reply({ error: 'Image positions must match uploaded photos for each variant' }, 400, cors);
-        const positions: { x: number; y: number }[] = [];
+        const positions: { x: number; y: number; background?: "white" | "transparent" }[] = [];
         for (const position of rawPositions) {
           if (!position || typeof position !== 'object' || Array.isArray(position) ||
               !Number.isInteger((position as any).x) || !Number.isInteger((position as any).y) ||
               Math.abs((position as any).x) > 50 || Math.abs((position as any).y) > 50)
             return reply({ error: 'Image alignment must be between -50% and 50%' }, 400, cors);
-          positions.push({ x: (position as any).x, y: (position as any).y });
+          const background = (position as any).background;
+          if (background !== undefined && background !== 'white' && background !== 'transparent')
+            return reply({ error: 'Invalid product photo background' }, 400, cors);
+          positions.push({ x: (position as any).x, y: (position as any).y, ...(background === 'white' || background === 'transparent' ? { background } : {}) });
         }
         variant_image_positions[label] = positions;
       }
@@ -585,18 +588,21 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
       const mobilePositionInput = p.variant_image_mobile_positions === undefined ? {} : p.variant_image_mobile_positions;
       if (!mobilePositionInput || typeof mobilePositionInput !== 'object' || Array.isArray(mobilePositionInput))
         return reply({ error: 'Invalid mobile image positions' }, 400, cors);
-      const variant_image_mobile_positions: Record<string, { x: number; y: number }[]> = {};
+      const variant_image_mobile_positions: Record<string, { x: number; y: number; background?: "white" | "transparent" }[]> = {};
       for (const [label, rawPositions] of Object.entries(mobilePositionInput)) {
         const photos = variant_images[label] || [];
         if (!allowedSizes.has(label) || !Array.isArray(rawPositions) || rawPositions.length !== photos.length)
           return reply({ error: 'Mobile image positions must match uploaded photos' }, 400, cors);
-        const positions: { x: number; y: number }[] = [];
+        const positions: { x: number; y: number; background?: "white" | "transparent" }[] = [];
         for (const position of rawPositions) {
           if (!position || typeof position !== 'object' || Array.isArray(position) ||
               !Number.isInteger((position as any).x) || !Number.isInteger((position as any).y) ||
               Math.abs((position as any).x) > 50 || Math.abs((position as any).y) > 50)
             return reply({ error: 'Mobile image alignment must be between -50% and 50%' }, 400, cors);
-          positions.push({ x: (position as any).x, y: (position as any).y });
+          const background = (position as any).background;
+          if (background !== undefined && background !== 'white' && background !== 'transparent')
+            return reply({ error: 'Invalid product photo background' }, 400, cors);
+          positions.push({ x: (position as any).x, y: (position as any).y, ...(background === 'white' || background === 'transparent' ? { background } : {}) });
         }
         variant_image_mobile_positions[label] = positions;
       }

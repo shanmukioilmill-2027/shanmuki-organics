@@ -625,7 +625,8 @@
           var point = positions[index] || {}, x = Number(point.x), y = Number(point.y);
           return {
             x: Number.isInteger(x) && Math.abs(x) <= 50 ? x : 0,
-            y: Number.isInteger(y) && Math.abs(y) <= 50 ? y : 0
+            y: Number.isInteger(y) && Math.abs(y) <= 50 ? y : 0,
+            ...(['white', 'transparent'].includes(point.background) ? { background: point.background } : {})
           };
         });
       });
@@ -645,7 +646,8 @@
         var pos = mobilePositions[i] || {}, x = Number(pos.x), y = Number(pos.y);
         var legacy = (variantImagePositions[label] || [])[i] || { x: 0, y: 0 };
         return { x: Number.isInteger(x) && Math.abs(x) <= 50 ? x : legacy.x,
-          y: Number.isInteger(y) && Math.abs(y) <= 50 ? y : legacy.y };
+          y: Number.isInteger(y) && Math.abs(y) <= 50 ? y : legacy.y,
+          ...(['white', 'transparent'].includes(pos.background) ? { background: pos.background } : {}) };
       });
     });
     var firstPackImages = variantImages[sizes[0][0]] || [];
@@ -796,7 +798,15 @@
       '--so-photo-y-desktop:' + point(desktopPosition, 'y') + '%;' +
       '--so-photo-scale-mobile:' + scale(mobileScale) + ';' +
       '--so-photo-x-mobile:' + point(mobilePosition, 'x') + '%;' +
-      '--so-photo-y-mobile:' + point(mobilePosition, 'y') + '%;';
+      '--so-photo-y-mobile:' + point(mobilePosition, 'y') + '%;' + window.SITE.productPhotoBackgroundStyle(product, pack, i);
+  };
+  window.SITE.productPhotoBackgroundStyle = function (product, pack, i) {
+    var desktop = (product.variant_image_positions || {})[pack];
+    var mobile = (product.variant_image_mobile_positions || {})[pack];
+    var dp = Array.isArray(desktop) ? desktop[i] : null;
+    var mp = Array.isArray(mobile) ? mobile[i] : dp;
+    function mode(p) { return p && ['white', 'transparent'].includes(p.background) ? p.background : 'default'; }
+    return '--so-photo-bg-desktop:' + mode(dp) + ';--so-photo-bg-mobile:' + mode(mp) + ';';
   };
   window.SITE.categoryPhotoRendererVersion = 'v9-fixed-frame-20261127';
   window.SITE.fitCategoryImage = fitCategoryImage;

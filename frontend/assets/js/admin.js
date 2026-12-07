@@ -1464,7 +1464,8 @@
       var x = value && Number(value.x), y = value && Number(value.y);
       return {
         x: Number.isFinite(x) ? Math.max(-50, Math.min(50, Math.round(x))) : 0,
-        y: Number.isFinite(y) ? Math.max(-50, Math.min(50, Math.round(y))) : 0
+        y: Number.isFinite(y) ? Math.max(-50, Math.min(50, Math.round(y))) : 0,
+        ...(value && ['white', 'transparent'].includes(value.background) ? { background: value.background } : {})
       };
     }
     function imageTransform(scale, pos) {
@@ -1508,7 +1509,7 @@
         var scale = safeVariantScale((block._variantScales || [])[index] == null ? 100 : block._variantScales[index]);
         var position = safePhotoPosition((block._variantPositions || [])[index]);
         return '<div style="background:#fff;border:1px solid #dce7d7;border-radius:7px;padding:7px;min-width:0" data-variant-index="' + index + '">' +
-          '<div style="height:104px;background:#f2f9ee;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">' +
+          '<div style="height:104px;background:' + (position.background === 'white' ? '#fff' : position.background === 'transparent' ? 'transparent' : '#f2f9ee') + ';border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">' +
           '<img class="variant-scale-preview" src="' + escHtml(url) + '" loading="lazy" alt="' + escHtml(label + ' image ' + (index + 1)) + '" title="Double-click to adjust size and position" style="max-width:100%;width:100%;height:94px;object-fit:contain;display:block;cursor:zoom-in;transform:' + imageTransform(scale, position) + ';transform-origin:center center">' +
           '</div>' +
           '<label style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:7px;font-size:11px;color:#176b37;font-weight:600">Desktop Image Size <span class="variant-scale-value">' + scale + '%</span></label>' +
@@ -1710,11 +1711,14 @@
     function openVariantAlignmentEditor(block, index) {
       if (!block || !block._variantPhotos || !block._variantPhotos[index]) return;
       if (document.querySelector('[data-variant-alignment-editor]')) return;
-      var url = block._variantPhotos[index];
-      var variants = {
-        desktop: { scale: safeVariantScale(block._variantScales[index]), position: safePhotoPosition(block._variantPositions[index]) },
-        mobile: { scale: safeVariantScale(block._variantMobileScales[index]), position: safePhotoPosition(block._variantMobilePositions[index]) }
-      };
+      if (modal._variantPendingUploads) { toast('Finish photo uploads before editing alignment.', 'warn'); return; }
+      var photos = block._variantPhotos.slice();
+      var drafts = photos.map(function (_, i) { return {
+        desktop: { scale: safeVariantScale(block._variantScales[i]), position: safePhotoPosition(block._variantPositions[i]) },
+        mobile: { scale: safeVariantScale(block._variantMobileScales[i]), position: safePhotoPosition(block._variantMobilePositions[i]) }
+      }; });
+      var variants = drafts[index];
+      var url = photos[index];
       var device = 'desktop';
       var sizeLabel = block.querySelector('.pSizeUnit').value.trim() || 'Pack';
       var layer = document.createElement('div');
@@ -1726,10 +1730,14 @@
       layer.innerHTML =
         '<div class="product-photo-editor-panel">' +
         '<div class="product-photo-editor-head"><h3>' + escHtml(sizeLabel) + ' — Product Image Alignment</h3><button type="button" data-align-cancel aria-label="Close">×</button></div>' +
-        '<p class="product-photo-editor-note">Choose Desktop or Mobile. Adjust this photo in 1% steps, then Apply Alignment and Save Product. The same settings appear on the Product Card, Quick View and Product Details gallery.</p>' +
+        '<p class="product-photo-editor-note">Select any uploaded photo for this size, choose Desktop or Mobile, and adjust in 1% steps. Apply Alignment saves all edited photos to the form; then Save Product. The same settings appear on the Product Card, Quick View and Product Details gallery.</p>' +
         '<div class="product-photo-editor-tabs" role="tablist" aria-label="Product image preview device">' +
         '<button type="button" class="is-active" data-photo-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
         '<button type="button" data-photo-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
+        '<div class="v119-photo-list" aria-label="All photos for this size">' + photos.map(function (src, i) {
+          return '<button type="button" data-align-photo="' + i + '" aria-pressed="' + (i === index) + '" title="Photo ' + (i + 1) + '"><img src="' + escHtml(src) + '" alt="" draggable="false"><span>' + (i === 0 ? '1 · Main' : 'Photo ' + (i + 1)) + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="v119-bg-options" aria-label="Photo background"><strong>Background</strong><button type="button" data-align-bg="white">White</button><button type="button" data-align-bg="transparent">PNG / Transparent</button><button type="button" data-align-bg="default">Default</button></div>' +
         '<div data-align-stage class="product-photo-editor-stage" data-device="desktop" aria-label="Drag image to move it" tabindex="0">' +
           '<img data-align-image src="' + escHtml(url) + '" alt="' + escHtml(sizeLabel) + ' product alignment preview" draggable="false">' +
         '</div>' +
@@ -1752,6 +1760,10 @@
       function paint() {
         var v = current();
         stage.setAttribute('data-device', device);
+        stage.setAttribute('data-background', v.position.background || 'default');
+        if (preview.getAttribute('src') !== photos[index]) preview.src = photos[index];
+        layer.querySelectorAll('[data-align-photo]').forEach(function (btn) { btn.setAttribute('aria-pressed', String(Number(btn.dataset.alignPhoto) === index)); });
+        layer.querySelectorAll('[data-align-bg]').forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.dataset.alignBg === (v.position.background || 'default'))); });
         preview.style.transform = imageTransform(v.scale, v.position);
         scaleInput.value = String(v.scale);
         scaleNumber.value = String(v.scale);
@@ -1773,6 +1785,10 @@
       function onKey(event) { if (event.key === 'Escape') close(); }
       document.addEventListener('keydown', onKey);
       layer.addEventListener('click', function (event) {
+        var photoButton = event.target.closest('[data-align-photo]');
+        if (photoButton) { index = Number(photoButton.dataset.alignPhoto); variants = drafts[index]; drag = null; paint(); return; }
+        var bgButton = event.target.closest('[data-align-bg]');
+        if (bgButton) { if (bgButton.dataset.alignBg === 'default') delete current().position.background; else current().position.background = bgButton.dataset.alignBg; paint(); return; }
         var tab = event.target.closest('[data-photo-device]');
         if (tab) { device = tab.getAttribute('data-photo-device'); paint(); return; }
         var step = event.target.closest('[data-align-step]');
@@ -1781,11 +1797,13 @@
           variants[device] = { scale: 100, position: { x: 0, y: 0 } }; paint(); return;
         }
         if (event.target.closest('[data-align-apply]')) {
-          if (block._variantPhotos[index] !== url) { close(); return; }
-          block._variantScales[index] = variants.desktop.scale;
-          block._variantPositions[index] = safePhotoPosition(variants.desktop.position);
-          block._variantMobileScales[index] = variants.mobile.scale;
-          block._variantMobilePositions[index] = safePhotoPosition(variants.mobile.position);
+          if (photos.length !== block._variantPhotos.length || photos.some(function (src, i) { return src !== block._variantPhotos[i]; })) { toast('Gallery changed. Open alignment again.', 'warn'); close(); return; }
+          drafts.forEach(function (draft, i) {
+            block._variantScales[i] = draft.desktop.scale;
+            block._variantPositions[i] = safePhotoPosition(draft.desktop.position);
+            block._variantMobileScales[i] = draft.mobile.scale;
+            block._variantMobilePositions[i] = safePhotoPosition(draft.mobile.position);
+          });
           drawBlock(block);
           close(); return;
         }
@@ -1809,7 +1827,8 @@
         if (!bounds.width || !bounds.height) return;
         variants[drag.device].position = safePhotoPosition({
           x: drag.x + (event.clientX - drag.startX) * 100 / bounds.width,
-          y: drag.y + (event.clientY - drag.startY) * 100 / bounds.height
+          y: drag.y + (event.clientY - drag.startY) * 100 / bounds.height,
+          background: variants[drag.device].position.background
         });
         paint();
       });
@@ -1914,7 +1933,8 @@
     entry = entry || { x: 0, y: 0 };
     var x = Number(entry.x), y = Number(entry.y);
     return { x: Number.isFinite(x) ? Math.max(-50, Math.min(50, Math.round(x))) : 0,
-      y: Number.isFinite(y) ? Math.max(-50, Math.min(50, Math.round(y))) : 0 };
+      y: Number.isFinite(y) ? Math.max(-50, Math.min(50, Math.round(y))) : 0,
+      ...(['white', 'transparent'].includes(entry.background) ? { background: entry.background } : {}) };
   }
 
   function readProductForm(modal) {
@@ -2057,7 +2077,7 @@
         var exp = expectedPositions[key];
         var got = actualPositions && actualPositions[key];
         return !Array.isArray(got) || got.length !== exp.length || exp.some(function (pos, i) {
-          return !got[i] || Number(got[i].x) !== pos.x || Number(got[i].y) !== pos.y;
+          return !got[i] || Number(got[i].x) !== pos.x || Number(got[i].y) !== pos.y || (got[i].background || '') !== (pos.background || '');
         });
       })) {
         throw new Error('Image position settings were NOT saved. Deploy the updated demo-payment-kit Edge Function before saving alignments.');
@@ -2075,7 +2095,7 @@
       if (Object.keys(expectedMobilePositions).some(function (key) {
         var exp = expectedMobilePositions[key], got = actualMobilePositions && actualMobilePositions[key];
         return !Array.isArray(got) || got.length !== exp.length || exp.some(function (pos, i) {
-          return !got[i] || Number(got[i].x) !== pos.x || Number(got[i].y) !== pos.y;
+          return !got[i] || Number(got[i].x) !== pos.x || Number(got[i].y) !== pos.y || (got[i].background || '') !== (pos.background || '');
         });
       })) {
         throw new Error('Mobile image position was NOT saved. Deploy the updated demo-payment-kit Edge Function and try again.');
