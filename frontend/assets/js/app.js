@@ -1886,11 +1886,20 @@
           (depth ? ' data-child="true"' : '') + '><a href="products.html?cat=' + encodeURIComponent(slug) + '">' +
           navCategoryName(c) + '</a>' + (kids.length ? '<div class="so-v85-cat-children">' + kids.map(function(k){return entry(k,depth+1);}).join('') + '</div>' : '') + '</div>';
       }
-      const groups = tree.roots.concat(tree.all);
+      const groups = tree.roots.concat(tree.all), orderedEntries = [];
       groups.forEach(function(c) {
         if (seen.has(String(c.slug))) return;
         const item = entry(c,0);
-        if (item) { const col = cols.reduce(function(a,b){return a.length <= b.length ? a : b;}); col.push(item); }
+        if (item) orderedEntries.push(item);
+      });
+      // Read top-to-bottom, then left-to-right, in the same order as Admin.
+      const base = Math.floor(orderedEntries.length / cols.length);
+      const extra = orderedEntries.length % cols.length;
+      let offset = 0;
+      cols.forEach(function(col,i){
+        const count = base + (i < extra ? 1 : 0);
+        col.push.apply(col, orderedEntries.slice(offset, offset + count));
+        offset += count;
       });
       panel.innerHTML = '<div class="so-v85-mega-top"><strong>Shop by Category</strong><a href="products.html">View All Products →</a></div>' +
         '<div class="so-v85-mega-grid">' + cols.map(function(col){return '<div class="so-v85-mega-col">'+col.join('')+'</div>';}).join('') + '</div>';

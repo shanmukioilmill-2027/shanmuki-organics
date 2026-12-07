@@ -858,10 +858,28 @@
       if (!client || typeof client.from !== 'function') {
         throw new Error('Public Supabase client unavailable. Check Supabase configuration.');
       }
+      // V122: use exactly the same ordering as the approved-admin category list.
+      // Parent/child renderers keep their hierarchy while inheriting sibling order.
+      async function readPublicCategories() {
+        function query(useAdminOrder) {
+          var q = client.from('categories')
+            .select('slug,name,name_tamil,description,icon,image_url,image_alignment,parent_slug,order_index');
+          if (useAdminOrder) q = q.order('admin_order_index', { ascending: true, nullsFirst: false });
+          return q.order('order_index', { ascending: true }).order('name', { ascending: true })
+            .order('slug', { ascending: true }).range(0, 999);
+        }
+        var result = await query(true);
+        // Compatibility for installations that have not applied V116/V118 yet.
+        // Do not mask other database errors or change any permissions.
+        if (result.error && (result.error.code === '42703' || result.error.code === 'PGRST204') &&
+            /admin_order_index/i.test(String(result.error.message || '') + ' ' + String(result.error.details || ''))) {
+          console.warn('[SO] Category ordering migration missing; using legacy category order.');
+          return query(false);
+        }
+        return result;
+      }
       var results = await Promise.all([
-        client.from('categories')
-          .select('slug,name,name_tamil,description,icon,image_url,image_alignment,parent_slug,order_index')
-          .order('order_index', { ascending: true }).range(0, 999),
+        readPublicCategories(),
         client.from('products')
           .select('id,slug,name,category_slug,price,unit,in_stock,image_url,description,mrp,rating,reviews_count,admin_details')
           .order('name', { ascending: true }).range(0, 999)
