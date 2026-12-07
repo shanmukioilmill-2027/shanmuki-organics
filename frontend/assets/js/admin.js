@@ -2174,8 +2174,8 @@
   function deleteCategoryFromSupabase(slug) {
     return demoAdminRequest('admin-category-delete', { slug: slug });
   }
-  function fetchCategoriesFromSupabase() {
-    return demoAdminRequest('admin-categories', {}).then(function (res) {
+  function fetchCategoriesFromSupabase(adminListOrder) {
+    return demoAdminRequest('admin-categories', adminListOrder ? { adminListOrder: true } : {}).then(function (res) {
       if (!Array.isArray(res.categories)) throw new Error('Invalid categories response from backend');
       return res.categories.map(function (r) {
         return {
@@ -2871,11 +2871,11 @@
   function renderCategories() {
     var requestId = ++categoriesRequestId;
     content.innerHTML = '<p role="status">Loading categories from Supabase…</p>';
-    fetchCategoriesFromSupabase().then(function (cats) {
+    fetchCategoriesFromSupabase(true).then(function (cats) {
       if (requestId !== categoriesRequestId || pageTitle.textContent !== 'Categories') return;
       // The database is the source of truth in this admin page. Keep existing
       // browser-only changes in localStorage for manual recovery; never auto-push them.
-      if (SITE) SITE.categories = cats;
+      if (SITE) SITE.categories = cats.slice().sort(function (a,b) { return a.order_index - b.order_index || a.name.localeCompare(b.name); });
       renderCategoriesWithData(cats);
     }).catch(function (error) {
       if (requestId !== categoriesRequestId || pageTitle.textContent !== 'Categories') return;
@@ -2936,8 +2936,9 @@
       '<button class="btn-sm btn-sm--primary" id="addCatBtn">+ Add Category / Subcategory</button>' +
       '</div>' +
       '<p role="status" class="small muted">Connected to the approved-admin backend. Category changes are saved to Supabase, not only this browser. Unsynced older local edits are not automatically uploaded.</p>' +
+      '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0">Click and hold a category row, drag it up or down, then release to save. Subcategories stay with their parent.</p>' +
       '<div class="card"><div class="card__body" style="padding:0;overflow-x:auto">' +
-      '<table class="admin-table"><thead><tr><th>#</th><th>Image</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
+      '<table class="admin-table" id="categoryOrderTable"><thead><tr><th>#</th><th>Image</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
       '<tbody>' + groupedCats.map(function (entry, i) {
         var c = entry.category;
         var count = products.filter(function (p) { return p.cat === c.slug; }).length;
@@ -2945,7 +2946,7 @@
           ? '<img src="' + escHtml(c.img) + '" alt="' + escHtml(c.name) + '" style="width:40px;height:40px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid #e2e8e0;display:block">'
           : '<span aria-label="No image">—</span>';
         var parent = cats.find(function (row) { return row.slug === c.parent_slug; });
-        return '<tr><td>' + (i + 1) + '</td><td>' + imgCell + '</td><td><span style="display:inline-block;padding-left:' + (Math.min(entry.depth, 12) * 16) + 'px">' +
+        return '<tr data-order-slug="' + escHtml(c.slug) + '" tabindex="0" aria-label="' + escHtml(c.name) + ' — drag row to reorder" style="cursor:grab;user-select:none;-webkit-user-select:none"><td>' + (i + 1) + '</td><td>' + imgCell + '</td><td><span style="display:inline-block;padding-left:' + (Math.min(entry.depth, 12) * 16) + 'px">' +
           (entry.depth ? '↳ ' : '') + '<b>' + escHtml(c.name) + '</b></span></td><td>' + (parent ? escHtml(parent.name) : '—') + '</td><td>' + escHtml(c.ta) + '</td><td><code>' + escHtml(c.slug) + '</code></td><td>' + count + '</td>' +
           '<td><button class="btn-sm" data-edit-cat="' + escHtml(c.slug) + '">✏️ Edit</button> ' +
           '<button class="btn-sm" data-add-sub="' + escHtml(c.slug) + '">+ Subcategory</button> ' +
@@ -2954,6 +2955,7 @@
       '</tbody></table><p class="small muted" style="padding:8px 12px">* Product counts use the current browser catalog; the server also checks DB references before deletion.</p></div></div>';
 
     $('#refreshCatsBtn').addEventListener('click', renderCategories);
+    initCategoryReorder(cats);
     function openAddCategory(parentSlug) {
       var modal = openModal(parentSlug ? 'Add Subcategory' : 'Add Category', getCategoryFormHTML(null, cats, parentSlug), function (m) {
         var category = categoryPayload(m, null);
@@ -3009,6 +3011,131 @@
           function (m) {
             return categorySaveInModal(m, deleteCategoryFromSupabase(slug), 'Category deleted from Supabase!');
           }, 'Delete');
+      });
+    });
+  }
+
+  // V116: only the Categories admin table uses this independent order.
+  function categorySiblingMove(order, from, target, after) {
+    if (from === target || order.indexOf(from) < 0 || order.indexOf(target) < 0) return order.slice();
+    var result = order.filter(function (slug) { return slug !== from; });
+    result.splice(result.indexOf(target) + (after ? 1 : 0), 0, from);
+    return result;
+  }
+  function initCategoryReorder(cats) {
+    var table = $('#categoryOrderTable'), status = $('#categoryOrderStatus');
+    if (!table || !status) return;
+    var rows = Array.from(table.querySelectorAll('[data-order-slug]'));
+    var bySlug = new Map(cats.map(function (c) { return [c.slug, c]; }));
+    var gesture = null, busy = false;
+    function parentOf(slug) { return bySlug.get(slug).parent_slug || null; }
+    function siblings(slug) { return cats.filter(function (c) { return (c.parent_slug || null) === parentOf(slug); }).map(function (c) { return c.slug; }); }
+    function clearMarks() { rows.forEach(function (row) { row.style.boxShadow = ''; row.style.opacity = ''; }); }
+    function save(from, target, after) {
+      if (busy || !bySlug.has(from) || !bySlug.has(target) || parentOf(from) !== parentOf(target)) return;
+      var expected = siblings(from), order = categorySiblingMove(expected, from, target, after);
+      if (expected.every(function (slug, i) { return slug === order[i]; })) return;
+      busy = true;
+      var controls = Array.from(content.querySelectorAll('button')).filter(function (b) { return !b.disabled; });
+      controls.forEach(function (b) { b.disabled = true; });
+      status.textContent = 'Saving category order to Supabase…';
+      table.setAttribute('aria-busy', 'true');
+      var requestId = categoriesRequestId;
+      demoAdminRequest('admin-category-reorder', { parentSlug: parentOf(from), expected: expected, order: order }).then(function () {
+        toast('Category order saved to Supabase!');
+        if (pageTitle.textContent === 'Categories' && requestId === categoriesRequestId) renderCategories();
+      }).catch(function (error) {
+        toast('Category order not saved: ' + (error.message || String(error)), 'error');
+        if (table.isConnected) {
+          status.textContent = 'Order not confirmed. Refresh before retrying. ' + (error.message || String(error));
+          table.removeAttribute('aria-busy');
+          controls.forEach(function (b) { b.disabled = false; });
+          busy = false;
+        }
+      });
+    }
+    // V117: drag directly from the row, not a grip or arrow button.
+    // Pointer capture keeps mouse movement reliable even across table cells.
+    var interactive = 'button,a,input,select,textarea,label,[contenteditable="true"],[role="button"]';
+    function finish(row) {
+      var old = gesture;
+      gesture = null;
+      clearMarks();
+      row.style.cursor = 'grab';
+      if (old && row.hasPointerCapture(old.id)) row.releasePointerCapture(old.id);
+      return old;
+    }
+    function updateTarget(e) {
+      var g = gesture;
+      if (!g) return;
+      var hit = document.elementFromPoint(e.clientX, e.clientY);
+      var target = hit && hit.closest('[data-order-slug]');
+      clearMarks();
+      g.row.style.opacity = '.55';
+      g.target = null;
+      if (!target || !table.contains(target)) return;
+      var slug = target.dataset.orderSlug;
+      if (!bySlug.has(slug)) return;
+      // If hovering over a sibling's descendant, drop after/before that sibling
+      // as a group instead of changing parent relationships.
+      var ancestor = slug;
+      while (bySlug.has(ancestor) && parentOf(ancestor) !== parentOf(g.from)) {
+        ancestor = parentOf(ancestor);
+        if (!ancestor || !bySlug.has(ancestor)) return;
+      }
+      if (ancestor === g.from) return;
+      var anchor = rows.find(function (r) { return r.dataset.orderSlug === ancestor; });
+      if (!anchor) return;
+      var bounds = anchor.getBoundingClientRect();
+      g.after = ancestor !== slug || e.clientY >= bounds.top + bounds.height / 2;
+      g.target = ancestor;
+      // Mark the end of the sibling's subtree when inserting after it.
+      var marker = anchor;
+      if (g.after) {
+        var descendants = descendantsOfCategory(cats, ancestor);
+        rows.forEach(function (r) { if (descendants[r.dataset.orderSlug]) marker = r; });
+      }
+      marker.style.boxShadow = g.after ? 'inset 0 -3px #21743c' : 'inset 0 3px #21743c';
+    }
+    rows.forEach(function (row) {
+      var slug = row.dataset.orderSlug;
+      row.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
+      row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      row.addEventListener('pointerdown', function (e) {
+        if (busy || gesture || e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest(interactive) || siblings(slug).length < 2) return;
+        e.preventDefault();
+        row.focus({ preventScroll: true });
+        gesture = { id: e.pointerId, row: row, from: slug, x: e.clientX, y: e.clientY, active: false, target: null };
+        row.setPointerCapture(e.pointerId);
+      });
+      row.addEventListener('pointermove', function (e) {
+        var g = gesture;
+        if (!g || g.row !== row || g.id !== e.pointerId) return;
+        if (!(e.buttons & 1)) { finish(row); return; }
+        if (!g.active && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5) return;
+        g.active = true;
+        row.style.cursor = 'grabbing';
+        e.preventDefault();
+        updateTarget(e);
+      });
+      row.addEventListener('pointerup', function (e) {
+        if (!gesture || gesture.row !== row || gesture.id !== e.pointerId) return;
+        if (gesture.active) updateTarget(e);
+        var old = finish(row);
+        if (old.active && old.target) save(old.from, old.target, old.after);
+      });
+      ['pointercancel', 'lostpointercapture'].forEach(function (eventName) {
+        row.addEventListener(eventName, function (e) {
+          if (gesture && gesture.row === row && gesture.id === e.pointerId) finish(row);
+        });
+      });
+      // Preserve keyboard access without showing any arrow or grip controls.
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && gesture && gesture.row === row) { finish(row); return; }
+        if (e.target !== row || busy || gesture || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+        e.preventDefault();
+        var order = siblings(slug), down = e.key === 'ArrowDown', target = order[order.indexOf(slug) + (down ? 1 : -1)];
+        if (target) save(slug, target, down);
       });
     });
   }

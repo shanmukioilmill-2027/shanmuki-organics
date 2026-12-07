@@ -20,7 +20,7 @@ Deno.serve(async req => {
   const extraOrigins = env('ADMIN_ALLOWED_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
   const allowedOrigin = !origin || localOrigin || [...defaultOrigins, ...extraOrigins].includes(origin);
   const url = new URL(req.url);
-  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|products|product-upsert|product-delete|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
+  const isAdminAction = /^\/admin-(check|payments|orders|customers|categories|category-upsert|category-delete|category-reorder|products|product-upsert|product-delete|image-upload|store-settings|site-content|banners|homepage-sections|reviews)$/.test(
     url.pathname.replace(/^.*\/demo-payment-kit/, '')
   );
   // Never expose demo checkout to hosted origins.
@@ -645,11 +645,30 @@ if (url.pathname.endsWith('/admin-homepage-sections')) {
     // All category endpoints run after getUser() + ownpay_payment_admins verification.
     // No PUBLIC/anon/authenticated write grant is required on public.categories.
     if (url.pathname.endsWith('/admin-categories')) {
-      const { data, error } = await client.from('categories')
-        .select('id, name, name_tamil, slug, parent_slug, description, icon, image_url, image_alignment, order_index')
-        .order('order_index', { ascending: true }).order('name', { ascending: true }).limit(500);
+      const options = await req.json().catch(() => ({}));
+      const adminListOrder = options?.adminListOrder === true;
+      let query = client.from('categories')
+        .select('id, name, name_tamil, slug, parent_slug, description, icon, image_url, image_alignment, order_index');
+      if (adminListOrder) query = query.order('admin_order_index', { ascending: true, nullsFirst: false });
+      const { data, error } = await query.order('order_index', { ascending: true }).order('name', { ascending: true }).order('slug', { ascending: true }).limit(500);
       if (error) { console.error('[admin-categories] list', error); return reply({ error: 'Could not load categories (' + error.code + ')' }, 500, cors); }
       return reply({ categories: data || [] }, 200, cors);
+    }
+    if (url.pathname.endsWith('/admin-category-reorder')) {
+      const raw = await req.text();
+      if (raw.length > 110000) return reply({ error: 'Category order request too large' }, 413, cors);
+      let body: Record<string, unknown>;
+      try { body = JSON.parse(raw); } catch { return reply({ error: 'Invalid JSON' }, 400, cors); }
+      const validSlug = (v: unknown): v is string => typeof v === 'string' && v.length <= 90 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+      const validOrder = (v: unknown): v is string[] => Array.isArray(v) && v.length >= 2 && v.length <= 500 && v.every(validSlug) && new Set(v).size === v.length;
+      if (!body || (body.parentSlug !== null && !validSlug(body.parentSlug)) || !validOrder(body.expected) || !validOrder(body.order) || body.expected.length !== body.order.length || body.order.some(s => !(body.expected as string[]).includes(s)))
+        return reply({ error: 'Invalid category order' }, 400, cors);
+      const { error } = await client.rpc('admin_reorder_category_siblings_v116', { p_parent: body.parentSlug, p_expected: body.expected, p_order: body.order });
+      if (error) {
+        console.error('[admin-category-reorder]', error.code);
+        return reply({ error: error.code === '40001' ? 'Category list changed. Refresh and retry.' : 'Could not save category order. Check the V116 migration.' }, error.code === '40001' ? 409 : 500, cors);
+      }
+      return reply({ saved: true }, 200, cors);
     }
     if (url.pathname.endsWith('/admin-category-upsert')) {
       const raw = await req.text();
