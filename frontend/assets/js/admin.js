@@ -2946,9 +2946,15 @@
     return false;
   }
 
+  // V121: local disclosure state only; the persisted hierarchy and order are unchanged.
+  var expandedAdminCategories = new Set();
   function renderCategoriesWithData(cats) {
     var products = (SITE && SITE.products) || [];
     var groupedCats = orderedCategoryTree(cats);
+    var childCounts = new Map(), siblingCounts = new Map();
+    cats.forEach(function (c) {
+      if (c.parent_slug) childCounts.set(c.parent_slug, (childCounts.get(c.parent_slug) || 0) + 1);
+    });
     content.innerHTML =
       '<div class="page-toolbar">' +
       '<h3 style="font-size:15px;font-weight:600">Manage ' + cats.length + ' categories (Supabase)</h3>' +
@@ -2958,7 +2964,7 @@
       '<p role="status" class="small muted">Connected to the approved-admin backend. Category changes are saved to Supabase, not only this browser. Unsynced older local edits are not automatically uploaded.</p>' +
       '<p id="categoryOrderStatus" role="status" aria-live="polite" class="small muted" style="margin:8px 0">Click and hold a category row, drag it up or down, then release to save. Subcategories stay with their parent.</p>' +
       '<div class="card"><div class="card__body" style="padding:0;overflow-x:auto">' +
-      '<table class="admin-table" id="categoryOrderTable"><thead><tr><th>#</th><th>Image</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
+      '<table class="admin-table" id="categoryOrderTable"><thead><tr><th>#</th><th>Image</th><th>Icon</th><th>Category</th><th>Parent Category</th><th>Tamil Name</th><th>Slug</th><th>Products*</th><th>Actions</th></tr></thead>' +
       '<tbody>' + groupedCats.map(function (entry, i) {
         var c = entry.category;
         var count = products.filter(function (p) { return p.cat === c.slug; }).length;
@@ -2966,14 +2972,54 @@
           ? '<img src="' + escHtml(c.img) + '" alt="' + escHtml(c.name) + '" style="width:40px;height:40px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid #e2e8e0;display:block">'
           : '<span aria-label="No image">—</span>';
         var parent = cats.find(function (row) { return row.slug === c.parent_slug; });
-        return '<tr data-order-slug="' + escHtml(c.slug) + '" tabindex="0" aria-label="' + escHtml(c.name) + ' — drag row to reorder" style="cursor:grab;user-select:none;-webkit-user-select:none"><td>' + (i + 1) + '</td><td>' + imgCell + '</td><td><span style="display:inline-block;padding-left:' + (Math.min(entry.depth, 12) * 16) + 'px">' +
-          (entry.depth ? '↳ ' : '') + '<b>' + escHtml(c.name) + '</b></span></td><td>' + (parent ? escHtml(parent.name) : '—') + '</td><td>' + escHtml(c.ta) + '</td><td><code>' + escHtml(c.slug) + '</code></td><td>' + count + '</td>' +
+        var groupKey = parent ? parent.slug : '';
+        var rowNumber = (siblingCounts.get(groupKey) || 0) + 1;
+        siblingCounts.set(groupKey, rowNumber);
+        // Uploaded SVGs are already stored as safe raster PNGs by the existing uploader.
+        var iconCell = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.icon || '')
+          ? '<span style="width:36px;height:36px;border-radius:50%;background:#307323;display:grid;place-items:center;overflow:hidden"><img src="' + escHtml(c.icon) + '" alt="' + escHtml(c.name) + ' menu icon" style="width:26px;height:26px;object-fit:contain;filter:brightness(0) invert(1)"></span>'
+          : '<span aria-label="No uploaded icon">—</span>';
+        var children = childCounts.get(c.slug) || 0;
+        var expanded = expandedAdminCategories.has(c.slug);
+        var disclosure = children ? '<button type="button" data-cat-expand="' + escHtml(c.slug) + '" aria-expanded="' + expanded + '" aria-label="' + (expanded ? 'Collapse' : 'Expand') + ' subcategories of ' + escHtml(c.name) + '" style="display:inline-flex;align-items:center;gap:5px;border:1px solid #dce8d9;border-radius:5px;background:#f3f8ef;color:#176b37;padding:3px 7px;margin-left:8px;cursor:pointer;font:inherit;font-size:11px;white-space:nowrap"><span data-cat-chevron aria-hidden="true">' + (expanded ? '▾' : '▸') + '</span> ' + children + ' Subcategor' + (children === 1 ? 'y' : 'ies') + '</button>' : '';
+        return '<tr data-order-slug="' + escHtml(c.slug) + '" data-cat-depth="' + entry.depth + '" tabindex="0" aria-label="' + escHtml(c.name) + ' — drag row to reorder" style="cursor:grab;user-select:none;-webkit-user-select:none' + (entry.depth ? ';background:#f7faf5' : '') + '"><td>' + rowNumber + '</td><td>' + imgCell + '</td><td>' + iconCell + '</td><td><span style="display:inline-block;padding-left:' + (Math.min(entry.depth, 12) * 16) + 'px">' +
+          (entry.depth ? '↳ ' : '') + '<b>' + escHtml(c.name) + '</b></span>' + disclosure + '</td><td>' + (parent ? escHtml(parent.name) : '—') + '</td><td>' + escHtml(c.ta) + '</td><td><code>' + escHtml(c.slug) + '</code></td><td>' + count + '</td>' +
           '<td><button class="btn-sm" data-edit-cat="' + escHtml(c.slug) + '">✏️ Edit</button> ' +
           '<button class="btn-sm" data-add-sub="' + escHtml(c.slug) + '">+ Subcategory</button> ' +
           '<button class="btn-sm btn-sm--danger" data-delete-cat="' + escHtml(c.slug) + '">🗑️</button></td></tr>';
       }).join('') +
       '</tbody></table><p class="small muted" style="padding:8px 12px">* Product counts use the current browser catalog; the server also checks DB references before deletion.</p></div></div>';
 
+    // Keep descendants in the DOM for existing edit/delete/drag bindings, but
+    // only expose rows whose ancestor disclosures are all expanded.
+    var categoryRows = Array.from(content.querySelectorAll('#categoryOrderTable [data-order-slug]'));
+    function paintCategoryDisclosure() {
+      var ancestorStack = [];
+      categoryRows.forEach(function (row) {
+        var depth = Number(row.dataset.catDepth) || 0;
+        ancestorStack.length = depth;
+        var visible = ancestorStack.every(function (slug) { return expandedAdminCategories.has(slug); });
+        row.hidden = !visible;
+        row.style.display = visible ? '' : 'none';
+        ancestorStack.push(row.dataset.orderSlug);
+        var button = row.querySelector('[data-cat-expand]');
+        if (button) {
+          var expanded = expandedAdminCategories.has(row.dataset.orderSlug);
+          button.setAttribute('aria-expanded', String(expanded));
+          button.setAttribute('aria-label', (expanded ? 'Collapse' : 'Expand') + ' subcategories of ' + (cats.find(function (c) { return c.slug === row.dataset.orderSlug; }) || {}).name);
+          button.querySelector('[data-cat-chevron]').textContent = expanded ? '▾' : '▸';
+        }
+      });
+    }
+    content.querySelectorAll('[data-cat-expand]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var slug = button.dataset.catExpand;
+        if (expandedAdminCategories.has(slug)) expandedAdminCategories.delete(slug);
+        else expandedAdminCategories.add(slug);
+        paintCategoryDisclosure();
+      });
+    });
+    paintCategoryDisclosure();
     $('#refreshCatsBtn').addEventListener('click', renderCategories);
     initCategoryReorder(cats);
     function openAddCategory(parentSlug) {
@@ -2985,6 +3031,8 @@
         }
         var extras = collectAdditionalSubcategories(m, category, cats, null);
         if (!extras) return false;
+        if (category.parent_slug) expandedAdminCategories.add(category.parent_slug);
+        if (extras.length) expandedAdminCategories.add(category.parent_slug || category.slug);
         if (extras.length || m.dataset.catPrimarySaved === 'true')
           return saveCategoryAndSubcategories(m, category, null, extras);
         return categorySaveInModal(m, upsertCategoryToSupabase(category), 'Category saved to Supabase successfully!');
@@ -3008,6 +3056,7 @@
           if (!category) return false;
           var extras = collectAdditionalSubcategories(m, category, cats, slug);
           if (!extras) return false;
+          if (extras.length) expandedAdminCategories.add(category.parent_slug || category.slug);
           if (extras.length || m.dataset.catPrimarySaved === 'true')
             return saveCategoryAndSubcategories(m, category, slug, extras);
           return categorySaveInModal(m, upsertCategoryToSupabase(category, slug), 'Category updated in Supabase!');
@@ -3113,7 +3162,7 @@
       var marker = anchor;
       if (g.after) {
         var descendants = descendantsOfCategory(cats, ancestor);
-        rows.forEach(function (r) { if (descendants[r.dataset.orderSlug]) marker = r; });
+        rows.forEach(function (r) { if (!r.hidden && descendants[r.dataset.orderSlug]) marker = r; });
       }
       marker.style.boxShadow = g.after ? 'inset 0 -3px #21743c' : 'inset 0 3px #21743c';
     }
