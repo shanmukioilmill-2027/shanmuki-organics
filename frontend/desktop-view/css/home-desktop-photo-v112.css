@@ -1,0 +1,16 @@
+/* V112 — preserve existing rounded frame, remove redundant compositor masks. */
+@media (min-width:701px) {
+  html body[data-page="home"] :is([data-rail="featured"],[data-rail="bestseller"]) .so-market-card .so-market-card__media,
+  html body[data-page="home"] :is([data-rail="featured"],[data-rail="bestseller"]) .so-market-card .so-market-card__photo-link {
+    clip-path:none!important;
+    -webkit-clip-path:none!important;
+    overflow:hidden!important;
+  }
+  html body[data-page="home"] :is([data-rail="featured"],[data-rail="bestseller"]) .so-market-card__photo-link > img[data-so-card-image]:not([hidden]) {
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    width:100%;height:100%;
+    object-fit:contain;
+  }
+}

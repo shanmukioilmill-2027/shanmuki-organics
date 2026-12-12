@@ -13,7 +13,8 @@
     "test": "node tools/local-config.test.mjs && node tools/signup-email.test.mjs && node tools/otp-redirect.test.mjs && node tools/verify-email.test.mjs && node tools/layout.test.mjs && node tools/wishlist.test.mjs && node tools/payment.test.mjs && node tools/cloudflare-otp.test.mjs",
     "test:signup": "node tools/signup-email.test.mjs",
     "test:layout": "node tools/layout.test.mjs",
-    "test:smoke": "node tools/smoke-cms.mjs"
+    "test:smoke": "node tools/smoke-cms.mjs",
+    "test:device-views": "node tools/device-views.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.1"

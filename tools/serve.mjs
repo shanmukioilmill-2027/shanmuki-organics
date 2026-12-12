@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
+import { composeDeviceEngine } from './device-views.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FRONTEND = join(ROOT, 'frontend');
@@ -112,6 +113,12 @@ createServer(async (req, res) => {
       }
       return;
     }
+    const deviceEngine = /^\/(mobile|desktop)-view\/js\/(app|pages)\.js$/.exec(p);
+    if (deviceEngine) {
+      res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' });
+      res.end(composeDeviceEngine(FRONTEND, deviceEngine[1], deviceEngine[2])); return;
+    }
+    if (/^\/(mobile|desktop)-view\/source(?:\/|$)/.test(p)) { res.writeHead(404).end('Not found'); return; }
     // Keep backend SQL/configuration private; only the CMS setup schema is public.
     if (p.includes('\\') || p.split('/').some(part => part === '..' || part.startsWith('.'))) {
       res.writeHead(403).end('Forbidden'); return;

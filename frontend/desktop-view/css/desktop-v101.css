@@ -1,0 +1,525 @@
+/* V96: desktop-only storefront corrections. Loaded with min-width:701px. */
+@media (min-width:701px) {
+  body[data-page="home"] #heroSlider { --v96-art-height: 37.71vw; }
+  body[data-page="home"] #heroSlider .hero__track { height:calc(var(--v96-art-height) + 180px)!important; }
+  body[data-page="home"] #heroSlider .hero__slide { height:100%!important; min-height:0!important; flex:0 0 100%!important; }
+  body[data-page="home"] #heroSlider .hero__artwork { height:var(--v96-art-height)!important; min-height:0!important; max-height:none!important; }
+  body[data-page="home"] #heroSlider .hero__artwork.so-v91-shape-desktop.v96-normalized-mask {
+    mask-size:var(--v96-mask-size)!important; -webkit-mask-size:var(--v96-mask-size)!important;
+    mask-position:var(--v96-mask-position)!important; -webkit-mask-position:var(--v96-mask-position)!important;
+  }
+  /* Existing translated labels replace English, rather than appearing beside it. */
+  html.lang-en .sec-head:has(.sec-title) .sec-sub { display:none!important; }
+  html.lang-ta .sec-head:has(.sec-sub:not(:empty)) .sec-title { display:none!important; }
+  html.lang-ta .sec-head .sec-sub:not(:empty) { display:block!important; margin:0!important; font:700 clamp(20px,1.85vw,32px)/1.45 'Noto Sans Tamil',sans-serif!important; color:var(--ink,#23352c)!important; }
+  html.lang-ta .sec-head--oneline { justify-content:center!important; align-items:center!important; text-align:center!important; }
+  html.lang-en .catcard > span:not(.catcard__img):not(.catcard__count) { display:none!important; }
+  html.lang-ta .catcard:has(>span:not(.catcard__img):not(.catcard__count):not(:empty)) > b { display:none!important; }
+  html.lang-ta .catcard > span:not(.catcard__img):not(.catcard__count):not(:empty) { display:block!important; font:700 clamp(12px,1.05vw,19px)/1.45 'Noto Sans Tamil',sans-serif!important; color:var(--ink,#23352c)!important; text-align:center; white-space:normal!important; overflow-wrap:anywhere; }
+  html.lang-ta .masthead__in .auth-items .util__tx .ta { display:block!important; font:600 clamp(9px,.67vw,13px)/1.4 'Noto Sans Tamil',sans-serif; white-space:nowrap; }
+  html.lang-ta .pagehead :is(h1,h2):has(+.ta:not(:empty)) { display:none!important; }
+  html.lang-ta .pagehead :is(h1,h2)+.ta:not(:empty) { display:block!important; font:700 clamp(23px,2.3vw,40px)/1.45 'Noto Sans Tamil',sans-serif; color:var(--ink,#23352c); }
+  html.lang-en .why>.ta,html.lang-en .farm>.ta,html.lang-en .tmz__head>.ta,html.lang-en .news__body>.ta { display:none!important; }
+  html.lang-ta :is(.why,.farm,.tmz__head,.news__body):has(>.ta:not(:empty))>h3 { display:none!important; }
+  html.lang-ta :is(.why,.farm,.tmz__head,.news__body)>.ta { display:block!important; font:700 clamp(17px,1.5vw,25px)/1.45 'Noto Sans Tamil',sans-serif; color:var(--ink,#23352c); }
+  html.lang-en :is(.why__item,.news__perk)>span:last-child>span,html.lang-en .stat>span:last-child>em { display:none!important; }
+  html.lang-ta :is(.why__item,.news__perk)>span:last-child:has(>span:not(:empty))>b,html.lang-ta .stat>span:last-child:has(>em:not(:empty))>span { display:none!important; }
+  html.lang-ta :is(.why__item,.news__perk)>span:last-child>span,html.lang-ta .stat>span:last-child>em { font-weight:600; font-style:normal; }
+  html.lang-ta .v96-en:has(+.v96-ta) { display:none!important; }
+  html.lang-ta .v96-ta[hidden] { display:inline!important; font-family:'Noto Sans Tamil',sans-serif; }
+  html.lang-ta body[data-page="home"] .hero__cta>a:first-child::after { content:'இப்போது வாங்குங்கள்'; font-family:'Noto Sans Tamil',sans-serif; }
+  html.lang-ta .so-market-card__add-label>span { display:none!important; }
+  html.lang-ta .so-market-card__add:not(:disabled) .so-market-card__add-label::after { content:'கூடையில் சேர்'; white-space:normal; font-family:'Noto Sans Tamil',sans-serif; }
+  html.lang-ta .so-market-card__add:disabled .so-market-card__add-label::after { content:'இருப்பில் இல்லை'; white-space:normal; font-family:'Noto Sans Tamil',sans-serif; }
+  /* Same outline glyph and selected dark outline as the supplied mobile controls. */
+  .v96-grid-tools[hidden] { display:flex!important; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-left:auto; }
+  .v96-grid-tools button { width:40px;height:40px; flex:0 0 40px; border:2px solid transparent; border-radius:5px; display:grid;place-items:center; background:transparent; color:#277b2f; padding:3px; cursor:pointer; }
+  .v96-grid-tools button[aria-pressed="true"] { border-color:#343b38; background:#eef6e9; }
+  .v96-grid-tools button:focus-visible { outline:2px solid #307323; outline-offset:2px; }
+  .v96-grid-tools svg { width:30px;height:30px;display:block; }
+  .v96-grid-tools svg rect { fill:currentColor;stroke:currentColor;stroke-width:1.8; }
+  .v96-grid-tools button[aria-pressed="true"] svg rect { fill:currentColor; }
+  .v96-grid-tools--catalog { margin:0 0 12px; }
+  .pgrid.v96-grid { display:grid!important;grid-template-columns:repeat(var(--v96-columns,4),minmax(0,1fr))!important;align-items:stretch!important; }
+  .v96-grid .so-market-card__title { font-size:clamp(14px,6.4cqw,32px)!important;line-height:1.26!important; }
+  html.lang-ta .v96-grid .so-market-card__title { font-family:'Noto Sans Tamil',sans-serif!important;font-size:clamp(12px,5.6cqw,25px)!important;letter-spacing:0!important;line-height:1.48!important; }
+  html.lang-ta .v96-grid[data-v96-cols="5"] .so-market-card__title,html.lang-ta .v96-grid[data-v96-cols="6"] .so-market-card__title { font-size:clamp(11px,5.25cqw,20px)!important; }
+  .v96-grid .so-market-card__bottom { grid-template-columns:minmax(0,.9fr) minmax(0,1.8fr)!important;gap:6px!important; align-items:stretch; }
+  .v96-grid .so-market-card__qty { min-height:clamp(32px,11cqw,62px)!important; border-radius:7px!important; }
+  .v96-grid .so-market-card__qty :is(button,output) { font-size:clamp(11px,5cqw,24px)!important; }
+  .v96-grid .so-market-card__add { --so-bag-diameter:clamp(29px,14.7cqw,65px); min-height:clamp(32px,11cqw,62px)!important; position:relative; overflow:visible!important; border-radius:8px 999px 999px 8px!important; padding:3px calc(var(--so-bag-diameter) + 3px) 3px 5px!important; font-size:clamp(9px,4.15cqw,19px)!important; line-height:1.16!important; }
+  .v96-grid .so-market-card__add-label { display:flex;flex-wrap:wrap;gap:.15em .25em;white-space:normal;line-height:1.16; }
+  .v96-grid .so-market-card__bag { position:absolute;top:50%;right:1px!important;width:var(--so-bag-diameter)!important;height:var(--so-bag-diameter)!important;min-height:0!important;border:2px solid white!important;box-shadow:none!important;transform:translateY(-50%);border-radius:50%!important; }
+  .v96-grid .so-market-card__bag .so-market-card__bag-icon { width:55%;height:55%; }
+  .v96-grid .so-market-card__review { flex-wrap:wrap; }
+  .v96-grid .so-market-card__add:disabled { padding:3px 5px!important;border-radius:8px!important; }
+  @container (max-width: 215px) { .v96-grid .so-market-card__bottom { grid-template-columns:minmax(0,1fr)!important; } .v96-grid .so-market-card__add-label { flex-wrap:nowrap; } }
+}
+
+
+/* V98 — Desktop product grid, shared by featured/bestseller/catalog. */
+@media (min-width:701px) {
+  .v98-legacy-grid-tools, .so-v62-home-grid-tools, .so-mobile-grid-switch {display:none!important;}
+  body[data-page="home"] section:has([data-catrail]) .tc.mt-14:has(>a[href="products.html"]) {display:none!important;}
+  body[data-page="home"] section:has(.v96-grid) .sec-head {display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title controls" "link controls";align-items:center!important;column-gap:12px;row-gap:8px;}
+  body[data-page="home"] section:has(.v96-grid) .sec-head>div:first-child {grid-area:title;}
+  body[data-page="home"] section:has(.v96-grid) .sec-head>a.linkish {grid-area:link;justify-self:start;margin:0!important;}
+  body[data-page="home"] section:has(.v96-grid) .sec-head>.v96-grid-tools {grid-area:controls;}
+  .v96-grid-tools[hidden] {gap:4px;max-width:100%;}
+  .v96-grid-tools button {width:auto!important;min-width:38px;height:40px;flex:0 0 auto!important;padding:4px 5px;border:1.5px solid transparent;}
+  .v96-grid-tools button[aria-pressed="true"] {border-color:#277b2f!important;background:#e8f3e4;}
+  .v96-grid-tools svg {height:28px!important;max-width:none;flex:none;}
+  .v96-grid-tools svg rect {stroke-width:1.6;fill:currentColor;}
+  /* More horizontal room for dense desktop grids, not a taller narrow card. */
+  .pgrid.v96-grid {gap:clamp(8px,1vw,16px)!important;}
+  .v96-grid .so-market-card {container-type:inline-size;min-width:0;max-width:none;height:100%;padding:4px 4px 8px;}
+  .v96-grid .so-market-card__media {--so-photo-radius:clamp(12px,7cqw,28px);border-radius:var(--so-photo-radius)!important;clip-path:inset(0 round var(--so-photo-radius))!important;-webkit-clip-path:inset(0 round var(--so-photo-radius))!important;}
+  .v96-grid .so-market-card__photo-link {border-radius:var(--so-photo-radius)!important;}
+  .v96-grid .so-market-card__content {padding:clamp(7px,3cqw,16px) clamp(4px,2.4cqw,14px) 2px!important;gap:clamp(4px,1.4cqw,9px)!important;}
+  .v96-grid .so-market-card__title {font-size:clamp(11px,6.1cqw,30px)!important;line-height:1.25!important;}
+  html.lang-ta .v96-grid .so-market-card__title,html.lang-ta .v96-grid:is([data-v96-cols="5"],[data-v96-cols="6"]) .so-market-card__title {font-size:clamp(10px,5.6cqw,26px)!important;line-height:1.4!important;}
+  .v96-grid .so-market-card__description {font-size:clamp(9px,4cqw,17px)!important;line-height:1.4!important;min-height:2.8em!important;}
+  .v96-grid .so-market-card__meta {padding-top:clamp(3px,1.8cqw,9px)!important;gap:clamp(3px,1cqw,7px)!important;}
+  .v96-grid .so-market-card__mrp {font-size:clamp(11px,7.4cqw,29px)!important;}
+  .v96-grid .so-market-card__price {font-size:clamp(14px,9cqw,38px)!important;}
+  .v96-grid .so-market-card__stars {font-size:clamp(10px,4.7cqw,24px)!important;}
+  .v96-grid .so-market-card__review-text {font-size:clamp(9px,4cqw,19px)!important;}
+  .v96-grid .so-market-card__bottom {grid-template-columns:minmax(0,.92fr) minmax(0,1.8fr)!important;gap:clamp(4px,1.5cqw,9px)!important;margin-top:clamp(5px,2cqw,12px)!important;}
+  .v96-grid .so-market-card__qty,.v96-grid .so-market-card__add {height:clamp(31px,12cqw,62px)!important;min-height:0!important;border-radius:clamp(6px,3cqw,12px)!important;}
+  .v96-grid .so-market-card__qty :is(button,output) {font-size:clamp(11px,5.3cqw,23px)!important;}
+  .v96-grid .so-market-card__add {--so-bag-diameter:clamp(30px,14cqw,68px);font-size:clamp(8px,3.6cqw,17px)!important;padding:0 calc(var(--so-bag-diameter) - 1px) 0 3px!important;min-width:0!important;border-radius:clamp(6px,3cqw,12px) 999px 999px clamp(6px,3cqw,12px)!important;}
+  .v96-grid .so-market-card__add-label {display:inline-flex!important;justify-content:center;align-items:center;flex-wrap:nowrap!important;white-space:nowrap!important;gap:.23em!important;padding:0!important;}
+  .v96-grid .so-market-card__bag {right:0!important;width:var(--so-bag-diameter)!important;height:var(--so-bag-diameter)!important;border-radius:50%!important;border:2px solid #fff!important;background:#307323!important;box-shadow:none!important;}
+  .v96-grid .so-market-card__bag .so-market-card__bag-icon {width:54%!important;height:54%!important;}
+  .v96-grid .so-market-card__add:disabled {padding:0 4px!important;}
+  html.lang-ta .v96-grid .so-market-card__add-label::after {white-space:nowrap!important;font-size:clamp(8px,3.3cqw,15px);}
+  /* Keep the quantity and cart rows separate only where needed for legibility. */
+  @container (max-width:245px) {
+    .v96-grid .so-market-card__bottom {grid-template-columns:minmax(0,1fr)!important;}
+    .v96-grid .so-market-card__add {font-size:clamp(9px,4.4cqw,15px)!important;}
+  }
+  @media (max-width:1050px) {
+    body[data-page="home"] section:has(.v96-grid) .sec-head {grid-template-columns:1fr;grid-template-areas:"title" "link" "controls";}
+  }
+  body[data-page="home"] .hero__cta>a:first-child {min-height:58px;padding:13px 29px!important;border-radius:999px!important;}
+  body[data-page="home"] .hero__cta>a:first-child::before {width:39px!important;height:34px!important;}
+  body[data-page="home"] .hero__cta>a:first-child::after {font-size:clamp(19px,1.7vw,30px)!important;}
+}
+
+@media (min-width:701px) {
+  .v96-grid:is([data-v96-cols="5"],[data-v96-cols="6"]) .so-market-card__bottom {grid-template-columns:minmax(0,1fr)!important;}
+  .v96-grid:is([data-v96-cols="5"],[data-v96-cols="6"]) .so-market-card__add {font-size:clamp(9px,4.4cqw,15px)!important;}
+  .v96-grid[data-v96-cols="5"] .so-market-card__title {font-size:clamp(11px,5.6cqw,20px)!important;}
+  .v96-grid[data-v96-cols="6"] .so-market-card__title {font-size:clamp(10px,5.4cqw,18px)!important;}
+}
+
+
+
+/* V100 — one grid implementation; bounded by existing white content container. */
+@media (min-width:701px) {
+  html body .v100-grid-host {min-width:0!important;}
+  html body .v100-grid-scroll {box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px 0 10px;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#9db798 #edf2eb;}
+  html body .v100-grid-scroll::-webkit-scrollbar {height:9px;}
+  html body .v100-grid-scroll::-webkit-scrollbar-track {background:#edf2eb;border-radius:10px;}
+  html body .v100-grid-scroll::-webkit-scrollbar-thumb {background:#9db798;border-radius:10px;}
+  html body .v100-grid-scroll > .pgrid.v100-grid {display:grid!important;grid-template-columns:repeat(var(--v96-columns,4),minmax(0,1fr))!important;grid-auto-rows:1fr;align-items:stretch!important;gap:clamp(8px,1.1vw,18px)!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;}
+  html body .v100-grid-scroll[data-v96-cols="5"] > .pgrid.v100-grid {min-width:1240px!important;}
+  html body .v100-grid-scroll[data-v96-cols="6"] > .pgrid.v100-grid {min-width:1490px!important;}
+  html body .v100-grid-head {display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"title controls" "link controls"!important;align-items:center!important;justify-items:start!important;gap:8px 12px!important;}
+  html body .v100-grid-head > div:first-child {grid-area:title!important;min-width:0;}
+  html body .v100-grid-head > a.linkish {grid-area:link!important;justify-self:start!important;margin:0!important;}
+  html body .v100-grid-head > .v100-grid-tools {grid-area:controls!important;justify-self:end!important;align-self:center!important;margin:0 0 0 auto!important;width:max-content!important;max-width:100%!important;}
+  html body .v100-grid-tools[hidden] {display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;flex-wrap:wrap!important;}
+  html body .v100-grid-tools button {display:grid!important;place-items:center;flex:0 0 auto!important;width:auto!important;min-width:38px!important;height:40px!important;padding:4px 5px!important;}
+  html body .v100-grid-tools svg {height:28px!important;width:auto;max-width:none!important;flex:none!important;}
+  html body .v100-grid-tools button[data-columns="1"] {display:none!important;}
+  html body .v100-grid .so-market-card {box-sizing:border-box;container-type:inline-size;width:100%!important;max-width:none!important;min-width:0!important;height:100%!important;overflow:hidden!important;border-radius:clamp(12px,1.4vw,22px)!important;padding:4px 4px 9px!important;}
+  html body .v100-grid .so-market-card__media {--so-photo-radius:clamp(12px,7cqw,28px);--v100-photo-extra:0px;--v100-photo-r:calc(var(--so-photo-radius) + var(--v100-photo-extra));overflow:hidden!important;border-radius:var(--v100-photo-r)!important;clip-path:inset(0 round var(--v100-photo-r))!important;-webkit-clip-path:inset(0 round var(--v100-photo-r))!important;aspect-ratio:1 / 1.015!important;}
+  html body .v100-grid[data-v96-cols="3"] .so-market-card__media,html body .v100-grid[data-v96-cols="4"] .so-market-card__media {--v100-photo-extra:3px;}
+  html body .v100-grid:is([data-v96-cols="5"],[data-v96-cols="6"]) .so-market-card__media {--v100-photo-extra:2px;}
+  html body .v100-grid .so-market-card__photo-link,html body .v100-grid .so-market-card__photo-link > img {border-radius:var(--v100-photo-r)!important;}
+  html body .v100-grid .so-market-card__photo-link {overflow:hidden!important;clip-path:inset(0 round var(--v100-photo-r))!important;}
+  html body .v100-grid .so-market-card__mrp {text-decoration:none!important;}
+  html body .v100-grid .so-market-card__mrp::after {height:calc(clamp(1px,.24cqw,2px) + 1px)!important;background:#e52223!important;}
+  html body .v100-grid .so-market-card__content {flex:1 1 auto;min-width:0;}
+  html body .v100-grid .so-market-card__bottom {--v100-action-radius:clamp(6px,3cqw,12px);display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.8fr)!important;align-items:center!important;gap:clamp(4px,1.5cqw,9px)!important;margin-top:auto!important;padding-top:8px;padding-bottom:3px;}
+  html body .v100-grid .so-market-card__qty,html body .v100-grid .so-market-card__add {border-radius:var(--v100-action-radius)!important;height:clamp(31px,12cqw,62px)!important;min-height:0!important;}
+  html body .v100-grid .so-market-card__add {--so-bag-diameter:clamp(31px,14cqw,68px);box-sizing:border-box;display:flex!important;position:relative;isolation:isolate;overflow:visible!important;clip-path:none!important;min-width:0!important;width:100%!important;padding:0 calc(var(--so-bag-diameter) - 3px) 0 4px!important;justify-content:center!important;font-size:clamp(9px,3.6cqw,17px)!important;background:var(--market-green,#307323)!important;}
+  html body .v100-grid .so-market-card__add > .so-market-card__add-label {display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap!important;align-items:center!important;justify-content:center!important;gap:.25em!important;width:100%!important;min-width:0!important;padding:0!important;line-height:1.15!important;}
+  html body .v100-grid .so-market-card__add-label > span {white-space:nowrap!important;}
+  html body .v100-grid .so-market-card__bag {display:grid!important;place-items:center!important;position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;width:var(--so-bag-diameter)!important;height:var(--so-bag-diameter)!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:none!important;background:var(--market-green,#307323)!important;}
+  html body .v100-grid .so-market-card__bag .so-market-card__bag-icon {width:56%!important;height:56%!important;}
+  html body .v100-grid .so-market-card__add:not(:disabled):hover {background:#195a21!important;}
+  html body .v100-grid .so-market-card__add:disabled {padding:0 4px!important;}
+  
+  @container (max-width:245px) {
+    html body .v100-grid .so-market-card__bottom {grid-template-columns:minmax(0,1fr)!important;}
+    html body .v100-grid .so-market-card__add {font-size:clamp(10px,4.4cqw,15px)!important;}
+  }
+  @media (max-width:1050px) {
+    html body .v100-grid-head {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title" "link" "controls"!important;}
+  }
+}
+
+
+/* V101 — shared desktop home rail layout and catalog without a scroll wrapper. */
+@media (min-width:701px) {
+  /* Only the two home rails are scroll regions. Both share identical spacing. */
+  html body[data-page="home"] section:has(> .container > .v101-home-scroll) > .container {box-sizing:border-box;min-width:0!important;}
+  html body[data-page="home"] .v101-home-scroll {overflow-x:auto;overflow-y:hidden;scrollbar-gutter:auto;scroll-behavior:smooth;outline-offset:2px;}
+  html body[data-page="home"] .v101-home-scroll > .pgrid.v100-grid {justify-content:start!important;}
+  html body[data-page="home"] section:has(.v101-home-scroll) .sec-head.v100-grid-head {width:100%!important;max-width:none!important;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;grid-template-areas:"title controls" "link controls"!important;justify-content:stretch!important;justify-items:stretch!important;text-align:left!important;}
+  html body[data-page="home"] section:has(.v101-home-scroll) .sec-head.v100-grid-head > .v100-grid-tools {grid-area:controls!important;justify-self:end!important;align-self:center!important;justify-content:flex-end!important;width:auto!important;max-width:100%!important;margin:0 0 0 auto!important;}
+  @media (max-width:1050px) {
+    html body[data-page="home"] section:has(.v101-home-scroll) .sec-head.v100-grid-head {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title" "link" "controls"!important;}
+  }
+  @media (prefers-reduced-motion:reduce) {html body[data-page="home"] .v101-home-scroll {scroll-behavior:auto;}}
+  /* Catalog: normal rows, no clipping, no inner scrollbar; on narrow desktops
+     wrap sooner rather than compress cards below their usable minimum. */
+  html body[data-page="products"] [data-plist].v100-grid {
+    --v101-catalog-gap:12px;
+    display:grid!important;box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+    overflow:visible!important;gap:var(--v101-catalog-gap)!important;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,max(150px,calc((100% - (var(--v96-columns,3) - 1)*var(--v101-catalog-gap))/var(--v96-columns,3)))),1fr))!important;
+    align-items:stretch!important;grid-auto-rows:auto!important;
+  }
+  /* One visible radius for all image masks, both normal and hover photos. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media {
+    --so-photo-radius:22px;--v100-photo-r:22px;
+    border-radius:22px!important;overflow:hidden!important;
+    clip-path:inset(0 round 22px)!important;-webkit-clip-path:inset(0 round 22px)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__photo-link {border-radius:22px!important;overflow:hidden!important;clip-path:inset(0 round 22px)!important;-webkit-clip-path:inset(0 round 22px)!important;}
+  /* One exact button geometry, independent of the selected desktop column count.
+     The green bar stops at the centre of the basket. No green tail behind it. */
+  html body:not([data-page="admin"]) .so-market-card {
+    --v101-action-height:44px;--v101-bag-size:60px;--v101-action-radius:10px;
+    --v101-cart-green:#307323;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__bottom {align-items:center!important;padding-top:8px!important;padding-bottom:9px!important;row-gap:9px!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__qty,
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add {height:var(--v101-action-height)!important;min-height:var(--v101-action-height)!important;border-radius:var(--v101-action-radius)!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add {
+    --so-bag-diameter:var(--v101-bag-size);position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box;isolation:isolate;overflow:visible!important;clip-path:none!important;background:transparent!important;box-shadow:none!important;
+    border:0!important;width:100%!important;min-width:0!important;
+    padding:0 calc(var(--v101-bag-size) - 3px) 0 5px!important;
+    font-size:clamp(9px,3.6cqw,16px)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add::before {
+    content:"";position:absolute;inset:0 calc(var(--v101-bag-size)/2) 0 0;background:var(--v101-cart-green);border-radius:var(--v101-action-radius);z-index:-1;pointer-events:none;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add::after {content:none!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled):hover::before {background:#195a21;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled {padding:0 5px!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled::before {right:0;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add-label {position:relative;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap!important;align-items:center!important;justify-content:center!important;gap:.25em!important;min-width:0!important;width:100%!important;padding:0!important;line-height:1.15!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__bag {
+    display:grid!important;place-items:center!important;position:absolute!important;z-index:1;box-sizing:border-box!important;
+    right:0!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+    width:var(--v101-bag-size)!important;height:var(--v101-bag-size)!important;min-height:0!important;min-width:0!important;
+    border:2px solid white!important;border-radius:50%!important;box-shadow:none!important;background:var(--v101-cart-green)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__bag .so-market-card__bag-icon {width:49%!important;height:49%!important;}
+  /* With two stacked action rows, reserve vertical clearance for the bag. */
+  html body:not([data-page="admin"]) .v100-grid:is([data-v96-cols="5"],[data-v96-cols="6"]) .so-market-card__bottom {row-gap:10px!important;}
+  @container (max-width:310px) {
+    html body:not([data-page="admin"]) .so-market-card .so-market-card__bottom {grid-template-columns:minmax(0,1fr)!important;row-gap:10px!important;}
+  }
+  @container (max-width:175px) {
+    html body:not([data-page="admin"]) .so-market-card .so-market-card__add-label {flex-wrap:wrap!important;white-space:normal!important;gap:0 .2em!important;}
+    html.lang-ta body:not([data-page="admin"]) .so-market-card .so-market-card__add-label::after {white-space:normal!important;overflow-wrap:anywhere;}
+  }
+}
+
+
+/* V102 — desktop polish for home rail header alignment, action typography and hover controls. */
+@media (min-width:701px) {
+  /* Featured + Best Selling desktop rail controls must sit at the same right edge. */
+  html body[data-page="home"] section:has(.v101-home-scroll) .sec-head.v100-grid-head,
+  html body[data-page="home"] .home-bestsellers .sec-head.v100-grid-head,
+  html body[data-page="home"] .bg-cream .sec-head.v100-grid-head {
+    display:grid!important;
+    width:100%!important;
+    max-width:100%!important;
+    align-items:end!important;
+    column-gap:16px!important;
+  }
+  html body[data-page="home"] section:has(.v101-home-scroll) .sec-head.v100-grid-head > .v100-grid-tools,
+  html body[data-page="home"] .home-bestsellers .sec-head.v100-grid-head > .v100-grid-tools,
+  html body[data-page="home"] .bg-cream .sec-head.v100-grid-head > .v100-grid-tools {
+    display:flex!important;
+    justify-content:flex-end!important;
+    justify-self:end!important;
+    align-self:start!important;
+    margin:0 0 0 auto!important;
+  }
+
+  /* Increase desktop action typography while keeping it responsive across 2–6 columns. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__qty :is(button,output) {
+    font-size:clamp(13px,4.35cqw,20px)!important;
+    font-weight:700!important;
+    line-height:1!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add {
+    font-size:clamp(11px,3.95cqw,18px)!important;
+    font-weight:700!important;
+    letter-spacing:.01em!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add-label,
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add-label > span {
+    font-size:inherit!important;
+    font-weight:inherit!important;
+  }
+  html.lang-ta body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled) .so-market-card__add-label::after,
+  html.lang-ta body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled .so-market-card__add-label::after {
+    font-size:clamp(10px,3.55cqw,16px)!important;
+    font-weight:700!important;
+  }
+
+  /* Hover should only recolour, not create any extra green tail past the round cart end. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled):hover {
+    background:transparent!important;
+    box-shadow:none!important;
+    filter:none!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled):hover::before {
+    background:#195a21!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled):hover .so-market-card__bag {
+    background:#195a21!important;
+  }
+
+  /* Normalise desktop quick-view affordances if they exist in the base theme. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media :is([class*="quick-view" i],[class*="quickview" i],[data-quick-view],button[aria-label*="Quick" i],a[aria-label*="Quick" i],button[title*="Quick" i],a[title*="Quick" i]) {
+    box-sizing:border-box!important;
+    border-radius:12px!important;
+    padding-inline:3px!important;
+    opacity:0!important;
+    pointer-events:none!important;
+    transform:translateY(4px)!important;
+    transition:opacity .18s ease,transform .18s ease,background-color .18s ease,color .18s ease!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card:hover .so-market-card__media :is([class*="quick-view" i],[class*="quickview" i],[data-quick-view],button[aria-label*="Quick" i],a[aria-label*="Quick" i],button[title*="Quick" i],a[title*="Quick" i]),
+  html body:not([data-page="admin"]) .so-market-card:focus-within .so-market-card__media :is([class*="quick-view" i],[class*="quickview" i],[data-quick-view],button[aria-label*="Quick" i],a[aria-label*="Quick" i],button[title*="Quick" i],a[title*="Quick" i]) {
+    opacity:1!important;
+    pointer-events:auto!important;
+    transform:none!important;
+  }
+}
+
+/* V103: desktop-only, common card sizing and exact home header right alignment. */
+@media (min-width:701px) {
+  html body[data-page="home"] :is(.home-bestsellers,.bg-cream):has(.v101-home-scroll) > .container > .sec-head.v100-grid-head {
+    display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-areas:"title controls" "link controls"!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    justify-content:stretch!important;justify-items:start!important;align-items:center!important;
+    position:relative!important;box-sizing:border-box!important;
+  }
+  html body[data-page="home"] :is(.home-bestsellers,.bg-cream):has(.v101-home-scroll) > .container > .sec-head.v100-grid-head > .v100-grid-tools {
+    grid-area:controls!important;justify-self:end!important;align-self:center!important;
+    display:flex!important;position:static!important;inset:auto!important;transform:none!important;
+    float:none!important;justify-content:flex-end!important;flex-wrap:nowrap!important;
+    width:max-content!important;max-width:100%!important;margin:0 0 0 auto!important;
+  }
+  @media (max-width:1050px) {
+    html body[data-page="home"] :is(.home-bestsellers,.bg-cream):has(.v101-home-scroll) > .container > .sec-head.v100-grid-head {
+      grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title" "link" "controls"!important;
+    }
+  }
+  /* The existing cards are inline-size containers. Scale the actions with their
+     actual widths, not the browser width or just the number of columns. */
+  html body:not([data-page="admin"]) .so-market-card {
+    --v101-action-height:clamp(34px,12cqw,60px);
+    --v101-bag-size:calc(var(--v101-action-height) + 14px);
+    --v101-action-radius:clamp(7px,3cqw,12px);
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__qty :is(button,output) {
+    font-size:clamp(18px,calc(4.35cqw + 5px),27px)!important;
+    line-height:1!important;font-weight:700!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__qty output {
+    font-size:clamp(19px,calc(4.35cqw + 10px),30px)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add {
+    font-size:clamp(21px,calc(3.95cqw + 10px),28px)!important;
+    padding:0 calc(var(--v101-bag-size) + 3px) 0 3px!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled {padding:0 3px!important;}
+  /* Text has its own width container: cap the larger font at the space left
+     before the round bag. This preserves a single English line without overflow. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add > .so-market-card__add-label {
+    container-type:inline-size;flex:1 1 0!important;min-width:0!important;
+    width:100%!important;gap:.25em!important;letter-spacing:0!important;
+    flex-wrap:nowrap!important;white-space:nowrap!important;
+    font-size:inherit!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add > .so-market-card__add-label > span {
+    font-size:min(1em,11.8cqw)!important;line-height:1.1!important;letter-spacing:0!important;
+    white-space:nowrap!important;
+  }
+  html.lang-ta body:not([data-page="admin"]) .so-market-card .so-market-card__add .so-market-card__add-label::after {
+    font-size:min(1em,10.5cqw)!important;white-space:nowrap!important;line-height:1.2!important;
+  }
+  /* Preserve the round cart end in both hover and normal states. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:not(:disabled):hover {background:transparent!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add::before {right:calc(var(--v101-bag-size)/2)!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__add:disabled::before {right:0!important;}
+  /* Same real Quick View element in featured, bestseller, catalog and all cards.
+     3px extra on each side, independent of selected grid. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media > .so-market-card__quick {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    position:absolute!important;right:5.5%!important;bottom:4.4%!important;left:auto!important;top:auto!important;
+    width:auto!important;height:auto!important;min-width:0!important;max-width:89%!important;
+    min-height:clamp(25px,8cqw,42px)!important;
+    padding:clamp(4px,1.2cqw,8px) calc(clamp(6px,1.7cqw,14px) + 3px)!important;
+    border-radius:999px!important;gap:clamp(3px,1.3cqw,6px)!important;
+    border:0!important;background:#307323!important;color:#fff!important;
+    font-size:clamp(10px,3.3cqw,16px)!important;line-height:1.1!important;
+    opacity:0!important;pointer-events:none!important;transform:translateY(4px)!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__quick > span {display:inline!important;white-space:nowrap!important;font-size:inherit!important;}
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__quick > svg {width:clamp(13px,4.5cqw,21px)!important;height:clamp(13px,4.5cqw,21px)!important;flex:none!important;}
+  html body:not([data-page="admin"]) .so-market-card:hover .so-market-card__media > .so-market-card__quick,
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media > .so-market-card__quick:focus-visible {
+    opacity:1!important;pointer-events:auto!important;transform:none!important;
+  }
+}
+
+
+/* V104 — desktop only: bestseller header and Quick View sizing. */
+@media (min-width:701px) {
+  /* Use explicit grid lines rather than named areas: keep the controls at
+     the same right edge as the product rail, even if another theme sets areas. */
+  html body[data-page="home"] section.home-bestsellers:has([data-rail="bestseller"]) > .container > .sec-head.v100-grid-head {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:none!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    margin-inline:0!important;box-sizing:border-box!important;
+    justify-content:stretch!important;justify-items:stretch!important;
+    align-items:center!important;text-align:left!important;
+  }
+  html body[data-page="home"] section.home-bestsellers:has([data-rail="bestseller"]) > .container > .sec-head.v100-grid-head > div:first-child {
+    grid-area:1 / 1 / 2 / 2!important;justify-self:start!important;
+  }
+  html body[data-page="home"] section.home-bestsellers:has([data-rail="bestseller"]) > .container > .sec-head.v100-grid-head > a.linkish {
+    grid-area:2 / 1 / 3 / 2!important;justify-self:start!important;
+  }
+  html body[data-page="home"] section.home-bestsellers:has([data-rail="bestseller"]) > .container > .sec-head.v100-grid-head > .v100-grid-tools {
+    grid-area:1 / 2 / 3 / 3!important;justify-self:end!important;align-self:center!important;
+    position:static!important;inset:auto!important;transform:none!important;
+    width:max-content!important;max-width:100%!important;margin:0 0 0 auto!important;
+    justify-content:flex-end!important;flex-wrap:wrap!important;
+  }
+  @media (max-width:1050px) {
+    html body[data-page="home"] section.home-bestsellers:has([data-rail="bestseller"]) > .container > .sec-head.v100-grid-head {
+      grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;
+    }
+    html body[data-page="home"] section.home-bestsellers:has([data-rail="bestseller"]) > .container > .sec-head.v100-grid-head > .v100-grid-tools {
+      grid-area:3 / 1 / 4 / 2!important;
+    }
+  }
+  /* V103's generic aria-label selector could override padding-inline.
+     Target the real button with higher specificity; add exactly 5px per side
+     to the previous effective 3px padding, and size text by actual card width. */
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media > button.so-market-card__quick.so-market-card__quick {
+    padding-inline:8px!important;
+    box-sizing:border-box!important;
+    width:max-content!important;max-width:calc(100% - 11%)!important;
+    font-size:clamp(10px,calc(5px + 2.5cqw),18px)!important;
+    aspect-ratio:auto!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media > button.so-market-card__quick.so-market-card__quick > span {
+    font-size:inherit!important;line-height:1.1!important;
+  }
+}
+
+
+/* V105: only the desktop homepage Best Selling grid control alignment. */
+@media (min-width:701px) {
+  html body[data-page="home"] section.home-bestsellers > .container > .sec-head#v105-bestseller-head {
+    position:relative!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    margin-inline:0!important;
+    padding-inline:0!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:none!important;
+    justify-items:start!important;
+    justify-content:stretch!important;
+    align-items:center!important;
+  }
+  html body[data-page="home"] #v105-bestseller-head > div:first-child {
+    grid-area:1 / 1 / 2 / 2!important;
+    justify-self:start!important;
+  }
+  html body[data-page="home"] #v105-bestseller-head > a.linkish {
+    grid-area:2 / 1 / 3 / 2!important;
+    justify-self:start!important;
+  }
+  html body[data-page="home"] #v105-bestseller-head > .v100-grid-tools {
+    display:flex!important;
+    position:absolute!important;
+    inset:auto!important;
+    right:0!important;
+    top:50%!important;
+    transform:translateY(-50%)!important;
+    grid-area:auto!important;
+    width:max-content!important;
+    max-width:100%!important;
+    margin:0!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    flex-wrap:nowrap!important;
+  }
+  /* Protect headings from overlapping the existing control set. */
+  html body[data-page="home"] section.home-bestsellers > .container > .sec-head#v105-bestseller-head:has(> .v100-grid-tools) {
+    padding-right:min(55%,455px)!important;
+    min-height:40px!important;
+  }
+  @media (max-width:1050px) {
+    html body[data-page="home"] section.home-bestsellers > .container > .sec-head#v105-bestseller-head:has(> .v100-grid-tools) {
+      padding-right:0!important;
+      grid-template-columns:minmax(0,1fr)!important;
+      grid-template-rows:auto auto auto!important;
+    }
+    html body[data-page="home"] #v105-bestseller-head > .v100-grid-tools {
+      position:static!important;
+      inset:auto!important;
+      transform:none!important;
+      grid-area:3 / 1 / 4 / 2!important;
+      justify-self:end!important;
+      flex-wrap:wrap!important;
+    }
+  }
+}
+
+/* V114: desktop storefront cards only. Preserve rounded overflow, but avoid
+   nested clip-path compositing on transformed, absolutely positioned photos. */
+@media (min-width:701px) {
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__media,
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__photo-link {
+    clip-path:none!important;
+    -webkit-clip-path:none!important;
+    overflow:hidden!important;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__photo-link > img[data-so-card-image]:not([hidden]) {
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    width:100%;height:100%;
+    object-fit:contain;
+  }
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__description,
+  html body:not([data-page="admin"]) .so-market-card .so-market-card__description :is(.v96-en,.v96-ta) {
+    font-weight:400!important;
+  }
+}

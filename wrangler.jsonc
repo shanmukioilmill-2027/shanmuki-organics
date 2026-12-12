@@ -3,6 +3,7 @@
   "name": "shop",
   "main": "./cloudflare-worker.js",
   "compatibility_date": "2026-11-21",
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
