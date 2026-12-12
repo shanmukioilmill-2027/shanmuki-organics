@@ -89,11 +89,20 @@ assert.match(admin, /demoAdminRequest\('admin-orders'\)/);
 assert.match(admin, /demoAdminRequest\('admin-customers'\)/);
 assert.doesNotMatch(admin, /\.from\('orders'\)|\.from\('user_profiles'\)/);
 assert.doesNotMatch(admin, /RLS_FIX_SQL|Copy Fix SQL|One-time Supabase permission fix/);
-assert.match(admin, /id="syncSupabaseBtn" disabled/);
-assert.match(admin, /id="syncCatsBtn" disabled/);
+// The catalog now uses approved-admin endpoints, not the old local-only editor.
+// Refresh must remain read-only; mutations must go through the authenticated backend.
+assert.ok(/id="syncSupabaseBtn">↻ Refresh/.test(admin), 'Product refresh button exists');
+assert.ok(/id="refreshCatsBtn">↻ Refresh/.test(admin), 'Category refresh button exists');
+assert.ok(/\$\('#syncSupabaseBtn'\)\.addEventListener\('click', renderProducts\)/.test(admin), 'Product refresh calls the read renderer');
+assert.ok(/\$\('#refreshCatsBtn'\)\.addEventListener\('click', renderCategories\)/.test(admin), 'Category refresh calls the read renderer');
+assert.ok(/function syncCatalogToSupabase\(\) \{ renderProducts\(\); \}/.test(admin), 'Legacy bulk sync only refreshes the catalog');
 assert.doesNotMatch(admin, /\.from\('products'\)|\.from\('categories'\)/);
-assert.match(admin, /Product saved locally only/);
-assert.match(admin, /Catalog editor changes are local to this browser only/);
+for (const action of ['admin-products', 'admin-categories', 'admin-product-upsert', 'admin-product-delete', 'admin-category-upsert', 'admin-category-delete']) {
+  assert.ok(admin.includes(`demoAdminRequest('${action}'`), `${action} uses approved-admin endpoint`);
+}
+assert.ok(/Product changes are disabled until the approved-admin backend is available/.test(admin), 'Product editor fails closed');
+assert.ok(/Changes are disabled until the approved-admin backend is available/.test(admin), 'Category editor fails closed');
+assert.ok(/Authorization: 'Bearer ' \+ token/.test(admin), 'Admin requests send the session token');
 assert.match(edge, /auth\.getUser\(token\.slice\(7\)\)/);
 assert.match(edge, /client\.from\('ownpay_payment_admins'\)/);
 assert.ok(edge.indexOf("client.from('ownpay_payment_admins')") < edge.indexOf("client.from('demo_payment_attempts')"), 'Admin permission must be checked before reading the demo ledger');
@@ -105,12 +114,14 @@ assert.match(admin, /escHtml\(customer\.name/);
 let handler;
 let approved = true;
 const writes = [];
+const tableAccess = [];
 const attempts = [];
 const mockClient = {
   auth: { getUser: async token => token === 'test-token'
     ? { data: { user: { id: 'mock-admin' } }, error: null }
     : { data: { user: null }, error: new Error('Invalid token') } },
   from(table) {
+    tableAccess.push(table);
     const query = {
       select() { return this; },
       eq() { return this; },
@@ -143,9 +154,23 @@ assert.equal((await handler(new Request('https://example.supabase.co/functions/v
 approved = false;
 assert.equal((await edgeRequest('create', validDemo)).status, 403);
 assert.equal((await edgeRequest('admin-payments')).status, 403);
+// Exercise the actual authorization gate for each current catalog route.
+for (const action of ['admin-products', 'admin-categories', 'admin-product-upsert', 'admin-product-delete', 'admin-product-reorder', 'admin-product-move', 'admin-category-upsert', 'admin-category-delete', 'admin-category-reorder', 'admin-category-move']) {
+  tableAccess.length = 0;
+  assert.equal((await edgeRequest(action)).status, 403, `${action} rejects unapproved users`);
+  assert.deepEqual(tableAccess, ['ownpay_payment_admins'], `${action} must check approval before touching catalog tables`);
+}
 assert.equal(writes.length, 0);
 approved = true;
 assert.equal((await edgeRequest('admin-check')).status, 200);
+for (const [action, table, field] of [['admin-products', 'products', 'products'], ['admin-categories', 'categories', 'categories']]) {
+  tableAccess.length = 0;
+  const response = await edgeRequest(action);
+  assert.equal(response.status, 200, `${action} approved read succeeds`);
+  assert.ok(Array.isArray((await response.json())[field]));
+  assert.deepEqual(tableAccess, ['ownpay_payment_admins', table]);
+}
+assert.equal(writes.length, 0, 'Catalog refresh must not write');
 assert.equal((await edgeRequest('create', { ...validDemo, address: { ...validDemo.address, email: 'real@personal.test' } })).status, 400);
 assert.equal((await edgeRequest('create', { ...validDemo, items: [{ ...validDemo.items[0], qty: 0 }] })).status, 400);
 assert.equal((await edgeRequest('create', { ...validDemo, items: [validDemo.items[0], validDemo.items[0]] })).status, 400);
