@@ -869,6 +869,7 @@ body[data-page="product"] .pdp-gallery__counter {
   cursor: pointer;
 }
 .so-market-card__wish svg { width: 100%; height: 100%; }
+.so-market-card__wish.is-on svg { fill: currentColor; }
 .so-market-card__quick {
   position: absolute;
   right: 5.5%; bottom: 4.4%;
