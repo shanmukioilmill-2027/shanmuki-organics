@@ -24,6 +24,7 @@ const hearts = ['groundnut-oil', 'sesame-oil'].map(slug => ({
 }));
 const badge = { textContent: '', setAttribute(name, value) { this[name] = value; } };
 const document = {
+  head: { appendChild() {} },
   readyState: 'complete',
   documentElement: { classList: { toggle() { } } },
   querySelector: () => null,
@@ -34,11 +35,13 @@ const document = {
   },
   getElementById: () => null,
   createElement: () => ({ classList: { add() { } }, appendChild() { }, remove() { } }),
-  body: { appendChild() { } },
+  body: { appendChild() { }, getAttribute: name => name === 'data-page' ? 'products' : null, dataset: { page: 'products' } },
   addEventListener: () => { },
   dispatchEvent: () => { }
 };
 const window = {
+  // Simulate a desktop browser in the Node.js VM.
+  matchMedia: media => ({ media, matches: /min-width/.test(media), addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
   SITE: { byslug: slug => ['groundnut-oil', 'sesame-oil'].includes(slug) ? { slug, name: slug } : null },
   Supabase: {
     isAuthenticated: async () => !!currentUser,
