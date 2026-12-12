@@ -47,7 +47,7 @@
   .masthead__in #wishlistBtn .util__ic>svg,.masthead__in #cartBtn .util__ic>svg {visibility:hidden;}
   .masthead__in #wishlistBtn .util__ic {background:url('../../assets/img/desktop-v84/heart.svg') center/contain no-repeat;}
   .masthead__in #cartBtn .util__ic {background:url('../../assets/img/desktop-v84/cart.svg') center/contain no-repeat;}
-  body[data-page="home"] {--so-v84-center:clamp(650px,59vw,1135px);background:linear-gradient(to right,#f0f1f1 0, #f0f1f1 calc((100% - var(--so-v84-center))/2),#fff calc((100% - var(--so-v84-center))/2),#fff calc((100% + var(--so-v84-center))/2),#f0f1f1 calc((100% + var(--so-v84-center))/2))!important;}
+  body[data-page="home"] {--so-v84-center:min(100%,calc(clamp(650px,59vw,1135px) + 100px));background:linear-gradient(to right,#f0f1f1 0, #f0f1f1 calc((100% - var(--so-v84-center))/2),#fff calc((100% - var(--so-v84-center))/2),#fff calc((100% + var(--so-v84-center))/2),#f0f1f1 calc((100% + var(--so-v84-center))/2))!important;}
   body[data-page="home"] .hero.hero--slider {width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none;background:transparent!important;}
   body[data-page="home"] .hero__track {height:calc(37.71vw + 108px);}
   body[data-page="home"] .hero__slide {background:transparent!important;}
