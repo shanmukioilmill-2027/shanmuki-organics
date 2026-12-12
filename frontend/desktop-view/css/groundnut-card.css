@@ -1,0 +1,1614 @@
+/* Shanmuga Organics — EXACT USER-APPROVED PRODUCT CARD
+   Based on GROUNDNUT_CARD_CORRECTED_REFERENCE(1).html.
+   This stylesheet is loaded by style.css and never changes admin, auth or payment CSS.
+   Card aspect-ratio, notch geometry, placement, type size and colors come from the supplied HTML.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+.pgrid .so-exact-card, .so-exact-card {
+  --so-green: #176b37;
+  --so-mint: #f4ffe9;
+  --so-red: #d21c16;
+  --so-white: #fff;
+  box-sizing: border-box;
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  aspect-ratio: 1163 / 1708;
+  overflow: hidden;
+  background: var(--so-white);
+  border: 0;
+  border-radius: 8.6%;
+  box-shadow: 0 .7cqw 2.2cqw rgba(0,0,0,.05);
+  font-family: 'Poppins','Noto Sans Tamil',sans-serif;
+  color: #000;
+  text-align: left;
+}
+.so-exact-card *, .so-exact-card *::before, .so-exact-card *::after { box-sizing: border-box; }
+.so-exact-card__frame {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 63.23%;
+  overflow: visible;
+}
+.so-exact-card__frame path {
+  fill: var(--so-mint);
+  stroke: var(--so-green);
+  stroke-width: 4;
+}
+.so-exact-card__photo-link {
+  position: absolute;
+  z-index: 1;
+  top: 5.25%;
+  left: 48.7%;
+  transform: translateX(-50%);
+  width: var(--so-image-width,24.94%);
+  height: 48.9%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.so-exact-card__photo-link img[data-so-card-image] {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  background: transparent;
+  mix-blend-mode: normal;
+  -webkit-user-drag: none;
+  transition: transform .28s cubic-bezier(.2,.75,.25,1);
+}
+.so-exact-card__photo-link img[hidden] { display: none !important; }
+.so-exact-card__fallback {
+  display: none;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  color: #176b37;
+  text-align: center;
+  font: 500 2.65cqw/1.4 'Poppins',sans-serif;
+}
+.so-exact-card__fallback svg { width: 15cqw; height: 18cqw; }
+.so-exact-card__photo-link.is-broken .so-exact-card__fallback { display: flex; }
+.so-exact-card__discount {
+  position: absolute;
+  z-index: 2;
+  left: 7.4%; top: 7.67%;
+  min-width: 15.95%; min-height: 4.10%;
+  display: flex; align-items:center; justify-content:center;
+  padding: .4cqw 1.15cqw;
+  border-radius: 1.50cqw;
+  background: var(--so-red); color: var(--so-white);
+  font: 700 2.90cqw/1 'Poppins',sans-serif;
+  white-space: nowrap;
+}
+.so-exact-card__discount--out { background: #697d70; }
+.so-exact-card__wish {
+  position:absolute; z-index:2;
+  top: 6.82%; right:8.30%;
+  display:grid; place-items:center;
+  width:9.5cqw; height:9.5cqw;
+  padding: 0;
+  border: .28cqw solid #d9d9d9;
+  border-radius:50%;
+  background: transparent;
+  color: #ff111c;
+  cursor:pointer;
+  transition:transform .2s ease,background .2s ease;
+}
+.so-exact-card__wish svg { width:75%;height:75%;fill:transparent;stroke:currentColor;stroke-width:2.7;transition:fill .2s ease; }
+.so-exact-card__wish:hover { transform:scale(1.05);background:rgba(255,255,255,.4); }
+.so-exact-card__wish.is-on svg { fill: currentColor; }
+.so-exact-card__wish:focus-visible,.so-exact-card__add:focus-visible,.so-exact-card__photo-link:focus-visible,
+.so-exact-card__name:focus-visible { outline:3px solid #ffb900;outline-offset:3px; }
+/* V33: readable approved-review badge, 3px in from the frame's green left edge. */
+.so-exact-card__rating {
+  position:absolute; z-index:3;
+  left:calc(3.1% + 3px); top:calc(52.7% - 14px);
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:clamp(4px,1.15cqw,6px);
+  min-width:0;min-height:0;
+  padding:7px 10px;
+  border-radius:999px;
+  background:#fff;color:#205b3a;
+  box-shadow:.9cqw 1.0cqw 1.1cqw rgba(22,77,32,.28);
+  font:750 clamp(16px,4.7cqw,21px)/1.1 'Poppins',sans-serif;
+  white-space:nowrap;
+}
+.so-exact-card__rating svg { width:clamp(16px,4.7cqw,20px);height:clamp(16px,4.7cqw,20px);flex:none;fill:#ffb900; }
+.so-exact-card__review-count { font:650 clamp(12px,3.55cqw,15px)/1.1 'Poppins',sans-serif; color:#4b735a; margin-left:2px; }
+.so-exact-card__category {
+  position:absolute;z-index:2;
+  top:57.63%;right:4.25%;
+  max-width:65%;margin:0;
+  color:var(--so-green);
+  font:700 2.75cqw/1.25 'Poppins','Noto Sans Tamil',sans-serif;
+  text-align:right;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.so-exact-card__ta { display:none; }
+html.lang-ta .so-exact-card__ta { display:inline; }
+html.lang-ta .so-exact-card__en { display:none; }
+.so-exact-card__title {
+  position:absolute;top:62.85%;left:5.35%;
+  width:64%;margin:0;
+  font:700 8.15cqw/1.25 'Poppins','Noto Sans Tamil',sans-serif;
+  letter-spacing:-.043em;
+  white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.so-exact-card__title--mid { font-size:7.2cqw; }
+.so-exact-card__title--long { font-size:6.3cqw; }
+.so-exact-card__name, .so-exact-card__name:visited { display:block; color:#000;text-decoration:none;overflow:hidden;text-overflow:ellipsis; }
+.so-exact-card__name.so-exact-card__ta { display:none; }
+.so-exact-card__name:hover { color: var(--so-green); }
+html.lang-ta .so-exact-card__name.so-exact-card__ta { display:block;font-family:'Noto Sans Tamil',sans-serif;letter-spacing:-.025em;font-size:.8em;line-height:1.55; }
+.so-exact-card__price {
+  position:absolute;top:62.82%;right:4.05%;margin:0;
+  font:700 8.15cqw/1.25 'Poppins',sans-serif;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  color:#000;
+}
+.so-exact-card__volume {
+  position:absolute;top:69.75%;left:5.35%;margin:0;
+  color:var(--so-green);
+  font:700 4.4cqw/1.25 'Poppins',sans-serif;
+  white-space:nowrap;
+}
+.so-exact-card__mrp {
+  position:absolute;top:69.65%;right:4.25%;margin:0;
+  color:#707070;
+  font:500 5.45cqw/1.25 'Poppins',sans-serif;
+  text-decoration-line:line-through;
+  text-decoration-thickness:.25cqw;
+  text-decoration-color:#999;
+  white-space:nowrap;
+}
+.so-exact-card__description {
+  position:absolute;top:75.25%;left:5.35%;right:4.1%;margin:0;
+  max-height:9.5%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  line-clamp:2;
+  overflow:hidden;
+  color:var(--so-green);
+  font:600 2.65cqw/1.85 'Poppins','Noto Sans Tamil',sans-serif;
+  overflow-wrap:break-word;
+}
+.so-exact-card__add {
+  position:absolute;inset:84.10% auto auto 7.58%;z-index:2;
+  display:flex;justify-content:center;align-items:center;
+  gap:3.55cqw;width:85.6%;height:10.2%;
+  padding:0 3cqw;border:0;
+  border-radius:3.35cqw;
+  background:var(--so-green);
+  color:var(--so-white);
+  font:600 8.2cqw/1 'Poppins',sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .2s ease,box-shadow .2s ease;
+}
+.so-exact-card__add:hover { background:#12592d;box-shadow:0 1cqw 2cqw rgba(22,107,55,.22); }
+.so-exact-card__add:disabled { background:#9ab79e; cursor:default; }
+.so-exact-card__add:active { transform:scale(.995); }
+.so-exact-card__arrow { display:inline-flex;align-items:center;justify-content:center;width:5cqw;height:5cqw;flex:none; }
+.so-exact-card__arrow svg { display:block;width:100%;height:100%;fill:currentColor;stroke:none;transform:translate3d(0,0,0);transition:transform .30s cubic-bezier(.22,.8,.25,1); }
+@media (hover:hover) and (pointer:fine) {
+  .so-exact-card__add:hover .so-exact-card__arrow svg { transform:translate3d(16%,-16%,0); }
+  .so-exact-card__photo-link:hover img[data-so-card-image] { transform: scale(1.02); }
+}
+.so-exact-card__add:focus-visible .so-exact-card__arrow svg { transform:translate3d(16%,-16%,0); }
+@media(max-width:700px) {
+  .pgrid.pgrid--3,.pgrid.pgrid--4 {grid-template-columns:minmax(0,1fr);gap:18px;}
+  .pgrid .so-exact-card {width:100%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .so-exact-card__wish,.so-exact-card__add,.so-exact-card__arrow svg,.so-exact-card__photo-link img {transition-duration:.01ms!important;}
+}
+
+/* ======================================================================
+   V19 — Owner-reference compact mobile cards. Do not stretch cards:
+   the original 1163:1708 design proportions are preserved at all widths.
+   Quick View is accessible by touch or hover with existing data-quick hook.
+   ====================================================================== */
+.so-exact-card__quick {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 6;
+  right: 7.3%;
+  bottom: 47%;
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid rgba(255,255,255,.58);
+  border-radius: 999px;
+  background: #176b37;
+  color: #fff;
+  padding: 6px 11px;
+  font: 600 clamp(11px, 2.5cqw, 14px)/1.1 'Poppins',sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 1;
+  transform: none;
+  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.so-exact-card__quick svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  flex: none;
+}
+.so-exact-card__quick:hover {
+  background: #0f552a;
+  box-shadow: 0 6px 14px rgba(0,0,0,.12);
+  transform: translateY(-2px);
+}
+.so-exact-card__quick:focus-visible { outline: 2px solid #f6b600; outline-offset: 2px; }
+@media (max-width: 700px) {
+  html body .pgrid.pgrid--3,
+  html body .pgrid.pgrid--4,
+  html body .home-bestsellers .pgrid[data-rail="bestseller"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    align-items: stretch;
+  }
+  html body .pgrid > .so-exact-card {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1163 / 1708 !important;
+    margin: 0;
+    border-radius: 9%;
+    box-shadow: 0 3px 13px rgba(21,64,28,.05);
+  }
+  html body .so-exact-card__frame {
+    width: 100%;
+    height: 63.23%;
+  }
+  html body .so-exact-card__frame path { stroke-width: 8; }
+  html body .so-exact-card__photo-link {
+    left: 50%;
+    top: 5.5%;
+    height: 49%;
+    width: 52% !important;
+  }
+  html body .so-exact-card__photo-link img[data-so-card-image] {
+    width: 100%; height: 100%; object-fit: contain; max-height: none;
+  }
+  html body .so-exact-card__discount {
+    left: 7.4%; top: 8%;
+    min-width: 0; min-height: 0;
+    padding: 4px 6px;
+    border-radius: 5px;
+    font-size: clamp(8px,2.4vw,11px);
+  }
+  html body .so-exact-card__wish {
+    width: 29px; height: 29px;
+    top: 6.6%; right: 7.4%;
+    border-width: 1px;
+    background: rgba(255,255,255,.7);
+  }
+  html body .so-exact-card__rating {
+    top: calc(52.5% - 9cqw - 6px); left: calc(3.1% + 3px);
+    gap: 3px;
+    min-width: 0; min-height: 0;
+    padding: 5px 7px;
+    font-size: clamp(12px,3.15vw,15px);
+    box-shadow: 1px 3px 7px rgba(22,77,32,.2);
+  }
+  html body .so-exact-card__rating svg { width: 13px; height: 13px; }
+  html body .so-exact-card__review-count { font-size: clamp(10px,2.75vw,12px); margin-left: 1px; }
+  html body .so-exact-card__quick {
+    display: inline-flex !important;
+    right: 6.2%; bottom: 45%;
+    gap: 3px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    min-height: 23px;
+    font-size: clamp(8px,2.2vw,10px);
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none;
+  }
+  html body .so-exact-card__quick svg { width: 11px; height: 11px; }
+  html body .so-exact-card__category {
+    top: 58.6%; right: 5%;
+    max-width: 75%;
+    font-size: clamp(6.5px,1.75vw,9px);
+    line-height: 1.1;
+  }
+  html body .so-exact-card__title {
+    top: 64.3%; left: 5.35%;
+    width: 64%;
+    font-size: clamp(12px,3.4vw,16px);
+    letter-spacing: -.04em;
+    line-height: 1.16;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body .so-exact-card__title--mid { font-size: clamp(10px,3.05vw,14px); }
+  html body .so-exact-card__title--long { font-size: clamp(9px,2.8vw,13px); }
+  html body .so-exact-card__title .so-exact-card__name { white-space: nowrap; }
+  html.lang-ta body .so-exact-card__title .so-exact-card__ta {
+    font-size: .87em;
+    line-height: 1.23;
+    letter-spacing: 0;
+  }
+  html body .so-exact-card__price {
+    top: 64.2%; right: 5.35%;
+    font-size: clamp(12px,3.5vw,16px);
+    line-height: 1.16;
+  }
+  html body .so-exact-card__volume {
+    top: 70.5%; left: 5.35%;
+    font-size: clamp(10px,2.7vw,13px);
+    line-height: 1.22;
+  }
+  html body .so-exact-card__mrp {
+    top: 70.5%; right: 5.2%;
+    font-size: clamp(10px,2.65vw,12px);
+    line-height: 1.22;
+  }
+  html body .so-exact-card__description {
+    top: 76.5%; left: 5.35%; right: 5.35%;
+    max-height: 8%;
+    font-size: clamp(8px,2.17vw,10px);
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  html body .so-exact-card__add {
+    top: auto;
+    bottom: 3%;
+    left: 6.5%;
+    width: 87%;
+    height: 10%;
+    min-height: 0;
+    padding: 0 4px;
+    border-radius: 8px;
+    gap: 5px;
+    font-size: clamp(10px,2.9vw,13px);
+    line-height: 1.15;
+  }
+  html body .so-exact-card__arrow { width: 12px; height: 12px; }
+}
+@media (max-width: 359px) {
+  html body .pgrid.pgrid--3, html body .pgrid.pgrid--4 { gap: 9px !important; }
+  html body .so-exact-card__title { font-size: 11px; }
+  html body .so-exact-card__title--mid { font-size: 10px; }
+  html body .so-exact-card__title--long { font-size: 9px; }
+  html body .so-exact-card__price { font-size: 12px; }
+  html body .so-exact-card__quick { font-size: 8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .so-exact-card__quick { transition: none!important; }
+}
+
+
+/* =======================================================================
+   V20 — User requested TWO changes only.
+   (1) Lift star-rating pill above the frame/notch line.
+   (2) Mobile: compact eye-only Quick View control.
+       Desktop: eye + label only on hover / keyboard focus.
+   Product data, actions, other layout and styling remain untouched.
+   ======================================================================= */
+
+/* Raise the rating visibly above the green frame rather than sit on its edge. */
+.so-exact-card__rating {
+  top: 50.4%;
+}
+
+/* Desktop: show Quick View only when hovering the card,
+   or when keyboard focus enters the card. */
+@media (min-width: 701px) {
+  .so-exact-card .so-exact-card__quick {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(7px);
+    transition: opacity .2s ease, transform .2s ease,
+                background .2s ease, box-shadow .2s ease;
+  }
+  .so-exact-card:hover .so-exact-card__quick,
+  .so-exact-card:focus-within .so-exact-card__quick {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile/touch: Quick View eye is always visible, text hidden.
+   Keep data-quick and accessible aria-label in existing JS unchanged. */
+@media (max-width: 700px) {
+  html body .so-exact-card__rating {
+    top: 49.3%;
+    left: 7.5%;
+  }
+
+  html body .so-exact-card .so-exact-card__quick {
+    display: grid !important;
+    place-items: center;
+    right: 7.2%;
+    bottom: 46.3%;
+    left: auto;
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    min-height: 29px;
+    padding: 0;
+    gap: 0;
+    border: 1px solid #d8e9d9;
+    background: #fff;
+    color: #176b37;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(22,77,32,.12);
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+  html body .so-exact-card .so-exact-card__quick > span {
+    display: none !important;
+  }
+  html body .so-exact-card .so-exact-card__quick svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+}
+
+
+/* =======================================================================
+   V23 — Lighter product card text / Quick View gallery / white BG blending
+   Changes only product-card typography, card product-photo blending, and
+   Quick View image gallery; does not alter Cart, Admin or Supabase settings.
+   ======================================================================= */
+
+/* Preserve reference geometry/font sizes; reduce ONLY the thickness. */
+html body .so-exact-card .so-exact-card__title,
+html body .so-exact-card .so-exact-card__title--mid,
+html body .so-exact-card .so-exact-card__title--long,
+html body .so-exact-card .so-exact-card__price,
+html body .so-exact-card .so-exact-card__add {
+  font-weight: 500;
+}
+
+/* Correction 04 — blend opaque white product-photo backgrounds into mint.
+   The photo link itself has z-index:1, so it forms a stacking context. Blending
+   its child IMG (as V23 did) cannot reach the green SVG behind that context.
+   Blend the complete link layer with the SVG underneath instead. This works
+   with existing opaque JPG/PNG photos without modifying their saved bytes.
+   True-alpha artwork still displays normally except for multiply compositing.
+   Applies equally to desktop and mobile because the rule is not breakpointed. */
+html body .so-exact-card .so-exact-card__photo-link {
+  background: transparent;
+  isolation: auto;
+  mix-blend-mode: multiply;
+}
+html body .so-exact-card .so-exact-card__photo-link img[data-so-card-image] {
+  background: transparent;
+  mix-blend-mode: normal;
+}
+
+/* Photos for the selected pack size in Quick View. */
+.modal .so-qv-gallery { min-width: 0; }
+.modal .so-qv-gallery__main { overflow: hidden; }
+.modal .so-qv-gallery__main img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.modal .so-qv-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+}
+.modal .so-qv-thumbs button {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 76px;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  scroll-snap-align: start;
+}
+.modal .so-qv-thumbs button img { width: 100%; height: 100%; object-fit: contain; }
+.modal .so-qv-empty {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #456c50;
+  text-align: center;
+  padding: 20px;
+  font: 500 14px/1.6 'Poppins','Noto Sans Tamil', sans-serif;
+}
+.modal .so-qv-empty svg { width: 28px; height: 28px; }
+@media (max-width: 700px) {
+  .modal .so-qv-empty { min-height: 160px; }
+  .modal .so-qv-thumbs button { flex-basis: 58px; width: 58px; height: 62px; }
+}
+
+/* =======================================================================
+   Correction 02 — Mobile-only semi-bold (600) product titles and prices.
+   Keep desktop weights, font sizes, card geometry and actions unchanged.
+   ======================================================================= */
+@media (max-width: 700px) {
+  html body .so-exact-card .so-exact-card__title,
+  html body .so-exact-card .so-exact-card__title--mid,
+  html body .so-exact-card .so-exact-card__title--long,
+  html body .so-exact-card .so-exact-card__price {
+    font-weight: 600;
+  }
+}
+
+/* Product image alignment v22: one shared responsive transform across cards,
+   Quick View and product detail; original pixels/ratio stay unchanged. */
+html body img.so-product-photo {
+  --so-photo-active-scale: var(--so-photo-scale-desktop, 1);
+  --so-photo-active-x: var(--so-photo-x-desktop, 0%);
+  --so-photo-active-y: var(--so-photo-y-desktop, 0%);
+  transform: translate(var(--so-photo-active-x), var(--so-photo-active-y)) scale(var(--so-photo-active-scale));
+  transform-origin: center center;
+}
+/* Preserve saved zoom while hovering over a card; never overwrite the
+   merchant's transform with the generic 1.02 hover animation. */
+html body .so-exact-card .so-exact-card__photo-link:hover img.so-product-photo {
+  transform: translate(var(--so-photo-active-x), var(--so-photo-active-y)) scale(var(--so-photo-active-scale));
+}
+@media (max-width: 600px) {
+  html body img.so-product-photo {
+    --so-photo-active-scale: var(--so-photo-scale-mobile, var(--so-photo-scale-desktop, 1));
+    --so-photo-active-x: var(--so-photo-x-mobile, var(--so-photo-x-desktop, 0%));
+    --so-photo-active-y: var(--so-photo-y-mobile, var(--so-photo-y-desktop, 0%));
+  }
+}
+
+/* Product details only: next/previous photo controls and mouse-follow zoom.
+   The selected pack's existing responsive image transform remains the base. */
+body[data-page="product"] .pdp-gallery__main {
+  position: relative;
+  isolation: isolate;
+  background: #fff;
+}
+body[data-page="product"] .pdp-gallery__main > img.so-product-photo {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 140ms ease-out;
+  transform-origin: center center;
+}
+@media (hover: hover) and (pointer: fine) {
+  body[data-page="product"] .pdp-gallery__main > img.so-product-photo {
+    cursor: zoom-in;
+  }
+  html body[data-page="product"] .pdp-gallery__main.is-zoomed > img.so-product-photo {
+    transform: translate(var(--so-photo-active-x), var(--so-photo-active-y))
+      scale(var(--so-photo-active-scale)) scale(1.7);
+    transform-origin: var(--gallery-zoom-origin-x, 50%) var(--gallery-zoom-origin-y, 50%);
+    cursor: zoom-in;
+  }
+}
+body[data-page="product"] .pdp-gallery__arrow {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.85);
+  background: rgba(20, 77, 43, .85);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,.2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+body[data-page="product"] .pdp-gallery__arrow:hover {
+  background: #155d30;
+}
+body[data-page="product"] .pdp-gallery__arrow:focus-visible {
+  outline: 3px solid #e4a62d;
+  outline-offset: 3px;
+}
+body[data-page="product"] .pdp-gallery__arrow svg {
+  width: 22px;
+  height: 22px;
+}
+body[data-page="product"] .pdp-gallery__arrow--prev { left: 14px; }
+body[data-page="product"] .pdp-gallery__arrow--next { right: 14px; }
+body[data-page="product"] .pdp-gallery__counter {
+  position: absolute;
+  z-index: 2;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  color: #215239;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+@media (max-width: 540px) {
+  body[data-page="product"] .pdp-gallery__arrow { width: 34px; height: 34px; }
+  body[data-page="product"] .pdp-gallery__arrow--prev { left: 8px; }
+  body[data-page="product"] .pdp-gallery__arrow--next { right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="product"] .pdp-gallery__main > img.so-product-photo { transition: none; }
+}
+
+/* V30 — card second-photo preview, only when hovering the product IMAGE.
+   The next photo uses the same per-variant Desktop/Mobile admin alignment. */
+.so-exact-card__photo-link { position: absolute; }
+.so-exact-card__photo-link > img[data-so-card-image],
+.so-exact-card__photo-link > img[data-so-card-hover-image] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.so-exact-card__photo-link > img[data-so-card-hover-image] {
+  opacity: 0;
+  z-index: 1;
+  transition: opacity .24s ease-in-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .so-exact-card__photo-link:hover > img[data-so-card-hover-image].is-ready,
+  .so-exact-card__photo-link:focus-visible > img[data-so-card-hover-image].is-ready {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-exact-card__photo-link > img[data-so-card-hover-image] { transition: none; }
+}
+
+/* =======================================================================
+   V34 — Customer-approved replacement product card.
+   Replaces the old die-cut/card geometry on every storefront catalog rail.
+   This is entirely scoped: no changes to PDP, Quick View, or Admin layouts.
+   ======================================================================= */
+.pgrid .so-market-card,
+.so-market-card {
+  --market-green: #2e762e;
+  --market-deep: #1e6028;
+  container-type: inline-size;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  /* Percentage padding follows the card width, not the viewport/grid. */
+  padding: .85% .85% 4.9%;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d0d0ce;
+  border-radius: 6% / 3.6%;
+  color: #101010;
+  box-shadow: none;
+  font-family: 'Poppins', 'Poppins', 'Noto Sans Tamil', sans-serif;
+  text-align: left;
+}
+.so-market-card *, .so-market-card *::before, .so-market-card *::after { box-sizing: border-box; }
+.so-market-card__media {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1 / 1.015;
+  isolation: isolate;
+  /* One clipping mask controls all four corners, including hover photos. */
+  --so-photo-radius: clamp(14px, 4.7cqw, 34px);
+  border-radius: var(--so-photo-radius);
+  clip-path: inset(0 round var(--so-photo-radius));
+  -webkit-clip-path: inset(0 round var(--so-photo-radius));
+  background: #fff;
+}
+.so-market-card__photo-link {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--so-photo-radius);
+  z-index: 0;
+  text-decoration: none;
+}
+.so-market-card__photo-link > img[data-so-card-image],
+.so-market-card__photo-link > img[data-so-card-hover-image] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  /* Do not round each transformed layer separately: the media mask clips it. */
+  border-radius: 0;
+  transform: translate(var(--so-photo-x-desktop, 0%), var(--so-photo-y-desktop, 0%)) scale(var(--so-photo-scale-desktop, 1));
+}
+.so-market-card__photo-link > img[data-so-card-image] { z-index: 0; }
+.so-market-card__photo-link > img[data-so-card-hover-image] {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity .27s ease-in-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .so-market-card__photo-link:hover > img[data-so-card-hover-image].is-ready,
+  .so-market-card__photo-link:focus-visible > img[data-so-card-hover-image].is-ready { opacity: 1; }
+}
+.so-market-card__photo-link > img[hidden] { display: none !important; }
+.so-market-card__fallback {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 clamp(10px, 3cqw, 22px);
+  color: var(--market-green);
+  font-size: clamp(10px, 2.4cqw, 15px);
+  text-align: center;
+}
+.so-market-card__fallback-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(148px, 58%);
+  min-width: 86px;
+  aspect-ratio: 39.16 / 22.527;
+  padding: clamp(10px, 2.2cqw, 16px);
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.92), rgba(235,244,230,.86) 58%, rgba(228,238,223,.5) 100%);
+  box-shadow: 0 14px 30px rgba(48, 115, 35, .08);
+  animation: soMarketLeafPulse 1.55s ease-in-out infinite;
+}
+.so-market-card__fallback-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.so-market-card__leaf-base,
+.so-market-card__leaf-trace {
+  fill: none;
+  stroke: #307323;
+  stroke-width: .42;
+  stroke-miterlimit: 10;
+}
+.so-market-card__leaf-base { opacity: .18; }
+.so-market-card__leaf-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: soMarketLeafTrace 2s ease-in-out infinite;
+}
+.so-market-card__leaf-trace--two { animation-delay: .12s; }
+.so-market-card__fallback-text {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.so-market-card__photo-link.is-broken .so-market-card__fallback { display: flex; }
+@keyframes soMarketLeafPulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 14px 30px rgba(48, 115, 35, .08); }
+  50% { transform: translateY(-1px); box-shadow: 0 18px 34px rgba(48, 115, 35, .12); }
+}
+@keyframes soMarketLeafTrace {
+  0% { stroke-dashoffset: 1; opacity: .78; }
+  55%, 78% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-market-card__fallback-logo,
+  .so-market-card__leaf-trace { animation: none; }
+  .so-market-card__leaf-trace { stroke-dashoffset: 0; opacity: 1; }
+}
+.so-market-card__discount {
+  position: absolute;
+  z-index: 2;
+  top: 5.4%; left: 5.3%;
+  padding: 1.15cqw 1.9cqw;
+  background: #d51b14;
+  border-radius: clamp(6px, 1.55cqw, 12px);
+  color: #fff;
+  font: 600 clamp(10px, 3.15cqw, 23px)/1.2 'Poppins', 'Poppins', sans-serif;
+  white-space: nowrap;
+}
+.so-market-card__discount--out { background: #667a69; }
+.so-market-card__wish {
+  position: absolute;
+  top: 4.1%; right: 4.4%;
+  z-index: 2;
+  width: clamp(30px, 8.9cqw, 63px);
+  height: clamp(30px, 8.9cqw, 63px);
+  padding: clamp(6px, 1.4cqw, 10px);
+  border: 1px solid #ededed;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: #fff;
+  color: #ef1018;
+  cursor: pointer;
+}
+.so-market-card__wish svg { width: 100%; height: 100%; }
+.so-market-card__quick {
+  position: absolute;
+  right: 5.5%; bottom: 4.4%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: clamp(27px, 6cqw, 43px);
+  padding: .85cqw 1.7cqw;
+  border: 0;
+  border-radius: 999px;
+  background: var(--market-green);
+  color: #fff;
+  font: 700 clamp(10px, 2.35cqw, 17px)/1.1 'Poppins', sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(5px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.so-market-card__quick svg { width: clamp(13px, 3cqw, 21px); height: clamp(13px, 3cqw, 21px); }
+@media (hover:hover) and (pointer:fine) {
+  .so-market-card:hover .so-market-card__quick,
+  .so-market-card:focus-within .so-market-card__quick { opacity: 1; pointer-events: auto; transform: none; }
+}
+.so-market-card__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: clamp(6px, 1.6cqw, 12px);
+  padding: clamp(13px, 4cqw, 29px) clamp(9px, 3.2cqw, 23px) 0;
+}
+.so-market-card__title {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  font: 600 clamp(18px, 6.75cqw, 48px)/1.14 'Poppins', 'Noto Sans Tamil', sans-serif;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.so-market-card__name { color: #090909; text-decoration: none; }
+.so-market-card__name:hover { color: var(--market-deep); }
+.so-market-card__unit { color: var(--market-green); letter-spacing: -.02em; font-weight: 600; white-space: normal; }
+html.lang-ta .so-market-card__en, html.lang-en .so-market-card__ta { display:none; }
+.so-market-card__description {
+  margin: 0;
+  min-height: 3.45em;
+  overflow: hidden;
+  color: #186b30;
+  font: 650 clamp(10px, 2.65cqw, 19px)/1.76 'Poppins', 'Noto Sans Tamil', sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.so-market-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.85cqw, 14px);
+  margin-top: auto;
+  padding-top: clamp(14px, 3.6cqw, 25px);
+}
+.so-market-card__prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: clamp(5px, 1.8cqw, 12px); }
+.so-market-card__mrp {
+  color: #707070;
+  font: 500 clamp(21px, 8.55cqw, 60px)/1.05 'Poppins', sans-serif;
+  text-decoration-color: #e52223;
+  text-decoration-thickness: clamp(1.5px,.5cqw,3px);
+  white-space: nowrap;
+}
+.so-market-card__price {
+  color: var(--market-green);
+  font: 600 clamp(25px, 9.3cqw, 65px)/1 'Poppins', 'Poppins', sans-serif;
+  white-space: nowrap;
+  letter-spacing: -.04em;
+}
+.so-market-card__currency { font-weight: 400; letter-spacing: 0; font-family: 'Poppins', sans-serif; }
+
+.so-market-card__review { display:flex; align-items: center; gap: clamp(6px, 1.5cqw, 10px); min-width:0; }
+.so-market-card__stars { color: #d2d2d2; font: 700 clamp(13px, 4.65cqw, 33px)/1 'Poppins', sans-serif; letter-spacing: .08em; white-space: nowrap; position: relative; }
+.so-market-card__stars-fill { position: absolute; overflow: hidden; inset: 0 auto 0 0; color: #ffb900; white-space: nowrap; }
+.so-market-card__review-text { color: var(--market-green); font: 600 clamp(11px, 3.95cqw, 28px)/1.1 'Poppins',sans-serif; white-space: nowrap; }
+.so-market-card__bottom { display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.65fr); gap: clamp(5px, 1.6cqw, 10px); align-items: stretch; margin-top: clamp(12px, 4.9cqw, 35px); }
+.so-market-card__qty { display: grid; grid-template-columns: 1fr 1fr 1fr; min-width:0; min-height: clamp(35px, 12cqw, 84px); border-radius: clamp(6px, 1.7cqw, 11px); overflow: hidden; background: var(--market-green); color: #fff; }
+.so-market-card__qty button, .so-market-card__qty output { display:grid; place-items:center; min-width:0; margin:0; padding:0; color:inherit; border:0; background: transparent; font: 600 clamp(16px, 5.85cqw, 41px)/1 'Poppins',sans-serif; }
+.so-market-card__qty button { cursor:pointer; }
+.so-market-card__qty button + output, .so-market-card__qty output + button { border-left: 1px solid rgba(255,255,255,.45); }
+.so-market-card__qty button:hover { background: rgba(255,255,255,.14); }
+.so-market-card__add {
+  display:flex; align-items:center; justify-content:space-between; gap:3px;
+  width:100%; min-width:0;
+  padding: 0 0 0 clamp(7px, 1.9cqw, 12px);
+  overflow:hidden;
+  border:0;
+  border-radius: clamp(6px,1.7cqw,11px);
+  color:#fff;
+  background:var(--market-green);
+  font: 600 clamp(10px, 5.05cqw, 36px)/1.1 'Poppins','Poppins',sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.so-market-card__add > span:first-child { flex:1; text-align:center; }
+.so-market-card__bag { display:grid;place-items:center; flex:0 0 clamp(26px, 10.6cqw, 74px); height:100%; min-height: clamp(37px, 11.3cqw, 70px); border-left:1px solid rgba(255,255,255,.55); }
+.so-market-card__bag svg { width:55%; height:55%; }
+.so-market-card__add:hover { background: #195a21; }
+.so-market-card__add:disabled { opacity:.6; cursor:default; }
+.so-market-card__wish:focus-visible, .so-market-card__quick:focus-visible, .so-market-card__photo-link:focus-visible, .so-market-card__add:focus-visible, .so-market-card__qty button:focus-visible { outline: 3px solid #e9ab2c; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .pgrid .so-market-card, .so-market-card { padding-bottom:4.3%; }
+  .so-market-card__content { padding: 3.5cqw 2.5cqw 0; gap: 2cqw; }
+  .so-market-card__title { font-size: clamp(12px, 6.75cqw, 27px); }
+  .so-market-card__description { font-size: clamp(9px, 3.25cqw, 13px); line-height:1.55; }
+  .so-market-card__mrp { font-size: clamp(13px, 8.4cqw, 31px); }
+  .so-market-card__price { font-size: clamp(16px, 9.3cqw, 37px); }
+  .so-market-card__stars { font-size: clamp(10px, 4.65cqw, 19px); }
+  .so-market-card__review-text { font-size: clamp(8px, 3.95cqw, 16px); }
+  .so-market-card__quick { opacity:1;pointer-events:auto;transform:none; }
+  .so-market-card__quick > span { display:none; }
+  .so-market-card__bottom { grid-template-columns: minmax(0, .91fr) minmax(0, 1.65fr); margin-top:3.5cqw; }
+  .so-market-card__qty { min-height: max(34px, 11.5cqw); }
+  .so-market-card__qty button, .so-market-card__qty output { font-size: clamp(12px, 6.6cqw, 21px); }
+  .so-market-card__add { font-size: clamp(8px, 4.8cqw, 18px); }
+  .so-market-card__bag { flex-basis: clamp(22px, 10.4cqw, 38px); min-height:34px; }
+}
+@media (max-width: 430px) {
+  .so-market-card__content { padding-left:1.5cqw; padding-right:1.5cqw; }
+  .so-market-card__prices { column-gap:1.3cqw; }
+  .so-market-card__review { gap:1cqw; }
+  .so-market-card__title { line-height:1.2; }
+}
+@media (max-width: 1180px) and (hover: hover) and (pointer:fine) {
+  .so-market-card__quick { opacity:1; pointer-events:auto; transform:none; }
+}
+@media (max-width: 540px) {
+  .so-market-card__photo-link > img.so-product-photo {
+    transform: translate(var(--so-photo-x-mobile, var(--so-photo-x-desktop, 0%)),var(--so-photo-y-mobile,var(--so-photo-y-desktop,0%))) scale(var(--so-photo-scale-mobile,var(--so-photo-scale-desktop,1)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-market-card__photo-link > img[data-so-card-hover-image], .so-market-card__quick { transition:none; }
+}
+
+/* V37 — original user-provided Shop Icon SVGs; arrow shown on hover/focus. */
+.so-market-card__bag { position:relative; }
+.so-market-card__bag .so-market-card__bag-icon {
+  display:block; position:absolute; inset:50% auto auto 50%;
+  width:55%; height:55%; object-fit:contain;
+  transform:translate(-50%,-50%);
+  filter:invert(1); transition:opacity .18s ease;
+  pointer-events:none;
+}
+.so-market-card__bag .so-market-card__bag-icon--hover { opacity:0; }
+.so-market-card__bag:hover .so-market-card__bag-icon--base,
+.so-market-card__add:focus-visible .so-market-card__bag-icon--base { opacity:0; }
+.so-market-card__bag:hover .so-market-card__bag-icon--hover,
+.so-market-card__add:focus-visible .so-market-card__bag-icon--hover { opacity:1; }
+@media (prefers-reduced-motion:reduce) {
+  .so-market-card__bag .so-market-card__bag-icon { transition:none; }
+}
+/* V39: the owner's legacy font's visible rupee is at the grave key (`).
+   The underscore used in V38 is blank. Match the exact price size, color,
+   baseline and line-height without an extra placeholder or blank glyph. */
+.so-market-card__currency-local { display:none; }
+html.shanmuki-rupee-ready .so-market-card__currency { display:none; }
+html.shanmuki-rupee-ready .so-market-card__currency-local {
+  display:inline-block;
+  font-family:'Shanmuki Rupee Local', sans-serif;
+  font-size:1.13em; line-height:.9;
+  font-style:normal; font-weight:400; letter-spacing:0;
+  color:inherit;
+  vertical-align:-.035em;
+}
+
+
+/* =======================================================================
+   V40 — mobile cleanup + reference bottom-action design.
+   - Match top media spacing to left/right spacing more closely.
+   - Keep all four media corners consistently rounded on mobile/desktop.
+   - Hide catalog description on mobile only.
+   - Pull review/qty/add-to-cart upward by reducing extra whitespace.
+   - Apply reference-style quantity + add-to-cart row on desktop/mobile.
+   - Red strike-through crosses the entire MRP, including the rupee symbol.
+   - Slightly reduce custom rupee glyph height to match the numeral height.
+   ======================================================================= */
+.pgrid .so-market-card,
+.so-market-card {
+  padding: 1.05% 1.05% 4.35%;
+}
+.so-market-card__media {
+  --so-photo-radius: clamp(16px, 4.85cqw, 36px);
+}
+.so-market-card__content {
+  gap: clamp(5px, 1.35cqw, 10px);
+}
+.so-market-card__meta {
+  gap: clamp(5px, 1.2cqw, 10px);
+  padding-top: clamp(8px, 2.2cqw, 16px);
+}
+.so-market-card__prices {
+  column-gap: clamp(6px, 1.3cqw, 10px);
+}
+.so-market-card__mrp {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  text-decoration: none;
+}
+.so-market-card__mrp::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56%;
+  height: clamp(1px, .24cqw, 2px);
+  background: #e52223;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.so-market-card__price,
+.so-market-card__mrp {
+  white-space: nowrap;
+}
+.so-market-card__review {
+  gap: clamp(5px, 1.25cqw, 8px);
+}
+.so-market-card__stars {
+  letter-spacing: .11em;
+}
+.so-market-card__review-text {
+  font-weight: 500;
+}
+.so-market-card__bottom {
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.78fr);
+  gap: clamp(7px, 1.6cqw, 12px);
+  margin-top: clamp(8px, 2.8cqw, 18px);
+}
+.so-market-card__qty {
+  min-height: clamp(38px, 11.2cqw, 76px);
+  border-radius: clamp(8px, 1.9cqw, 14px);
+}
+.so-market-card__qty button,
+.so-market-card__qty output {
+  font-weight: 500;
+}
+.so-market-card__add {
+  position: relative;
+  min-height: clamp(38px, 11.2cqw, 76px);
+  padding: 0 clamp(34px, 11.5cqw, 78px) 0 clamp(10px, 2.2cqw, 16px);
+  border-radius: clamp(8px, 1.9cqw, 14px);
+  justify-content: center;
+  font-weight: 500;
+}
+.so-market-card__add > span:first-child {
+  flex: 0 1 auto;
+  width: 100%;
+  padding-right: clamp(4px, 1cqw, 8px);
+  text-align: center;
+}
+.so-market-card__bag {
+  position: absolute;
+  right: clamp(-10px, -.8cqw, -4px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 11.8cqw, 82px);
+  height: clamp(34px, 11.8cqw, 82px);
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--market-green);
+  box-shadow: 0 0 0 clamp(2px, .45cqw, 5px) #fff;
+}
+.so-market-card__bag .so-market-card__bag-icon {
+  width: 49%;
+  height: 49%;
+}
+.so-market-card__add:hover .so-market-card__bag-icon--base,
+.so-market-card__bag:hover .so-market-card__bag-icon--base,
+.so-market-card__add:focus-visible .so-market-card__bag-icon--base { opacity: 0; }
+.so-market-card__add:hover .so-market-card__bag-icon--hover,
+.so-market-card__bag:hover .so-market-card__bag-icon--hover,
+.so-market-card__add:focus-visible .so-market-card__bag-icon--hover { opacity: 1; }
+html.shanmuki-rupee-ready .so-market-card__currency-local {
+  font-size: .96em;
+  line-height: .82;
+  vertical-align: -.02em;
+}
+
+@media (max-width: 700px) {
+  .pgrid .so-market-card,
+  .so-market-card {
+    padding: 1.18% 1.18% 4.25%;
+  }
+  .so-market-card__media {
+    --so-photo-radius: clamp(14px, 5.1cqw, 28px);
+  }
+  .so-market-card__content {
+    gap: 1.25cqw;
+    padding: 2.7cqw 2.15cqw 0;
+  }
+  .so-market-card__description {
+    display: none;
+    min-height: 0;
+  }
+  .so-market-card__meta {
+    padding-top: 0;
+    gap: 1.2cqw;
+  }
+  .so-market-card__mrp {
+    font-size: clamp(13px, 7.15cqw, 28px);
+  }
+  .so-market-card__price {
+    font-size: clamp(16px, 8.25cqw, 34px);
+  }
+  .so-market-card__review {
+    margin-top: .2cqw;
+    gap: 1.15cqw;
+  }
+  .so-market-card__stars {
+    font-size: clamp(10px, 4.1cqw, 18px);
+    letter-spacing: .13em;
+  }
+  .so-market-card__review-text {
+    font-size: clamp(9px, 3.55cqw, 15px);
+  }
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.88fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .so-market-card__qty {
+    min-height: max(34px, 10.4cqw);
+    border-radius: 9px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-size: clamp(12px, 6.05cqw, 20px);
+    font-weight: 500;
+  }
+  .so-market-card__add {
+    min-height: max(34px, 10.4cqw);
+    padding-left: 8px;
+    padding-right: clamp(28px, 10.6cqw, 42px);
+    border-radius: 9px;
+    font-size: clamp(9px, 4.35cqw, 17px);
+    font-weight: 500;
+  }
+  .so-market-card__bag {
+    width: clamp(28px, 10.6cqw, 40px);
+    height: clamp(28px, 10.6cqw, 40px);
+    right: clamp(-6px, -.7cqw, -3px);
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .so-market-card__quick {
+    bottom: 4.8%;
+  }
+}
+
+@media (max-width: 430px) {
+  .so-market-card__content {
+    padding-left: 1.9cqw;
+    padding-right: 1.9cqw;
+  }
+}
+
+
+/* =======================================================================
+   V41 — Final user screenshot corrections (Dec 1, 2026)
+   Cart bag is intentionally larger and sits just outside the rectangular
+   add button. The parent button must NOT clip it, while the card still has
+   enough inset to keep the entire circle visible. Preserve the two owner-
+   supplied SVGs and their hover/focus swap, and existing add/qty handlers.
+   ======================================================================= */
+.so-market-card__add {
+  --so-bag-diameter: clamp(44px, 13.6cqw, 96px);
+  overflow: visible;
+  isolation: isolate;
+  padding-left: clamp(4px, .8cqw, 8px);
+  padding-right: calc(var(--so-bag-diameter) - 4px);
+  font-size: clamp(10px, 5.4cqw, 39px);
+}
+.so-market-card__add > span:first-child {
+  padding: 0;
+  min-width: 0;
+  text-align: center;
+}
+.so-market-card__bag {
+  z-index: 1;
+  width: var(--so-bag-diameter);
+  height: var(--so-bag-diameter);
+  right: clamp(-8px, -1cqw, -4px);
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 clamp(2px, .4cqw, 4px) #fff;
+}
+.so-market-card__bag .so-market-card__bag-icon {
+  width: 48%;
+  height: 48%;
+}
+.so-market-card__add-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28em;
+  width: 100%;
+}
+.so-market-card__add-label > span {
+  display: inline-block;
+}
+
+/* Both outer and image masks have matched, symmetric corner radii.
+   The photo is never stretched/cropped to achieve corner rounding. */
+.so-market-card__media,
+.so-market-card__photo-link {
+  border-radius: var(--so-photo-radius);
+}
+.so-market-card__media {
+  clip-path: inset(0 round var(--so-photo-radius));
+  -webkit-clip-path: inset(0 round var(--so-photo-radius));
+}
+
+@media (max-width:700px) {
+  .so-market-card__media {
+    --so-photo-radius: clamp(19px, 7.0cqw, 30px);
+  }
+  .so-market-card__bottom {
+    /* Widen the quantity selector, and compact the text section. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.82fr);
+    gap: clamp(5px, 1.6cqw, 7px);
+  }
+  .so-market-card__qty {
+    border-radius: 6px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-weight: 500;
+  }
+  .so-market-card__add {
+    --so-bag-diameter: clamp(33px, 13.4cqw, 48px);
+    padding-left: 2px;
+    padding-right: calc(var(--so-bag-diameter) - 9px);
+    font-size: clamp(8px, 4.55cqw, 17px);
+    font-weight: 500;
+  }
+  .so-market-card__bag {
+    right: -5px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+}
+
+
+/* V42 — Slightly larger cart circle/icon, balanced mobile gutters.
+   Scope only the catalog product card; leave photo hover, wishlist,
+   quantity and add-to-cart JavaScript and data untouched. */
+.so-market-card__add {
+  --so-bag-diameter: clamp(50px, 15.0cqw, 108px);
+  padding-right: calc(var(--so-bag-diameter) - 4px);
+}
+.so-market-card__bag .so-market-card__bag-icon {
+  width: 55%;
+  height: 55%;
+}
+@media (max-width: 700px) {
+  /* Move title, prices, ratings and the entire action row 5px inwards.
+     This gives matching left/right whitespace at the minus and cart ends. */
+  .so-market-card__content {
+    padding-left: calc(1.9cqw + 5px);
+    padding-right: calc(1.9cqw + 5px);
+  }
+  .so-market-card__add {
+    --so-bag-diameter: clamp(38px, 14.7cqw, 54px);
+    padding-right: calc(var(--so-bag-diameter) - 8px);
+  }
+  .so-market-card__bag {
+    right: -4px;
+  }
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.72fr);
+    gap: clamp(4px, 1.2cqw, 6px);
+  }
+}
+
+/* On two-column phone grids, preserve the full ADD TO CART label next to the
+   enlarged round icon without overlapping either the icon or quantity. */
+@container (max-width: 190px) {
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.9fr);
+    gap: 4px;
+  }
+  .so-market-card__add {
+    font-size: 6.8px;
+    padding-left: 1px;
+    padding-right: calc(var(--so-bag-diameter) - 2px);
+  }
+}
+@container (max-width: 145px) {
+  .so-market-card__add {
+    --so-bag-diameter: 35px;
+    font-size: 6px;
+    padding-right: 32px;
+  }
+}
+
+
+/* V45: mobile only — user requested slightly more visible top photo rounding (5px + 3px = 8px), with the same bottom shape. */
+@media (max-width: 700px) {
+  .so-market-card__media,
+  .so-market-card__photo-link {
+    border-radius: 8px 8px var(--so-photo-radius) var(--so-photo-radius);
+  }
+  .so-market-card__media {
+    clip-path: inset(0 round 8px 8px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 8px 8px var(--so-photo-radius) var(--so-photo-radius));
+  }
+}
+
+
+/* V48 — Android/mobile refinement:
+   - quantity control a bit wider
+   - add-to-cart text splits into two lines on mobile and gets smaller
+   - red strike line becomes 2px
+*/
+@media (max-width: 700px) {
+  .so-market-card__mrp::after {
+    height: 2px;
+  }
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1.52fr);
+    gap: 5px;
+  }
+  .so-market-card__qty {
+    min-height: max(34px, 10.4cqw);
+    border-radius: 6px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-size: clamp(11px, 5.15cqw, 18px);
+    line-height: 1;
+    font-weight: 500;
+  }
+  .so-market-card__add {
+    --so-bag-diameter: clamp(38px, 14.4cqw, 54px);
+    padding-left: 1px;
+    padding-right: calc(var(--so-bag-diameter) - 7px);
+    font-size: clamp(7px, 3.55cqw, 12px);
+    line-height: 1;
+  }
+  .so-market-card__add > span:first-child {
+    width: 100%;
+  }
+  .so-market-card__add-label {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: .92;
+    letter-spacing: .01em;
+  }
+  .so-market-card__bag {
+    right: -4px;
+  }
+}
+
+@container (max-width: 190px) {
+  .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.48fr);
+    gap: 4px;
+  }
+  .so-market-card__qty button,
+  .so-market-card__qty output {
+    font-size: 10px;
+  }
+  .so-market-card__add {
+    font-size: 6.2px;
+    --so-bag-diameter: 36px;
+    padding-right: 30px;
+  }
+}
+
+
+/* V50 — mobile products refinement
+   - keep one-column image top corners smaller (5px)
+   - show ADD TO CART on one line in one-column grid only
+   - keep two-column mobile ADD TO CART as stacked text
+   - slightly enlarge one-column add-to-cart spacing
+*/
+@media (max-width: 700px) {
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__media,
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__photo-link {
+    border-radius: 15px 15px var(--so-photo-radius) var(--so-photo-radius);
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__media {
+    clip-path: inset(0 round 15px 15px var(--so-photo-radius) var(--so-photo-radius));
+    -webkit-clip-path: inset(0 round 15px 15px var(--so-photo-radius) var(--so-photo-radius));
+  }
+
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__bottom {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+    gap: 10px;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__qty {
+    min-height: max(39px, 11.2cqw);
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__qty button,
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__qty output {
+    font-size: clamp(14px, 5.4cqw, 20px);
+    font-weight: 600;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add {
+    --so-bag-diameter: clamp(44px, 15.5cqw, 58px);
+    min-height: max(39px, 11.2cqw);
+    padding-left: 10px;
+    padding-right: calc(var(--so-bag-diameter) - 4px);
+    font-size: clamp(12px, 4.2cqw, 18px);
+    line-height: 1;
+    letter-spacing: .005em;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label > span {
+    display: inline;
+  }
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__bag {
+    right: -3px;
+  }
+
+  body[data-page="products"] [data-plist]:not(.so-grid--one) .so-market-card__add {
+    font-size: clamp(7.6px, 3.85cqw, 12.5px);
+  }
+  body[data-page="products"] [data-plist]:not(.so-grid--one) .so-market-card__add-label {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: .92;
+  }
+}
+
+/* V57 - Card micro-adjustments only; data, hover-gallery and add-to-cart handlers unchanged. */
+@media (max-width:700px) {
+  /* Two-column quick view is a true green circle; single column retains its labelled pill. */
+  [data-plist]:not(.so-grid--one) .so-market-card__quick,
+  body[data-page="home"] .so-market-card__quick {
+    width:clamp(28px,10.5cqw,38px) !important;
+    height:clamp(28px,10.5cqw,38px) !important;
+    min-height:0 !important;
+    aspect-ratio:1/1; padding:0 !important; border-radius:50% !important;
+    background:#307323 !important;
+  }
+  [data-plist]:not(.so-grid--one) .so-market-card__quick > span,
+  body[data-page="home"] .so-market-card__quick > span { display:none !important; }
+  .so-market-card__add-label { gap:3px !important; line-height:1.14 !important; }
+  [data-plist]:not(.so-grid--one) .so-market-card__add,
+  body[data-page="home"] .so-market-card__add { font-size:clamp(10px,calc(3.55cqw + 3px),15px) !important; }
+}
+@container (max-width:190px) {
+  .so-market-card__add { font-size:9.2px !important; }
+}
+
+@media(max-width:700px) {
+  body[data-page="products"] [data-plist].so-grid--one .so-market-card__add-label { gap:8px !important; }
+}
+
+/* V120 — force selected White background on the actual image layer too.
+   This guarantees hover/alternate photos show a full white canvas instead of
+   revealing the previous photo around transparent PNG edges. */
+@media (min-width:601px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:white;"] { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+}
+@media (max-width:600px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible) > img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+}
+
+/* V119 — saved photo background only; no layout changes. */
+@media (min-width:601px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-desktop:white;"]:not([data-so-card-hover-image])) { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:white;"] { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-desktop:transparent;"]:not([data-so-card-hover-image])) { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+}
+@media (max-width:600px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-mobile:white;"]:not([data-so-card-hover-image])) { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button):has(> img[style*="--so-photo-bg-mobile:transparent;"]:not([data-so-card-hover-image])) { background:transparent !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+}
+
+@media (min-width:601px) and (hover:hover) and (pointer:fine) {
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:white;"]) { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:white;"]) > img[data-so-card-image] { opacity:0; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:transparent;"]) { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-desktop:transparent;"]) > img[data-so-card-image] { opacity:0; }
+}
+
+@media (max-width:600px) and (hover:hover) and (pointer:fine) {
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"]) { background:#fff !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:white;"]) > img[data-so-card-image] { opacity:0; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"]) { background:transparent !important; }
+  html body .so-market-card__photo-link:is(:hover,:focus-visible):has(> img[data-so-card-hover-image].is-ready[style*="--so-photo-bg-mobile:transparent;"]) > img[data-so-card-image] { opacity:0; }
+}
+
+
+/* V120 final override — keep White/Transparent on the image layer after all older rules. */
+@media (min-width:601px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-desktop:transparent;"] { background:transparent !important; }
+}
+@media (max-width:600px) {
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:white;"] { background:#fff !important; }
+  html body :is(.so-market-card__photo-link,.so-exact-card__photo-link,.gallery__main,.pdp-gallery__main,.gallery__thumbs button,.so-qv-gallery__thumbs button) > img[style*="--so-photo-bg-mobile:transparent;"] { background:transparent !important; }
+}
+
+/* V123: preview only on mobile, never leak the first photo behind the second. */
+@media (max-width:700px) {
+  html body .so-market-card__photo-link {touch-action:manipulation;}
+  html body .so-market-card__photo-link:not(.so-v123-preview) > img[data-so-card-hover-image] {opacity:0!important;}
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])) > img[data-so-card-image] {opacity:0!important;}
+  html body .so-market-card__photo-link.so-v123-preview > img[data-so-card-hover-image].is-ready:not([hidden]) {opacity:1!important;}
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])) {background:#fff!important;}
+}
+@media (max-width:600px) {
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])[style*="--so-photo-bg-mobile:transparent;"]) {background:transparent!important;}
+}
+@media (min-width:601px) and (max-width:700px) {
+  html body .so-market-card__photo-link.so-v123-preview:has(> img[data-so-card-hover-image].is-ready:not([hidden])[style*="--so-photo-bg-desktop:transparent;"]) {background:transparent!important;}
+}

@@ -2,6 +2,7 @@
 import { cpSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildDeviceViews } from './device-views.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -9,6 +10,7 @@ const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(join(root, 'frontend'), dist, { recursive: true });
+buildDeviceViews(join(root, 'frontend'), dist);
 cpSync(join(root, 'plugins'), join(dist, 'plugins'), { recursive: true });
 // The CMS editor offers a Copy SQL button; do not include other backend SQL.
 copyFileSync(join(root, 'backend', 'schemas', 'supabase-content-schema.sql'),
