@@ -1,7 +1,7 @@
   function createMobileSidebarV111(header, onClose, onSearch) {
     var media = window.matchMedia('(max-width:700px)');
     var style = document.getElementById('so-v111-sidebar-css');
-    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=129-sidebar-sticky'; document.head.appendChild(style); }
+    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=129-sidebar-sticky-profile-130'; document.head.appendChild(style); }
     var root=document.createElement('div'); root.className='so-v111-sidebar'; root.hidden=true;
     function icon(name,cls){ return '<img class="so-v111-icon '+(cls||'')+'" src="assets/img/sidebar-v111/'+name+'.svg" alt="">'; }
     function chevron(){return '<span class="so-v111-chevron" aria-hidden="true"></span>';}
@@ -16,7 +16,7 @@
         '<a class="so-v111-banner so-v111-organic" href="about.html"><img class="so-v111-organic-art" src="assets/img/sidebar-v111/organic-reference.png" alt="Shanmuki Organic — Best">'+chevron()+'</a>'+
         '<button class="so-v111-section-head" type="button" data-v111-cat-toggle aria-expanded="true"><span>Product Categories</span><span data-v111-count>0 Categories</span></button><div class="so-v111-cat-list" data-v111-cat-list></div></div>'+
       '<div class="so-v111-content so-v111-menu" id="so-v111-menu" role="tabpanel">'+
-        '<a class="so-v111-account" href="signin.html" data-v111-account><span class="so-v111-account-icon">'+icon('login')+'</span><span class="so-v111-account-text"><strong>My Account</strong><small data-v111-account-sub>Login / Register</small></span>'+chevron()+'</a>'+
+        '<a class="so-v111-account" href="signin.html" data-v111-account><span class="so-v111-account-icon">'+icon('login','so-v111-account-generic')+'<img class="so-v111-account-photo" data-v111-account-avatar alt="" hidden></span><span class="so-v111-account-text"><strong data-v111-account-name>My Account</strong><small data-v111-account-sub>Login / Register</small></span>'+chevron()+'</a>'+
         '<div class="so-v111-group"><p>Shopping &amp; Orders</p><button type="button" class="so-v111-menu-row" data-v111-search><span class="so-v111-menu-icon">'+icon('search')+'</span><span>Search</span>'+chevron()+'</button>'+link('track','Track Order','track-order.html')+'</div>'+
         '<div class="so-v111-group"><p>Help &amp; Information</p>'+link('about','About Us','about.html')+link('contact','Contact Us','contact.html')+'</div></div>'+
       '<footer class="so-v111-footer"><div><span>Language</span><div class="so-v111-language"><button type="button" data-v111-lang="en">English</button><button type="button" data-v111-lang="ta">தமிழ்</button></div></div><p>Traditional · Natural · Organic</p></footer></div></aside>';
@@ -60,7 +60,7 @@
     root.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){var t=e.target.closest('[data-v111-tab]');if(t){e.preventDefault();var next=t.dataset.v111Tab==='menu'?'categories':'menu';tab(next);root.querySelector('[data-v111-tab="'+next+'"]').focus();}}});
     find.addEventListener('input',function(){list.hidden=false;catToggle.setAttribute('aria-expanded','true');render();});
     if(typeof SITE.loadCatalog==='function')SITE.loadCatalog().then(render).catch(function(){});
-    return {root:root,panel:panel,media:media,open:function(){find.value='';expanded.clear();list.hidden=false;catToggle.setAttribute('aria-expanded','true');render();var auth=document.querySelector('[data-mobile-auth-link]'),a=root.querySelector('[data-v111-account]');if(auth){a.href=auth.href;a.querySelector('[data-v111-account-sub]').textContent=auth.getAttribute('aria-label')==='My account'?'Open Profile':'Login / Register';}langPills();tab('menu');root.hidden=false;panel.focus({preventScroll:true});},close:function(){root.hidden=true;}};
+    return {root:root,panel:panel,media:media,open:function(){find.value='';expanded.clear();list.hidden=false;catToggle.setAttribute('aria-expanded','true');render();langPills();tab('menu');root.hidden=false;panel.focus({preventScroll:true});},close:function(){root.hidden=true;}};
   }
 
   function wireMobileMenu() {
