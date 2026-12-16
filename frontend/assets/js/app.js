@@ -1640,148 +1640,69 @@
 
   /* ----------------------------------------------------------- bootstrap --- */
 
-  /* V112: mobile-only sidebar aligned to the approved SVG reference layout. */
+  /* V111: mobile-only sidebar, portalled outside the header stacking context. */
   function createMobileSidebarV111(header, onClose, onSearch) {
     var media = window.matchMedia('(max-width:700px)');
     var style = document.getElementById('so-v111-sidebar-css');
-    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=112'; document.head.appendChild(style); }
+    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=128-sidebar-svg'; document.head.appendChild(style); }
     var root=document.createElement('div'); root.className='so-v111-sidebar'; root.hidden=true;
-    function icon(name, extra) { return '<img class="so-v111-icon'+(extra?' '+extra:'')+'" src="assets/img/sidebar-v111/'+name+'.svg" alt="">'; }
-    function rowLink(name,label,href,extraClass,extraAttrs){ return '<a class="so-v111-menu-row'+(extraClass?' '+extraClass:'')+'" href="'+href+'" '+(extraAttrs||'')+'><span class="so-v111-menu-row__icon">'+icon(name)+'</span><span class="so-v111-menu-row__text">'+label+'</span><span class="so-v111-chevron" aria-hidden="true">›</span></a>'; }
-    root.innerHTML=''+
-      '<div class="so-v111-shade" data-v111-close></div>'+
-      '<aside class="so-v111-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" tabindex="-1">'+
-        '<div class="so-v111-brand"><a href="index.html"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a><button type="button" class="so-v111-close" data-v111-close aria-label="Close menu">'+icon('close')+'</button></div>'+
-        '<div class="so-v111-tabs" role="tablist">'+
-          '<button type="button" role="tab" data-v111-tab="categories" aria-controls="so-v111-categories">'+icon('categories','so-v111-tabs__icon')+'<span>All Categories</span></button>'+
-          '<button type="button" role="tab" data-v111-tab="menu" aria-controls="so-v111-menu"><span class="so-v111-tabs__menu-glyph" aria-hidden="true"></span><span>Menu</span></button>'+
-        '</div>'+
-        '<div class="so-v111-content" id="so-v111-categories" role="tabpanel" hidden>'+
-          '<label class="so-v111-search" aria-label="Find a category"><span class="so-v111-search__icon">'+icon('search')+'</span><input type="search" placeholder="Find a Category....." data-v111-category-search autocomplete="off"></label>'+
-          '<a class="so-v111-banner so-v111-banner--best" href="products.html?tag=bestseller">'+icon('best','so-v111-banner__leading')+'<span class="so-v111-banner__text">Best Selling</span>'+icon('hot','so-v111-banner__hot')+'<span class="so-v111-chevron" aria-hidden="true">›</span></a>'+
-          '<a class="so-v111-banner so-v111-banner--organic" href="about.html"><span class="so-v111-banner__leading so-v111-banner__leading--heart">❤</span><span class="so-v111-banner__text">Shanmuki Organic</span><span class="so-v111-badge">Best</span><span class="so-v111-chevron" aria-hidden="true">›</span></a>'+
-          '<div class="so-v111-section-head"><span>Product Categories</span><span class="so-v111-section-head__meta" data-v111-cat-count>0 Categories</span></div>'+
-          '<div class="so-v111-cat-list" data-v111-cat-list></div>'+
-        '</div>'+
-        '<div class="so-v111-content" id="so-v111-menu" role="tabpanel">'+
-          '<a class="so-v111-account" href="signin.html" data-v111-account><span class="so-v111-account__icon">'+icon('login')+'</span><span class="so-v111-account__text"><strong data-v111-account-title>My Account</strong><small data-v111-account-subtitle>Login / Register</small></span><span class="so-v111-chevron" aria-hidden="true">›</span></a>'+
-          '<div class="so-v111-menu-block"><p class="so-v111-menu-label">Shopping &amp; Orders</p>'+
-            '<button type="button" class="so-v111-menu-row" data-v111-search><span class="so-v111-menu-row__icon">'+icon('search')+'</span><span class="so-v111-menu-row__text">Search</span><span class="so-v111-chevron" aria-hidden="true">›</span></button>'+
-            + rowLink('track','Track Order','track-order.html')+
-          '</div>'+
-          '<div class="so-v111-divider" aria-hidden="true"></div>'+
-          '<div class="so-v111-menu-block"><p class="so-v111-menu-label">Help &amp; Information</p>'+
-            + rowLink('about','About Us','about.html')
-            + rowLink('contact','Contact Us','contact.html')+
-          '</div>'+
-        '</div>'+
-        '<div class="so-v111-footer">'+
-          '<div class="so-v111-footer__lang"><span>Language</span><div class="so-v111-language-pills"><button type="button" class="so-v111-language-pill" data-v111-lang="en">English</button><button type="button" class="so-v111-language-pill" data-v111-lang="ta">தமிழ்</button></div></div>'+
-          '<p class="so-v111-footer__note">Traditional · Natural · Organic</p>'+
-        '</div>'+
-      '</aside>';
+    function icon(name,cls){ return '<img class="so-v111-icon '+(cls||'')+'" src="assets/img/sidebar-v111/'+name+'.svg" alt="">'; }
+    function chevron(){return '<span class="so-v111-chevron" aria-hidden="true"></span>';}
+    function link(name,label,href){return '<a class="so-v111-menu-row" href="'+href+'"><span class="so-v111-menu-icon">'+icon(name)+'</span><span>'+label+'</span>'+chevron()+'</a>';}
+    root.innerHTML='<div class="so-v111-shade" data-v111-close></div><aside class="so-v111-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" tabindex="-1">'+
+      '<div class="so-v111-brand"><a href="index.html"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a><button class="so-v111-close" type="button" data-v111-close aria-label="Close menu">'+icon('close')+'</button></div>'+
+      '<div class="so-v111-tabs" role="tablist"><button type="button" role="tab" data-v111-tab="categories" aria-controls="so-v111-categories">'+icon('categories')+'<span>All Categories</span></button><button type="button" role="tab" data-v111-tab="menu" aria-controls="so-v111-menu"><span class="so-v111-menu-glyph" aria-hidden="true"></span><span>Menu</span></button></div>'+
+      '<div class="so-v111-content so-v111-categories" id="so-v111-categories" role="tabpanel" hidden>'+
+        '<label class="so-v111-find">'+icon('search')+'<input type="search" data-v111-find placeholder="Find a Category...." aria-label="Find a category" autocomplete="off"></label>'+
+        '<a class="so-v111-banner so-v111-best" href="products.html?tag=bestseller">'+icon('best')+'<span>Best Selling</span>'+icon('hot','so-v111-hot')+chevron()+'</a>'+
+        '<a class="so-v111-banner so-v111-organic" href="about.html"><span class="so-v111-heart" aria-hidden="true">♥</span><span>Shanmuki Organic</span><span class="so-v111-best-badge">Best</span>'+chevron()+'</a>'+
+        '<button class="so-v111-section-head" type="button" data-v111-cat-toggle aria-expanded="true"><span>Product Categories</span><span data-v111-count>0 Categories</span></button><div class="so-v111-cat-list" data-v111-cat-list></div></div>'+
+      '<div class="so-v111-content so-v111-menu" id="so-v111-menu" role="tabpanel">'+
+        '<a class="so-v111-account" href="signin.html" data-v111-account><span class="so-v111-account-icon">'+icon('login')+'</span><span class="so-v111-account-text"><strong>My Account</strong><small data-v111-account-sub>Login / Register</small></span>'+chevron()+'</a>'+
+        '<div class="so-v111-group"><p>Shopping &amp; Orders</p><button type="button" class="so-v111-menu-row" data-v111-search><span class="so-v111-menu-icon">'+icon('search')+'</span><span>Search</span>'+chevron()+'</button>'+link('track','Track Order','track-order.html')+'</div>'+
+        '<div class="so-v111-group"><p>Help &amp; Information</p>'+link('about','About Us','about.html')+link('contact','Contact Us','contact.html')+'</div></div>'+
+      '<footer class="so-v111-footer"><div><span>Language</span><div class="so-v111-language"><button type="button" data-v111-lang="en">English</button><button type="button" data-v111-lang="ta">தமிழ்</button></div></div><p>Traditional · Natural · Organic</p></footer></aside>';
     document.body.appendChild(root);
-
-    var panel=root.querySelector('.so-v111-panel');
-    var list=root.querySelector('[data-v111-cat-list]');
-    var countEl=root.querySelector('[data-v111-cat-count]');
-    var searchInput=root.querySelector('[data-v111-category-search]');
-    var accountLink=root.querySelector('[data-v111-account]');
-    var accountTitle=root.querySelector('[data-v111-account-title]');
-    var accountSubtitle=root.querySelector('[data-v111-account-subtitle]');
-    var lastQuery='';
-
-    function activeLang(){ return document.documentElement.classList.contains('lang-ta') ? 'ta' : 'en'; }
-    function tab(name){ root.querySelectorAll('[data-v111-tab]').forEach(function(b){var active=b.dataset.v111Tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;}); ['categories','menu'].forEach(function(t){root.querySelector('#so-v111-'+t).hidden=t!==name;}); }
-    function labelFor(c){ return activeLang()==='ta' && c.ta ? c.ta : c.name; }
-    function hasIcon(c){ return typeof c.icon==='string' && !!String(c.icon).trim(); }
-    function catIcon(c, extra){
-      var cls='so-v111-cat-icon'+(extra?' '+extra:'');
-      if (hasIcon(c)) return '<span class="'+cls+'"><img src="'+esc(c.icon)+'" alt=""></span>';
-      return '<span class="'+cls+' so-v111-cat-icon--fallback"></span>';
-    }
+    var panel=root.querySelector('.so-v111-panel'), list=root.querySelector('[data-v111-cat-list]'), catToggle=root.querySelector('[data-v111-cat-toggle]'), find=root.querySelector('[data-v111-find]');
+    var expanded=new Set();
+    function tab(name){root.querySelectorAll('[data-v111-tab]').forEach(function(b){var active=b.dataset.v111Tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});['categories','menu'].forEach(function(t){root.querySelector('#so-v111-'+t).hidden=t!==name;});panel.scrollTop=0;}
+    function isTamil(){return document.documentElement.classList.contains('lang-ta');}
+    function langPills(){root.querySelectorAll('[data-v111-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v111Lang===(isTamil()?'ta':'en')));});}
     function render(){
-      var tree=navCategoryTree(), query=(searchInput && searchInput.value || '').trim().toLowerCase(), seen=new Set(), serial=0, count=0;
-      var filterOn=!!query;
-      function node(c, depth){
-        var key=String(c.slug);
-        if(seen.has(key)) return '';
-        seen.add(key);
-        var kids=(tree.children.get(key)||[]).filter(function(k){ return !seen.has(String(k.slug)); });
-        var label=labelFor(c), labelLc=String(label).toLowerCase();
-        var childHtml=kids.map(function(k){ return node(k, depth+1); }).join('');
-        var matched=!filterOn || labelLc.indexOf(query)>-1 || childHtml.indexOf('data-v111-match="1"')>-1;
-        if(!matched) return '';
+      var tree=navCategoryTree(),seen=new Set(),serial=0,q=find.value.trim().toLocaleLowerCase(),count=0;
+      function item(c,depth,ancestorMatch){
+        var key=String(c.slug);if(seen.has(key))return '';seen.add(key);
+        var kids=(tree.children.get(key)||[]).filter(function(k){return !seen.has(String(k.slug));});
+        var label=isTamil()&&c.ta?c.ta:c.name;
+        var ownMatch=!q||ancestorMatch||[c.name,c.ta,c.slug].some(function(v){return String(v||'').toLocaleLowerCase().includes(q);});
+        var children=kids.map(function(k){return item(k,depth+1,ownMatch);}).join('');
+        if(!ownMatch&&!children)return '';
+        if(!depth)count++;
         var url='products.html?cat='+encodeURIComponent(key);
-        if(depth===0) count++;
-        if(!kids.length){
-          return '<a class="so-v111-category-card'+(depth?' so-v111-category-card--child':'')+'" href="'+url+'" data-v111-match="1">'+catIcon(c)+'<span class="so-v111-category-card__label">'+esc(label)+'</span><span class="so-v111-chevron" aria-hidden="true">›</span></a>';
-        }
-        var id='so-v111-child-'+(++serial);
-        return '<div class="so-v111-category-group" data-v111-match="1">'+
-          '<button class="so-v111-category-card'+(depth?' so-v111-category-card--child':'')+'" type="button" data-v111-expand aria-expanded="'+(filterOn?'true':'false')+'" aria-controls="'+id+'">'+catIcon(c)+'<span class="so-v111-category-card__label">'+esc(label)+'</span><span class="so-v111-chevron so-v111-chevron--toggle" aria-hidden="true">'+(filterOn?'⌃':'⌄')+'</span></button>'+
-          '<div class="so-v111-category-children" id="'+id+'" '+(filterOn?'':'hidden')+'>'+
-            '<a class="so-v111-subcategory-link so-v111-subcategory-link--viewall" href="'+url+'">View all '+esc(label)+'<span class="so-v111-chevron" aria-hidden="true">›</span></a>'+
-            + childHtml +
-          '</div></div>';
+        // Admin sanitizes uploaded SVGs and saves them as PNG data URLs. Keep the same safe allowlist.
+        var img=typeof c.icon==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.icon)?'<img src="'+esc(c.icon)+'" alt="">':'';
+        var name=(!depth||img?'<span class="so-v111-cat-icon'+(img?'':' so-v111-cat-icon--empty')+'">'+img+'</span>':'')+'<span class="so-v111-cat-label">'+esc(label)+'</span>';
+        if(!kids.length)return '<a class="so-v111-category" href="'+url+'">'+name+chevron()+'</a>';
+        var id='so-v111-child-'+(++serial),open=!!q||expanded.has(key);
+        return '<div class="so-v111-category-node"><button class="so-v111-category" type="button" data-v111-expand data-category-key="'+esc(key)+'" aria-expanded="'+open+'" aria-controls="'+id+'">'+name+chevron()+'</button><div class="so-v111-children" id="'+id+'"'+(open?'':' hidden')+'><a class="so-v111-category so-v111-view-all" href="'+url+'"><span class="so-v111-cat-label">'+(isTamil()?'அனைத்தும் பார்க்க':'View all')+' '+esc(label)+'</span>'+chevron()+'</a>'+children+'</div></div>';
       }
-      var html=tree.roots.map(function(c){ return node(c,0); }).join('');
-      tree.all.forEach(function(c){ if(!seen.has(String(c.slug))) html += node(c,0); });
-      list.innerHTML=html || '<p class="so-v111-empty">No categories available</p>';
-      if (countEl) countEl.textContent=count+' Categor'+(count===1?'y':'ies');
+      var html=tree.roots.map(function(c){return item(c,0,false);}).join('');tree.all.forEach(function(c){if(!seen.has(String(c.slug)))html+=item(c,0,false);});
+      list.innerHTML=html||'<p class="so-v111-empty">'+(q?'No matching categories':'No categories available')+'</p>';
+      root.querySelector('[data-v111-count]').textContent=count+' '+(count===1?'Category':'Categories');
     }
     root.addEventListener('click',function(e){
-      var t=e.target.closest('[data-v111-tab]');
-      if(t){ tab(t.dataset.v111Tab); return; }
-      if(e.target.closest('[data-v111-close]')){ onClose(); return; }
-      if(e.target.closest('[data-v111-search]')){ onSearch(); return; }
-      var expand=e.target.closest('[data-v111-expand]');
-      if(expand){
-        var child=document.getElementById(expand.getAttribute('aria-controls'));
-        if(child){ child.hidden=!child.hidden; expand.setAttribute('aria-expanded', String(!child.hidden)); var chev=expand.querySelector('.so-v111-chevron--toggle'); if(chev) chev.textContent=child.hidden?'⌄':'⌃'; }
-        return;
-      }
-      var langBtn=e.target.closest('[data-v111-lang]');
-      if(langBtn){
-        var targetLang=langBtn.getAttribute('data-v111-lang');
-        var current=read(K.lang, 'en');
-        if(targetLang!==current){ write(K.lang, targetLang); applyLang(); }
-        updateLangPills();
-        setTimeout(render,0);
-        return;
-      }
-      if(e.target.closest('a[href]')) onClose();
+      var t=e.target.closest('[data-v111-tab]');if(t){tab(t.dataset.v111Tab);if(t.dataset.v111Tab==='categories')render();return;}
+      if(e.target.closest('[data-v111-close]')){onClose();return;}
+      if(e.target.closest('[data-v111-search]')){onSearch();return;}
+      if(e.target.closest('[data-v111-cat-toggle]')){list.hidden=!list.hidden;catToggle.setAttribute('aria-expanded',String(!list.hidden));return;}
+      var toggle=e.target.closest('[data-v111-expand]');if(toggle){var child=document.getElementById(toggle.getAttribute('aria-controls'));if(child){child.hidden=!child.hidden;toggle.setAttribute('aria-expanded',String(!child.hidden));if(child.hidden)expanded.delete(toggle.dataset.categoryKey);else expanded.add(toggle.dataset.categoryKey);}return;}
+      var lang=e.target.closest('[data-v111-lang]');if(lang){var next=lang.dataset.v111Lang;if(next!==read(K.lang,'en')){write(K.lang,next);applyLang();Toast.show(next==='ta'?'தமிழ் மட்டும்':'English Only',next==='ta'?'Showing Tamil only':'Showing English only','ok');}langPills();render();return;}
+      if(e.target.closest('a[href]'))onClose();
     });
-    root.addEventListener('keydown',function(e){
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-        var t=e.target.closest('[data-v111-tab]');
-        if(t){ e.preventDefault(); var next=t.dataset.v111Tab==='menu'?'categories':'menu'; tab(next); root.querySelector('[data-v111-tab="'+next+'"]').focus(); }
-      }
-    });
-    if(searchInput){ searchInput.addEventListener('input', function(){ lastQuery=this.value||''; render(); }); }
-    function updateLangPills(){ var current=activeLang(); root.querySelectorAll('[data-v111-lang]').forEach(function(btn){ btn.classList.toggle('is-active', btn.getAttribute('data-v111-lang')===current); btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active'))); }); }
+    root.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){var t=e.target.closest('[data-v111-tab]');if(t){e.preventDefault();var next=t.dataset.v111Tab==='menu'?'categories':'menu';tab(next);root.querySelector('[data-v111-tab="'+next+'"]').focus();}}});
+    find.addEventListener('input',function(){list.hidden=false;catToggle.setAttribute('aria-expanded','true');render();});
     if(typeof SITE.loadCatalog==='function')SITE.loadCatalog().then(render).catch(function(){});
-    return {
-      root:root,
-      panel:panel,
-      media:media,
-      open:function(){
-        if(searchInput) searchInput.value=lastQuery;
-        render();
-        var auth=document.querySelector('[data-mobile-auth-link]');
-        if(auth){
-          var loggedIn=auth.getAttribute('aria-label')==='My account';
-          accountLink.href=auth.href;
-          accountTitle.textContent=loggedIn ? 'My Account' : 'My Account';
-          accountSubtitle.textContent=loggedIn ? 'Open Profile' : 'Login / Register';
-        }
-        updateLangPills();
-        tab('menu');
-        root.hidden=false;
-        panel.focus({preventScroll:true});
-      },
-      close:function(){ root.hidden=true; }
-    };
+    return {root:root,panel:panel,media:media,open:function(){find.value='';expanded.clear();list.hidden=false;catToggle.setAttribute('aria-expanded','true');render();var auth=document.querySelector('[data-mobile-auth-link]'),a=root.querySelector('[data-v111-account]');if(auth){a.href=auth.href;a.querySelector('[data-v111-account-sub]').textContent=auth.getAttribute('aria-label')==='My account'?'Open Profile':'Login / Register';}langPills();tab('menu');root.hidden=false;panel.focus({preventScroll:true});},close:function(){root.hidden=true;}};
   }
 
   function wireMobileMenu() {
