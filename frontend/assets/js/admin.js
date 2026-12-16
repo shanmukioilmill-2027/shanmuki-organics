@@ -1737,6 +1737,7 @@
         '<div class="v119-photo-list" aria-label="All photos for this size">' + photos.map(function (src, i) {
           return '<button type="button" data-align-photo="' + i + '" aria-pressed="' + (i === index) + '" title="Photo ' + (i + 1) + '"><img src="' + escHtml(src) + '" alt="" draggable="false"><span>' + (i === 0 ? '1 · Main' : 'Photo ' + (i + 1)) + '</span></button>';
         }).join('') + '</div>' +
+        '<div class="product-photo-editor-frame-size">Image Size (W × H): <output data-align-frame-size aria-live="polite"></output></div>' +
         '<div class="v119-bg-options" aria-label="Photo background"><strong>Background</strong><button type="button" data-align-bg="white">White</button><button type="button" data-align-bg="transparent">PNG / Transparent</button><button type="button" data-align-bg="default">Default</button></div>' +
         '<div data-align-stage class="product-photo-editor-stage" data-device="desktop" aria-label="Drag image to move it" tabindex="0">' +
           '<img data-align-image src="' + escHtml(url) + '" alt="' + escHtml(sizeLabel) + ' product alignment preview" draggable="false">' +
@@ -1760,6 +1761,11 @@
       function paint() {
         var v = current();
         stage.setAttribute('data-device', device);
+        var frameStyle = window.getComputedStyle(stage);
+        var frameWidth = parseFloat(frameStyle.getPropertyValue('--photo-frame-width'));
+        var frameHeight = parseFloat(frameStyle.getPropertyValue('--photo-frame-height'));
+        layer.querySelector('[data-align-frame-size]').textContent =
+          frameWidth > 0 && frameHeight > 0 ? frameWidth + ' × ' + frameHeight + ' px' : 'Unavailable';
         stage.setAttribute('data-background', v.position.background || 'default');
         if (preview.getAttribute('src') !== photos[index]) preview.src = photos[index];
         layer.querySelectorAll('[data-align-photo]').forEach(function (btn) { btn.setAttribute('aria-pressed', String(Number(btn.dataset.alignPhoto) === index)); });
