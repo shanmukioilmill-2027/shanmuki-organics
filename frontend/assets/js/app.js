@@ -1644,28 +1644,29 @@
   function createMobileSidebarV111(header, onClose, onSearch) {
     var media = window.matchMedia('(max-width:700px)');
     var style = document.getElementById('so-v111-sidebar-css');
-    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=128-sidebar-svg'; document.head.appendChild(style); }
+    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=129-sidebar-sticky'; document.head.appendChild(style); }
     var root=document.createElement('div'); root.className='so-v111-sidebar'; root.hidden=true;
     function icon(name,cls){ return '<img class="so-v111-icon '+(cls||'')+'" src="assets/img/sidebar-v111/'+name+'.svg" alt="">'; }
     function chevron(){return '<span class="so-v111-chevron" aria-hidden="true"></span>';}
     function link(name,label,href){return '<a class="so-v111-menu-row" href="'+href+'"><span class="so-v111-menu-icon">'+icon(name)+'</span><span>'+label+'</span>'+chevron()+'</a>';}
     root.innerHTML='<div class="so-v111-shade" data-v111-close></div><aside class="so-v111-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" tabindex="-1">'+
-      '<div class="so-v111-brand"><a href="index.html"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a><button class="so-v111-close" type="button" data-v111-close aria-label="Close menu">'+icon('close')+'</button></div>'+
+      '<div class="so-v111-fixed-header"><div class="so-v111-brand"><a href="index.html"><img src="assets/img/logo.png" alt="Shanmuki Organics"></a><button class="so-v111-close" type="button" data-v111-close aria-label="Close menu">'+icon('close')+'</button></div>'+
       '<div class="so-v111-tabs" role="tablist"><button type="button" role="tab" data-v111-tab="categories" aria-controls="so-v111-categories">'+icon('categories')+'<span>All Categories</span></button><button type="button" role="tab" data-v111-tab="menu" aria-controls="so-v111-menu"><span class="so-v111-menu-glyph" aria-hidden="true"></span><span>Menu</span></button></div>'+
+      '<div class="so-v111-find-wrap" hidden><label class="so-v111-find">'+icon('search')+'<input type="search" data-v111-find placeholder="Find a Category...." aria-label="Find a category" autocomplete="off"></label></div></div>'+
+      '<div class="so-v111-scroll">'+
       '<div class="so-v111-content so-v111-categories" id="so-v111-categories" role="tabpanel" hidden>'+
-        '<label class="so-v111-find">'+icon('search')+'<input type="search" data-v111-find placeholder="Find a Category...." aria-label="Find a category" autocomplete="off"></label>'+
         '<a class="so-v111-banner so-v111-best" href="products.html?tag=bestseller">'+icon('best')+'<span>Best Selling</span>'+icon('hot','so-v111-hot')+chevron()+'</a>'+
-        '<a class="so-v111-banner so-v111-organic" href="about.html"><span class="so-v111-heart" aria-hidden="true">♥</span><span>Shanmuki Organic</span><span class="so-v111-best-badge">Best</span>'+chevron()+'</a>'+
+        '<a class="so-v111-banner so-v111-organic" href="about.html"><img class="so-v111-organic-art" src="assets/img/sidebar-v111/organic-reference.png" alt="Shanmuki Organic — Best">'+chevron()+'</a>'+
         '<button class="so-v111-section-head" type="button" data-v111-cat-toggle aria-expanded="true"><span>Product Categories</span><span data-v111-count>0 Categories</span></button><div class="so-v111-cat-list" data-v111-cat-list></div></div>'+
       '<div class="so-v111-content so-v111-menu" id="so-v111-menu" role="tabpanel">'+
         '<a class="so-v111-account" href="signin.html" data-v111-account><span class="so-v111-account-icon">'+icon('login')+'</span><span class="so-v111-account-text"><strong>My Account</strong><small data-v111-account-sub>Login / Register</small></span>'+chevron()+'</a>'+
         '<div class="so-v111-group"><p>Shopping &amp; Orders</p><button type="button" class="so-v111-menu-row" data-v111-search><span class="so-v111-menu-icon">'+icon('search')+'</span><span>Search</span>'+chevron()+'</button>'+link('track','Track Order','track-order.html')+'</div>'+
         '<div class="so-v111-group"><p>Help &amp; Information</p>'+link('about','About Us','about.html')+link('contact','Contact Us','contact.html')+'</div></div>'+
-      '<footer class="so-v111-footer"><div><span>Language</span><div class="so-v111-language"><button type="button" data-v111-lang="en">English</button><button type="button" data-v111-lang="ta">தமிழ்</button></div></div><p>Traditional · Natural · Organic</p></footer></aside>';
+      '<footer class="so-v111-footer"><div><span>Language</span><div class="so-v111-language"><button type="button" data-v111-lang="en">English</button><button type="button" data-v111-lang="ta">தமிழ்</button></div></div><p>Traditional · Natural · Organic</p></footer></div></aside>';
     document.body.appendChild(root);
     var panel=root.querySelector('.so-v111-panel'), list=root.querySelector('[data-v111-cat-list]'), catToggle=root.querySelector('[data-v111-cat-toggle]'), find=root.querySelector('[data-v111-find]');
     var expanded=new Set();
-    function tab(name){root.querySelectorAll('[data-v111-tab]').forEach(function(b){var active=b.dataset.v111Tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});['categories','menu'].forEach(function(t){root.querySelector('#so-v111-'+t).hidden=t!==name;});panel.scrollTop=0;}
+    function tab(name){root.querySelectorAll('[data-v111-tab]').forEach(function(b){var active=b.dataset.v111Tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});['categories','menu'].forEach(function(t){root.querySelector('#so-v111-'+t).hidden=t!==name;});root.querySelector('.so-v111-find-wrap').hidden=name!=='categories';root.querySelector('.so-v111-scroll').scrollTop=0;}
     function isTamil(){return document.documentElement.classList.contains('lang-ta');}
     function langPills(){root.querySelectorAll('[data-v111-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v111Lang===(isTamil()?'ta':'en')));});}
     function render(){

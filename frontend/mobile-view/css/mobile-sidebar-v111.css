@@ -1,4 +1,4 @@
-/* V128: SVG reference sidebar, mobile view only. */
+/* V129: SVG reference sidebar, mobile view only. */
 .so-v111-sidebar{display:none}
 @media(max-width:700px){
 .so-v111-sidebar[hidden],.so-v111-sidebar [hidden]{display:none!important}
@@ -16,3 +16,20 @@
 @media(max-width:360px){.so-v111-panel{left:6px;width:calc(100% - 12px);padding:6px}.so-v111-menu{padding-inline:10px}.so-v111-banner{font-size:13px;padding-inline:9px}.so-v111-account-text small{font-size:12px}.so-v111-category{font-size:14px;padding-inline:5px}.so-v111-footer{padding-inline:8px}.so-v111-children{margin-left:22px}}
 }
 @media(prefers-reduced-motion:reduce){.so-v111-panel{animation:none!important}}
+
+/* V129: fixed logo, tabs and category search; only content scrolls. */
+@media(max-width:700px){
+.so-v111-panel{overflow:hidden;min-height:0}
+.so-v111-fixed-header{flex:0 0 auto;min-width:0;z-index:3;background:#f4f7f1;border-radius:12px 12px 0 0;overflow:hidden}
+.so-v111-brand{align-items:center}
+.so-v111-close{margin-top:0;flex:none}
+.so-v111-tabs{position:static}
+.so-v111-find-wrap{padding:5px 3px 10px;background:#eef4e8}
+.so-v111-find-wrap .so-v111-find{margin:0}
+.so-v111-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.so-v111-organic .so-v111-organic-art{display:block;width:min(222px,calc(100% - 25px));height:auto;max-height:25px;object-fit:contain;object-position:left center;flex:0 1 auto;min-width:0}
+.so-v111-organic{background:#307323}
+.so-v111-cat-icon img{filter:brightness(0) saturate(100%) invert(35%) sepia(52%) saturate(697%) hue-rotate(62deg) brightness(91%) contrast(94%)}
+.so-v111-category[data-v111-expand] .so-v111-chevron{transform:rotate(45deg)}
+.so-v111-category[data-v111-expand][aria-expanded=true] .so-v111-chevron{transform:rotate(135deg)}
+}

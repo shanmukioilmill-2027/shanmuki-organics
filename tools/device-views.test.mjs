@@ -17,7 +17,7 @@ for (const view of views) {
     const stripSidebar=code=>{const a=code.indexOf('  function createMobileSidebarV111('),b=code.indexOf('  function wireMobileMenu()',a);assert.ok(a>=0 && b>a);return code.slice(0,a)+code.slice(b);};
     assert.equal(stripSidebar(normalized),stripSidebar(shared));
     assert.ok(normalized.includes('mobile-sidebar-v111.css?v=111'));
-    assert.ok(shared.includes('v=128-sidebar-svg'));
+    assert.ok(shared.includes('v=129-sidebar-sticky'));
   } else assert.equal(normalized,shared);
  }
  for(const page of readdirSync(join(f,view+'-view')).filter(x=>x.endsWith('.html'))) {
