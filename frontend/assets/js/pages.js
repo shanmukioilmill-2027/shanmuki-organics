@@ -772,25 +772,50 @@
       return unique;
     };
 
-    const scaleForPhoto = function (variant, index) {
-      const group = p.variant_image_scales && p.variant_image_scales[variant];
-      const n = Array.isArray(group) ? Number(group[index]) : 100;
-      return Number.isFinite(n) && n >= 50 && n <= 160 ? n : 100;
-    };
-    const positionForPhoto = function (variant, index) {
-      const group = p.variant_image_positions && p.variant_image_positions[variant];
-      const point = Array.isArray(group) ? group[index] : null;
-      const x = point && Number(point.x), y = point && Number(point.y);
-      return {
-        x: Number.isFinite(x) && Math.abs(x) <= 50 ? x : 0,
-        y: Number.isFinite(y) && Math.abs(y) <= 50 ? y : 0
-      };
-    };
-    const transformForPhoto = function (variant, index) {
-      const position = positionForPhoto(variant, index);
-      return 'translate(' + position.x + '%, ' + position.y + '%) scale(' + (scaleForPhoto(variant, index) / 100) + ')';
-    };
+    // PDP gallery only. Use the same per-device settings as Admin image alignment.
+    let galleryTimer = null, galleryIndex = 0, galleryPaused = false;
+    const galleryMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function stopGallery() {
+      if (galleryTimer !== null) clearInterval(galleryTimer);
+      galleryTimer = null;
+      const control = host.querySelector('[data-gallery-play]');
+      if (control) { control.textContent = '▶'; control.setAttribute('aria-label', 'Play automatic slideshow'); }
+    }
+    function selectGalleryPhoto(index) {
+      const thumbs = Array.from(host.querySelectorAll('[data-thumb]'));
+      if (!thumbs.length) return;
+      galleryIndex = (index % thumbs.length + thumbs.length) % thumbs.length;
+      const th = thumbs[galleryIndex], image = host.querySelector('.so-pdp-gallery .gallery__main > img');
+      if (!image) return;
+      image.setAttribute('style', SITE.productPhotoStyle(p, size, galleryIndex));
+      image.src = th.getAttribute('data-thumb');
+      image.alt = p.name + ' — photo ' + (galleryIndex + 1);
+      thumbs.forEach(function (button, i) {
+        button.classList.toggle('is-on', i === galleryIndex);
+        button.setAttribute('aria-pressed', String(i === galleryIndex));
+      });
+      // Keep the selected thumbnail visible without scrolling the page vertically.
+      const rail = th.parentElement, left = th.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft;
+      if (left < rail.scrollLeft) rail.scrollLeft = left;
+      else if (left + th.offsetWidth > rail.scrollLeft + rail.clientWidth) rail.scrollLeft = left + th.offsetWidth - rail.clientWidth;
+    }
+    function startGallery() {
+      stopGallery();
+      if (host.querySelectorAll('[data-thumb]').length < 2) return;
+      galleryPaused = false;
+      const control = host.querySelector('[data-gallery-play]');
+      if (control) { control.textContent = 'Ⅱ'; control.setAttribute('aria-label', 'Pause automatic slideshow'); }
+      galleryTimer = setInterval(function () {
+        if (!host.isConnected) { stopGallery(); return; }
+        if (!document.hidden) selectGalleryPhoto(galleryIndex + 1);
+      }, 4000);
+    }
+    function pauseGallery() { galleryPaused = true; stopGallery(); }
+    window.addEventListener('pagehide', stopGallery);
+    window.addEventListener('pageshow', function (event) { if (event.persisted && !galleryPaused && !galleryMotion.matches) startGallery(); });
+    if (galleryMotion.addEventListener) galleryMotion.addEventListener('change', function (event) { if (event.matches) pauseGallery(); });
     const draw = function () {
+      stopGallery(); galleryIndex = 0;
       const gallerySrcs = galleryForSize(size);
       const hasMappedImages = p.variant_images && Object.keys(p.variant_images).some(function (key) {
         return Array.isArray(p.variant_images[key]) && p.variant_images[key].length;
@@ -801,10 +826,11 @@
       host.innerHTML =
         '<div class="pdp">' +
         /* gallery — only the product's uploaded images become thumbnails */
-        '<div><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="transform:' + transformForPhoto(size, 0) + ';transform-origin:center center;' + SITE.productPhotoBackgroundStyle(p, size, 0) + '"></div>' +
-        (gallerySrcs.length ? '<div class="gallery__thumbs">' +
+        '<div class="so-pdp-gallery"><div class="so-pdp-gallery__stage"><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="' + SITE.productPhotoStyle(p, size, 0) + '"></div>' +
+        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__arrow so-pdp-gallery__arrow--prev" data-gallery-step="-1" aria-label="Previous product photo">&#8249;</button><button type="button" class="so-pdp-gallery__arrow so-pdp-gallery__arrow--next" data-gallery-step="1" aria-label="Next product photo">&#8250;</button><button type="button" class="so-pdp-gallery__play" data-gallery-play aria-label="Play automatic slideshow">▶</button>' : '') + '</div>' +
+        (gallerySrcs.length ? '<div class="gallery__thumbs" aria-label="Product photos">' +
         gallerySrcs.map(function (src, i) {
-          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="transform:' + transformForPhoto(size, i) + ';transform-origin:center center;' + SITE.productPhotoBackgroundStyle(p, size, i) + '"></button>';
+          return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="' + SITE.productPhotoBackgroundStyle(p, size, i) + '"></button>';
         }).join('') + '</div>' : '') + '</div>' +
 
         /* main column */
@@ -906,6 +932,7 @@
       $$('[data-crumb-current]').forEach(function (el) { el.textContent = p.name; });
       A.Wish.sync();
       updateLocalizedCopy();
+      if (!galleryPaused && !galleryMotion.matches) startGallery();
     };
     draw();
 
@@ -959,24 +986,31 @@
     host.addEventListener('click', function (e) {
       const s = e.target.closest('[data-size]');
       if (s) { size = s.getAttribute('data-size'); draw(); return; }
+      const play = e.target.closest('[data-gallery-play]');
+      if (play) { if (galleryTimer !== null) pauseGallery(); else startGallery(); return; }
+      const step = e.target.closest('[data-gallery-step]');
+      if (step) { pauseGallery(); selectGalleryPhoto(galleryIndex + Number(step.getAttribute('data-gallery-step'))); return; }
       const th = e.target.closest('[data-thumb]');
-      if (th) {
-        var imageEl = $('.gallery__main img');
-        if (imageEl) {
-          imageEl.src = th.getAttribute('data-thumb');
-          imageEl.style.transform = transformForPhoto(size, Number(th.getAttribute('data-thumb-index')));
-          var bgStyle = SITE.productPhotoBackgroundStyle(p, size, Number(th.getAttribute('data-thumb-index')));
-          bgStyle.split(';').filter(Boolean).forEach(function (entry) { var pair = entry.split(':'); imageEl.style.setProperty(pair[0], pair[1]); });
-        }
-        $$('.gallery__thumbs button').forEach(function (b) { b.classList.toggle('is-on', b === th); });
-        return;
-      }
+      if (th) { pauseGallery(); selectGalleryPhoto(Number(th.getAttribute('data-thumb-index'))); return; }
+      if (e.target.closest('.so-pdp-gallery .gallery__main')) { pauseGallery(); return; }
       const q = $('[data-qty]');
       if (e.target.closest('[data-minus]')) { q.value = Math.max(1, +q.value - 1); return; }
       if (e.target.closest('[data-plus]')) { q.value = Math.min(99, +q.value + 1); return; }
       if (e.target.closest('[data-buy]')) { A.Cart.add(p.slug, size, +q.value); A.Drawer.open(); return; }
       if (e.target.closest('[data-buynow]')) { A.Cart.add(p.slug, size, +q.value); location.href = 'checkout.html'; }
     });
+
+    let galleryTouch = null;
+    host.addEventListener('touchstart', function (e) {
+      galleryTouch = e.target.closest('.so-pdp-gallery .gallery__main') && e.touches.length === 1 ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : null;
+    }, {passive:true});
+    host.addEventListener('touchend', function (e) {
+      if (!galleryTouch || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX-galleryTouch.x, dy = e.changedTouches[0].clientY-galleryTouch.y;
+      galleryTouch = null;
+      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) { pauseGallery(); selectGalleryPhoto(galleryIndex + (dx<0 ? 1 : -1)); }
+    }, {passive:true});
+    host.addEventListener('touchcancel', function () { galleryTouch = null; }, {passive:true});
 
     /* related rails */
     const rel = $('[data-related]');
