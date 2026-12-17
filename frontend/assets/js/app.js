@@ -1644,7 +1644,7 @@
   function createMobileSidebarV111(header, onClose, onSearch) {
     var media = window.matchMedia('(max-width:700px)');
     var style = document.getElementById('so-v111-sidebar-css');
-    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=129-sidebar-sticky-profile-130'; document.head.appendChild(style); }
+    if (!style) { style = document.createElement('link'); style.id='so-v111-sidebar-css'; style.rel='stylesheet'; style.media='(max-width:700px)'; style.href='assets/css/mobile-sidebar-v111.css?v=129-sidebar-sticky-profile-131'; document.head.appendChild(style); }
     var root=document.createElement('div'); root.className='so-v111-sidebar'; root.hidden=true;
     function icon(name,cls){ return '<img class="so-v111-icon '+(cls||'')+'" src="assets/img/sidebar-v111/'+name+'.svg" alt="">'; }
     function chevron(){return '<span class="so-v111-chevron" aria-hidden="true"></span>';}

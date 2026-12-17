@@ -37,7 +37,7 @@
 /* V130: mobile account card only; preserve its existing 64px outer circle. */
 @media(max-width:700px){
 .so-v111-account-icon{box-sizing:border-box;overflow:hidden}
-.so-v111-account-icon .so-v111-account-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center;filter:none;display:block}
+.so-v111-account-icon .so-v111-account-photo{width:63px;height:63px;border-radius:50%;object-fit:cover;object-position:center;filter:none;display:block}
 .so-v111-account-text strong{overflow-wrap:anywhere;min-width:0}
 .so-v111-account-text small{font-size:10px;line-height:1.4}
 }
