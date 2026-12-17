@@ -715,7 +715,7 @@
         const running = galleryTimer !== null;
         play.classList.toggle('is-running', running);
         play.setAttribute('aria-label', running ? 'Pause automatic slideshow' : 'Play automatic slideshow');
-        play.innerHTML = running ? '<span aria-hidden="true">❚❚</span>' : '<span aria-hidden="true">▶</span>';
+        play.innerHTML = running ? '<span class="so-pdp-gallery__play-icon so-pdp-gallery__play-icon--pause" aria-hidden="true"><i></i><i></i></span>' : '<span class="so-pdp-gallery__play-icon so-pdp-gallery__play-icon--play" aria-hidden="true"></span>';
       }
       const zoomOut = host.querySelector('[data-gallery-zoom="out"]');
       const zoomIn = host.querySelector('[data-gallery-zoom="in"]');
@@ -782,12 +782,14 @@
       const offPct = mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
       const arrowIconPrev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const arrowIconNext = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const zoomInIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M10 7.2v5.6M7.2 10h5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+      const zoomOutIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.2 10h5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
       const stageTools = '<div class="so-pdp-gallery__tools">' +
         '<div class="so-pdp-gallery__zoom">' +
-          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>' +
-          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>' +
+          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="in" aria-label="Zoom in">' + zoomInIcon + '</button>' +
+          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="out" aria-label="Zoom out">' + zoomOutIcon + '</button>' +
         '</div>' +
-        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__play" data-gallery-play aria-label="Play automatic slideshow"><span aria-hidden="true">▶</span></button>' : '') +
+        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__play" data-gallery-play aria-label="Play automatic slideshow"><span class="so-pdp-gallery__play-icon so-pdp-gallery__play-icon--play" aria-hidden="true"></span></button>' : '') +
       '</div>';
       host.innerHTML =
         '<div class="pdp">' +
