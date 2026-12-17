@@ -1728,34 +1728,28 @@
       layer.setAttribute('aria-modal', 'true');
       layer.setAttribute('aria-label', 'Adjust product image alignment');
       layer.className = 'product-photo-editor-layer';
+      // Layout follows the supplied Adjust Position SVG. Existing alignment data stays authoritative.
+      function fineControl(label, icon, attr, min, max, val, unit) {
+        return '<label class="pa-control"><span class="pa-control-head"><span><i aria-hidden="true">'+icon+'</i>'+label+'</span><span class="pa-value"><input type="number" data-pa-number="'+attr+'" min="'+min+'" max="'+max+'" step="1" value="'+val+'" aria-label="'+label+' value"><span>'+unit+'</span></span></span><input data-align-'+attr+' type="range" min="'+min+'" max="'+max+'" step="1" value="'+val+'" aria-label="'+label+'"></label>';
+      }
+      layer.classList.add('pa-reference');
       layer.innerHTML =
-        '<div class="product-photo-editor-panel">' +
-        '<div class="product-photo-editor-head"><h3>' + escHtml(sizeLabel) + ' — Product Image Alignment</h3><button type="button" data-align-cancel aria-label="Close">×</button></div>' +
-        '<p class="product-photo-editor-note">Select any uploaded photo for this size, choose Desktop or Mobile, and adjust in 1% steps. Apply Alignment saves all edited photos to the form; then Save Product. The same settings appear on the Product Card, Quick View and Product Details gallery.</p>' +
-        '<div class="product-photo-editor-tabs" role="tablist" aria-label="Product image preview device">' +
-        '<button type="button" class="is-active" data-photo-device="desktop" aria-selected="true" role="tab">Desktop Preview</button>' +
-        '<button type="button" data-photo-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>' +
-        '<div class="v119-photo-list" aria-label="All photos for this size">' + photos.map(function (src, i) {
-          return '<button type="button" data-align-photo="' + i + '" aria-pressed="' + (i === index) + '" title="Photo ' + (i + 1) + '"><img src="' + escHtml(src) + '" alt="" draggable="false"><span>' + (i === 0 ? '1 · Main' : 'Photo ' + (i + 1)) + '</span></button>';
-        }).join('') + '</div>' +
-        '<div class="product-photo-editor-frame-size">Image Size (W × H): <output data-align-frame-size aria-live="polite"></output></div>' +
-        '<div class="v119-bg-options" aria-label="Photo background"><strong>Background</strong><button type="button" data-align-bg="white">White</button><button type="button" data-align-bg="transparent">PNG / Transparent</button><button type="button" data-align-bg="default">Default</button></div>' +
-        '<div data-align-stage class="product-photo-editor-stage" data-device="desktop" aria-label="Drag image to move it" tabindex="0">' +
-          '<img data-align-image src="' + escHtml(url) + '" alt="' + escHtml(sizeLabel) + ' product alignment preview" draggable="false">' +
-        '</div>' +
-        '<div class="product-photo-editor-controls">' +
-        '<label>Image Zoom <output data-align-size-label></output><input data-align-scale type="range" min="50" max="300" step="1"></label>' +
-        '<div class="product-photo-editor-zoomsteps"><button type="button" data-align-step="-2">−2%</button><button type="button" data-align-step="-1">−1%</button><button type="button" data-align-step="1">+1%</button><button type="button" data-align-step="2">+2%</button><input type="number" data-align-zoom-number min="50" max="300" step="1" aria-label="Zoom percentage" inputmode="numeric"></div>' +
-        '<label>Left / Right <output data-align-x-label></output><input data-align-x type="range" min="-50" max="50" step="1"></label>' +
-        '<label>Up / Down <output data-align-y-label></output><input data-align-y type="range" min="-50" max="50" step="1"></label></div>' +
-        '<div class="product-photo-editor-actions"><button type="button" data-align-reset>Reset this device</button><button type="button" data-align-cancel>Cancel</button><button type="button" data-align-apply>Apply Alignment</button></div>' +
-        '<p class="product-photo-editor-note">Desktop and mobile settings are independent. Apply updates the product form only; click the main Save button to publish.</p>' +
-        '</div>';
+        '<div class="product-photo-editor-panel">'+
+        '<div class="product-photo-editor-head"><div><h3>'+escHtml(sizeLabel)+' — Product image alignment</h3><p>Choose a photo, fine-tune its appearance and apply the changes to your product.</p></div><button type="button" data-align-cancel aria-label="Close">×</button></div>'+
+        '<div class="pa-body"><div class="pa-left"><div><p class="pa-kicker">Image In This Size</p><div class="v119-photo-list" aria-label="All photos for this size">'+photos.map(function(src,i){return '<button type="button" data-align-photo="'+i+'" aria-pressed="'+(i===index)+'"><img src="'+escHtml(src)+'" alt="" draggable="false"><span>Image '+String(i+1).padStart(2,'0')+'</span></button>';}).join('')+'</div></div>'+
+        '<section class="pa-preview"><div class="pa-preview-head"><strong>Image Preview</strong><output data-align-frame-size aria-live="polite"></output></div><div class="pa-stage-wrap"><div data-align-stage class="product-photo-editor-stage" data-device="desktop" aria-label="Drag image to move it" tabindex="0"><img data-align-image src="'+escHtml(url)+'" alt="'+escHtml(sizeLabel)+' product alignment preview" draggable="false"></div><p>Drag the photo to reposition it inside the frame.</p></div></section></div>'+
+        '<div class="pa-right"><div class="product-photo-editor-tabs" role="tablist" aria-label="Product image preview device"><button type="button" class="is-active" data-photo-device="desktop" aria-selected="true" role="tab">Desktop Preview</button><button type="button" data-photo-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>'+
+        '<section class="pa-finetune"><div class="pa-ft-head"><div><h4>Fine-Tune Image</h4><p>Adjust the selected photo and its frame.</p></div><span aria-hidden="true">☷</span></div>'+
+        '<div class="pa-group"><h5><b>01</b> IMAGE TRANSFORM</h5>'+fineControl('Image Zoom','⊕','scale',50,300,100,'%')+'<div class="pa-axis">'+fineControl('Left / Right','↔','x',-50,50,0,'%')+fineControl('Up / Down','↕','y',-50,50,0,'%')+'</div></div>'+
+        '<div class="pa-group"><h5><b>02</b> CARD APPEARANCE</h5>'+fineControl('Corner radius','◜','radius',0,48,8,'px')+fineControl('Card size','□','card',50,120,100,'%')+'<div class="pa-dim"><span>Frame dimensions</span><strong data-pa-dims></strong></div><p class="pa-preview-only">Corner radius and card size: preview only.</p></div>'+
+        '<div class="pa-group"><h5><b>02</b> Background</h5><div class="v119-bg-options" aria-label="Photo background"><button type="button" data-align-bg="white"><span class="pa-swatch"></span>White</button><button type="button" data-align-bg="transparent"><span class="pa-swatch pa-checker"></span>PNG /<br>Transparent</button><button type="button" data-align-bg="default"><span class="pa-swatch"></span>Default</button></div><div class="pa-info">ⓘ Desktop &amp; mobile settings are saved separately for every photo.</div></div></section></div></div>'+
+        '<div class="pa-footer"><p>Apply updates this product form. Save changes to keep the edits.</p><div class="product-photo-editor-actions"><button type="button" data-align-reset>Reset this Device</button><button type="button" data-align-cancel>Cancel</button><button type="button" data-align-apply>Apply Alignment</button></div></div></div>';
+      var frameDrafts = photos.map(function(){return {desktop:{radius:8,card:100},mobile:{radius:8,card:100}};});
       document.body.appendChild(layer);
       var stage = layer.querySelector('[data-align-stage]');
       var preview = layer.querySelector('[data-align-image]');
       var scaleInput = layer.querySelector('[data-align-scale]');
-      var scaleNumber = layer.querySelector('[data-align-zoom-number]');
+      var scaleNumber = layer.querySelector('[data-pa-number="scale"]');
       var xInput = layer.querySelector('[data-align-x]');
       var yInput = layer.querySelector('[data-align-y]');
       function current() { return variants[device]; }
@@ -1776,9 +1770,15 @@
         scaleNumber.value = String(v.scale);
         xInput.value = String(v.position.x);
         yInput.value = String(v.position.y);
-        layer.querySelector('[data-align-size-label]').textContent = v.scale + '%';
-        layer.querySelector('[data-align-x-label]').textContent = v.position.x + '%';
-        layer.querySelector('[data-align-y-label]').textContent = v.position.y + '%';
+        var frame = frameDrafts[index][device];
+        ['x','y','radius','card'].forEach(function(k){
+          var value = k==='x'||k==='y' ? v.position[k] : frame[k];
+          layer.querySelector('[data-pa-number="'+k+'"]').value = value;
+          layer.querySelector('[data-align-'+k+']').value = value;
+        });
+        stage.style.borderRadius=frame.radius+'px';
+        stage.style.width='min(100%, '+(frameWidth*frame.card/100)+'px)';
+        layer.querySelector('[data-pa-dims]').textContent=Math.round(frameWidth*frame.card/100)+' × '+Math.round(frameHeight*frame.card/100)+' px';
         layer.querySelectorAll('[data-photo-device]').forEach(function (tab) {
           var active = tab.getAttribute('data-photo-device') === device;
           tab.classList.toggle('is-active', active);
@@ -1801,7 +1801,7 @@
         var step = event.target.closest('[data-align-step]');
         if (step) { current().scale = safeVariantScale(current().scale + Number(step.getAttribute('data-align-step'))); paint(); return; }
         if (event.target.closest('[data-align-reset]')) {
-          variants[device] = { scale: 100, position: { x: 0, y: 0 } }; paint(); return;
+          variants[device] = { scale: 100, position: { x: 0, y: 0 } }; frameDrafts[index][device]={radius:8,card:100}; paint(); return;
         }
         if (event.target.closest('[data-align-apply]')) {
           if (photos.length !== block._variantPhotos.length || photos.some(function (src, i) { return src !== block._variantPhotos[i]; })) { toast('Gallery changed. Open alignment again.', 'warn'); close(); return; }
@@ -1820,6 +1820,12 @@
       scaleNumber.addEventListener('change', function () { current().scale = safeVariantScale(scaleNumber.value); paint(); });
       xInput.addEventListener('input', function () { current().position.x = safePhotoPosition({ x: xInput.value, y: current().position.y }).x; paint(); });
       yInput.addEventListener('input', function () { current().position.y = safePhotoPosition({ x: current().position.x, y: yInput.value }).y; paint(); });
+      ['x','y','radius','card'].forEach(function(k){
+        var num=layer.querySelector('[data-pa-number="'+k+'"]'), rng=layer.querySelector('[data-align-'+k+']');
+        function change(value){var n=Number(value);if(!Number.isFinite(n))return; n=Math.max(Number(rng.min),Math.min(Number(rng.max),Math.round(n)));if(k==='x'||k==='y')current().position[k]=n;else frameDrafts[index][device][k]=n;paint();}
+        num.addEventListener('change',function(){change(num.value);});
+        if(k==='radius'||k==='card')rng.addEventListener('input',function(){change(rng.value);});
+      });
       var drag = null;
       stage.addEventListener('pointerdown', function (event) {
         if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -1958,8 +1964,8 @@
     function sectionHead(parent,label,hint,action){var h=el('div','ps-section-head'), t=el('div');t.append(el('h2','',label),el('p','ps-hint',hint));h.append(t);if(action)h.append(action);parent.append(h);}
     var newList=button('+ Add New list',function(){if(confirm('Discard this draft and open a new product form?')){modal.remove();var add=document.getElementById('addProductBtn');if(add)add.click();}},'ps-btn ps-primary');
     sectionHead(details,'Product Details*','Basic information shown on your storefront.',product?newList:null);
-    var grid=el('div','ps-fields');detailFields.forEach(function(g){grid.append(g);});
-    detailFields[0].querySelector('label').textContent='Product name * English';detailFields[1].querySelector('label').textContent='Product name · Tamil';details.append(grid);
+    var grid=el('div','ps-fields');detailFields.slice(0,5).forEach(function(g){grid.append(g);});
+    detailFields[0].querySelector('label').textContent='Product name * English';detailFields[1].querySelector('label').textContent='Product name * Tamil';details.append(grid);
     var addSize=q('#pAddSize');addSize.textContent='＋ Add Size';addSize.className='ps-btn ps-primary';addSize.removeAttribute('style');
     sectionHead(variants,'Variants & Pricing','Set the price, MRP and size label for each product variant.',addSize);
     var columns=el('div','ps-variant-columns');['Size* Variants','Price* (₹)','MRP* (₹)','Photos',''].forEach(function(t){columns.append(el('span','',t));});variants.append(columns,sizeContainer,el('p','ps-hint','Select a photo count to open that variant’s gallery directly.'));
@@ -1968,7 +1974,7 @@
     sectionHead(gallery,'Image gallery','Manage separate product photos for each size variant.',addImages);
     var sizeTabs=el('div','ps-size-tabs'), bar=el('div','ps-gallery-bar'), galleryLabel=el('div'), galleryName=el('strong'), galleryCount=el('small','ps-hint');galleryLabel.append(galleryName,galleryCount);
     bar.append(galleryLabel,button('↕ Reorder Images',function(){invoke('.variant-gallery-reorder');}));
-    var tiles=el('div','ps-photos'), adjust=el('div','ps-adjust');gallery.append(sizeTabs,bar,tiles,adjust,legacy);
+    var tiles=el('div','ps-photos'), adjust=el('div','ps-adjust');gallery.append(sizeTabs,bar,tiles,adjust);
     sectionHead(content,'Product content','Manage descriptions and key highlights in both languages.');
     var langs=el('div','ps-lang'), langPanes=[el('div'),el('div')];
     ['English','Tamil'].forEach(function(t,i){langs.append(button(t,function(){lang=i;renderLanguage();}));});content.append(langs);
@@ -1986,7 +1992,7 @@
     ['desktop','mobile'].forEach(function(d){switcher.append(button((d==='desktop'?'▣  ':'▯  ')+d[0].toUpperCase()+d.slice(1),function(){device=d;refresh();}));});preview.append(prevHead,switcher,card,el('p','ps-preview-note','Preview follows the selected photo. Drag the image to adjust its position. Desktop size changes do not affect mobile scale. ⓘ'));
     panel.append(details,variants,gallery,content);layout.append(panel,preview);
     Object.keys(sections).forEach(function(k,i){nav.append(button(['▤  Details','▦  Variants & Pricing','▧  Image Gallery','≡  Content'][i],function(){setTab(k);},'ps-tab'));});
-    body.replaceChildren(nav,layout);q('[data-save]').textContent='Save changes';
+    var extra=el('details','ps-extra');extra.append(el('summary','','Additional existing product settings'),detailFields[5],legacy);body.replaceChildren(nav,layout,extra);q('[data-save]').textContent='Save changes';
     function blocks(){return Array.from(sizeContainer.querySelectorAll('.size-block'));}
     function photos(){return chosen&&chosen._variantPhotos||[];}
     function label(b){return b.querySelector('.pSizeUnit').value.trim()||'New size';}
@@ -1999,9 +2005,9 @@
       bs.forEach(function(b){var row=b.querySelector('.size-row');var count=row.querySelector('.ps-photo-count');if(!count){count=button('',function(){chosen=b;photo=0;setTab('gallery');});count.classList.add('ps-photo-count');row.insertBefore(count,row.querySelector('.size-row-remove'));}var total=String((b._variantPhotos||[]).length);if(count.textContent!==total)count.textContent=total;count.setAttribute('aria-label','Open '+label(b)+' photos');});
       if(tab==='gallery')renderGallery(bs);renderPreview(bs);
     }
-    function renderGallery(bs,keepTiles){sizeTabs.replaceChildren();bs.forEach(function(b){var x=button(label(b),function(){pick(b,0);});x.append(el('small','',((b._variantPhotos||[]).length)+' images'));x.classList.toggle('is-active',b===chosen);sizeTabs.append(x);});
-      galleryName.textContent=chosen?label(chosen):'No variants';galleryCount.textContent=photos().length+' images';if(!keepTiles)tiles.replaceChildren();adjust.replaceChildren();
-      if(!keepTiles)photos().forEach(function(src,i){var tile=el('div','ps-photo'+(i===photo?' is-active':'')), thumb=button('',function(){photo=i;renderGallery(blocks(),true);renderPreview(blocks());},'ps-thumb'), im=el('img');im.src=src;im.alt='Photo '+(i+1);thumb.append(im);thumb.addEventListener('dblclick',function(){photo=i;photoAction('.variant-open-align');});if(i===0)thumb.append(el('span','ps-main-tag','Main'));var foot=el('div','ps-photo-foot');foot.append(el('span','','Image '+String(i+1).padStart(2,'0')),button('×',function(){photo=i;photoAction('.variant-remove-image');refresh();},'ps-btn ps-remove'));tile.append(thumb,foot);tiles.append(tile);});
+    function renderGallery(bs,keepTiles){sizeTabs.replaceChildren();bs.forEach(function(b){var x=button(label(b),function(){pick(b,0);});x.append(el('small','','No. '+((b._variantPhotos||[]).length)+' Image'));x.classList.toggle('is-active',b===chosen);sizeTabs.append(x);});
+      galleryName.textContent=chosen?label(chosen):'No variants';galleryCount.textContent='No. '+photos().length+' Image';if(!keepTiles)tiles.replaceChildren();adjust.replaceChildren();
+      if(!keepTiles)photos().forEach(function(src,i){var tile=el('div','ps-photo'+(i===photo?' is-active':'')), thumb=button('',function(){photo=i;renderGallery(blocks(),true);renderPreview(blocks());},'ps-thumb'), im=el('img');im.src=src;im.alt='Photo '+(i+1);thumb.append(im);thumb.addEventListener('dblclick',function(){photo=i;photoAction('.variant-open-align');});if(i===0)thumb.append(el('span','ps-main-tag','Main'));else {var mark=el('span','ps-main-tag','Make Main');thumb.append(mark);mark.addEventListener('click',function(e){e.stopPropagation();photo=i;photoAction('.variant-make-main');photo=0;refresh();});}var foot=el('div','ps-photo-foot');foot.append(el('span','','Image '+String(i+1).padStart(2,'0')),button('×',function(){photo=i;photoAction('.variant-remove-image');refresh();},'ps-btn ps-remove'));tile.append(thumb,foot);tiles.append(tile);});
       var upload=tiles.querySelector('.ps-upload');if(!upload){upload=button('＋',function(){invoke('.variant-gallery-add');},'ps-upload');upload.append(el('strong','','Add Images'),el('small','','PNG, JPG, WebP · 5 MB'));tiles.append(upload);}Array.from(tiles.querySelectorAll('.ps-photo')).forEach(function(tile,i){tile.classList.toggle('is-active',i===photo);});var actual=chosen&&chosen.querySelector('.variant-gallery-add');addImages.disabled=upload.disabled=!actual||actual.disabled;var status=chosen&&chosen.querySelector('.variant-gallery-status');if(status&&!status.textContent.startsWith('PNG,'))galleryCount.textContent=photos().length+' images · '+status.textContent;
       adjust.hidden=!photos().length;if(adjust.hidden)return;var top=el('div','ps-gallery-bar');top.append(el('strong','','Selected photo · '+String(photo+1).padStart(2,'0')),button('↺ Reset',function(){photoAction('.variant-reset-scale');refresh();}));var rlabel=el('div','ps-gallery-bar'), out=el('strong'), range=el('input');range.type='range';range.min=50;range.max=300;range.step=1;range.value=chosen._variantScales[photo]||100;out.textContent=range.value+'%';rlabel.append(el('span','','Desktop Image Size'),out);range.setAttribute('aria-label','Desktop image size');range.addEventListener('input',function(){var n=nativePhoto(), r=n&&n.querySelector('.variant-image-scale');if(r){r.value=range.value;r.dispatchEvent(new Event('input',{bubbles:true}));}out.textContent=range.value+'%';renderPreview(blocks());});var actions=el('div','ps-adjust-actions');var main=button(photo===0?'✓ Main Image':'Make Main',function(){photoAction('.variant-make-main');photo=0;refresh();});main.disabled=photo===0;actions.append(main,button('⤢ Adjust Position',function(){photoAction('.variant-open-align');}),el('small','ps-hint','Double-click a photo to align'));adjust.append(top,rlabel,range,actions);
     }
@@ -2010,7 +2016,7 @@
       if(src){if(img.getAttribute('src')!==src){empty.textContent='Loading image…';img.hidden=true;empty.hidden=false;img.src=src;}else if(img.complete&&img.naturalWidth){img.hidden=false;empty.hidden=true;}}else{img.removeAttribute('src');img.hidden=true;empty.textContent='No image uploaded';empty.hidden=false;}
       var pos=b&&(device==='mobile'?b._variantMobilePositions:b._variantPositions)||[], scales=b&&(device==='mobile'?b._variantMobileScales:b._variantScales)||[];var a=pos[photo]||{x:0,y:0};img.style.transform='translate('+(a.x||0)+'%, '+(a.y||0)+'%) scale('+((scales[photo]||100)/100)+')';hero.dataset.background=a.background||'default';hero.classList.toggle('ps-draggable',!!photos().length);card.classList.toggle('is-mobile',device==='mobile');Array.from(switcher.children).forEach(function(x,i){x.classList.toggle('is-active',i===(device==='mobile'?1:0));});
       discount.hidden=!(m>p&&p>0);discount.textContent=m>p&&p>0?Math.round((m-p)/m*100)+'% OFF':'';
-      name.replaceChildren(document.createTextNode(q('#pName').value.trim()||'Product name'),el('span','',b?' '+label(b):''));price.replaceChildren();if(m>p)price.append(el('del','','₹ '+m));price.append(el('strong','','₹ '+p));rating.textContent='★★★★★  '+(q('#pRating').value||'4.5')+' · '+(product&&product.reviews||0)+' Reviews';dots.replaceChildren();photos().forEach(function(_,i){var d=button('',function(){pick(chosen,i);},'ps-dot'+(i===photo?' is-active':''));d.setAttribute('aria-label','Preview photo '+(i+1));dots.append(d);});chips.replaceChildren();bs.forEach(function(x){var c=button(label(x),function(){pick(x,0);});c.classList.toggle('is-active',x===b);chips.append(c);});
+      name.replaceChildren(document.createTextNode(q('#pName').value.trim()||'Product name'),el('span','',b?' '+label(b):''));price.replaceChildren();if(m>p)price.append(el('del','','₹ '+m));price.append(el('strong','','₹ '+p));rating.replaceChildren(el('span','ps-stars','★★★★★'),el('span','ps-review-count',(product&&product.reviews||0)+' Reviews'));dots.replaceChildren();photos().forEach(function(_,i){var d=button('',function(){pick(chosen,i);},'ps-dot'+(i===photo?' is-active':''));d.setAttribute('aria-label','Preview photo '+(i+1));dots.append(d);});chips.replaceChildren();bs.forEach(function(x){var c=button(label(x),function(){pick(x,0);});c.classList.toggle('is-active',x===b);chips.append(c);});
       title.textContent=(product?'Edit Product — ':'Add New Product')+(product?(q('#pName').value.trim()||product.name):'');
       var cat=q('#pCat');crumb.textContent='Products / '+(cat.value?cat.options[cat.selectedIndex].text+' / ':'')+(product?'Edit product':'Add product');
     }
