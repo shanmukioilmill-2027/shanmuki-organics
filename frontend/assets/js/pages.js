@@ -775,10 +775,9 @@
     // PDP gallery only. Use the same per-device settings as Admin image alignment.
     let galleryTimer = null, galleryIndex = 0, galleryPaused = false;
     let galleryZoom = 1, galleryOriginX = 50, galleryOriginY = 50;
-    const GALLERY_INTERVAL_MS = 1000;
+    const GALLERY_INTERVAL_MS = 2000;
     const GALLERY_ZOOM_MIN = 1;
-    const GALLERY_ZOOM_MAX = 3;
-    const GALLERY_ZOOM_STEP = 0.25;
+    const GALLERY_ZOOM_MAX = 2;
     const galleryMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     function stopGallery() {
       if (galleryTimer !== null) clearInterval(galleryTimer);
@@ -799,17 +798,15 @@
       syncGalleryControls();
     }
     function syncGalleryControls() {
-      const play = host.querySelector('[data-gallery-play]');
-      if (play) {
-        const running = galleryTimer !== null;
-        play.classList.toggle('is-running', running);
-        play.setAttribute('aria-label', running ? 'Pause automatic slideshow' : 'Play automatic slideshow');
-        play.innerHTML = running ? '<span aria-hidden="true">❚❚</span>' : '<span aria-hidden="true">▶</span>';
+      const zoom = host.querySelector('[data-gallery-zoom]');
+      const stage = host.querySelector('.so-pdp-gallery .gallery__main');
+      const active = galleryZoom > 1;
+      if (stage) stage.classList.toggle('is-user-zoomed', active);
+      if (zoom) {
+        zoom.setAttribute('aria-pressed', String(active));
+        zoom.setAttribute('aria-label', active ? 'Zoom out' : 'Zoom in');
+        zoom.setAttribute('title', active ? 'Zoom out' : 'Zoom in');
       }
-      const zoomOut = host.querySelector('[data-gallery-zoom="out"]');
-      const zoomIn = host.querySelector('[data-gallery-zoom="in"]');
-      if (zoomOut) zoomOut.disabled = galleryZoom <= GALLERY_ZOOM_MIN + 0.001;
-      if (zoomIn) zoomIn.disabled = galleryZoom >= GALLERY_ZOOM_MAX - 0.001;
     }
     function selectGalleryPhoto(index) {
       const thumbs = Array.from(host.querySelectorAll('[data-thumb]'));
@@ -851,10 +848,9 @@
       galleryOriginX = px; galleryOriginY = py;
       applyGalleryViewport();
     }
-    function zoomGallery(direction) {
-      const next = direction === 'in' ? galleryZoom + GALLERY_ZOOM_STEP : galleryZoom - GALLERY_ZOOM_STEP;
-      galleryZoom = Math.min(GALLERY_ZOOM_MAX, Math.max(GALLERY_ZOOM_MIN, Math.round(next * 100) / 100));
-      if (galleryZoom <= 1) { galleryOriginX = 50; galleryOriginY = 50; }
+    function zoomGallery() {
+      galleryZoom = galleryZoom > 1 ? GALLERY_ZOOM_MIN : GALLERY_ZOOM_MAX;
+      galleryOriginX = 50; galleryOriginY = 50;
       applyGalleryViewport();
     }
     window.addEventListener('pagehide', stopGallery);
@@ -871,13 +867,8 @@
       const offPct = mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
       const arrowIconPrev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const arrowIconNext = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      const stageTools = '<div class="so-pdp-gallery__tools">' +
-        '<div class="so-pdp-gallery__zoom">' +
-          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>' +
-          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>' +
-        '</div>' +
-        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__play" data-gallery-play aria-label="Play automatic slideshow"><span aria-hidden="true">▶</span></button>' : '') +
-      '</div>';
+      const zoomIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M10 7.2v5.6" class="so-pdp-gallery__zoom-plus" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.2 10h5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      const stageTools = '<div class="so-pdp-gallery__tools"><button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="toggle" aria-label="Zoom in" aria-pressed="false" title="Zoom in">' + zoomIcon + '</button></div>';
       host.innerHTML =
         '<div class="pdp">' +
         '<div class="so-pdp-gallery"><div class="so-pdp-gallery__stage"><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="' + SITE.productPhotoStyle(p, size, 0) + '"></div>' +
@@ -1039,10 +1030,8 @@
     host.addEventListener('click', function (e) {
       const s = e.target.closest('[data-size]');
       if (s) { size = s.getAttribute('data-size'); draw(); return; }
-      const play = e.target.closest('[data-gallery-play]');
-      if (play) { if (galleryTimer !== null) pauseGallery(); else startGallery(); return; }
       const zoom = e.target.closest('[data-gallery-zoom]');
-      if (zoom) { pauseGallery(); zoomGallery(zoom.getAttribute('data-gallery-zoom')); return; }
+      if (zoom) { pauseGallery(); zoomGallery(); return; }
       const step = e.target.closest('[data-gallery-step]');
       if (step) { pauseGallery(); selectGalleryPhoto(galleryIndex + Number(step.getAttribute('data-gallery-step'))); return; }
       const th = e.target.closest('[data-thumb]');
@@ -1062,6 +1051,7 @@
     let galleryTouch = null;
     host.addEventListener('touchstart', function (e) {
       if (!(e.target.closest('.so-pdp-gallery .gallery__main')) || e.touches.length !== 1) { galleryTouch = null; return; }
+      pauseGallery();
       galleryTouch = {x:e.touches[0].clientX,y:e.touches[0].clientY,moved:false};
       updateGalleryFocusFromPointer(e.touches[0].clientX, e.touches[0].clientY);
     }, {passive:true});

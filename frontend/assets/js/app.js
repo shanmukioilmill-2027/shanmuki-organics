@@ -780,32 +780,42 @@
     img.hidden = true;
   }, true);
 
-  // V123: mobile product photo tap previews the alternate image; double tap opens details.
+  // V135: mobile-only touch preview; a normal single tap always follows the link.
   const mobileCardTap = window.matchMedia('(max-width:700px)');
-  let tappedPhoto = null, tappedAt = 0;
-  document.addEventListener('click', function(e) {
-    if (!mobileCardTap.matches || e.detail === 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    const link = e.target.closest && e.target.closest('.so-market-card__photo-link');
-    if (!link) {
-      if (tappedPhoto) tappedPhoto.classList.remove('so-v123-preview');
-      tappedPhoto = null; tappedAt = 0; return;
+  let previewPhoto = null;
+  function cardPhotoLink(target) {
+    return target && target.closest && target.closest('.so-market-card__photo-link');
+  }
+  function showCardPreview(link, active) {
+    if (previewPhoto && previewPhoto !== link) previewPhoto.classList.remove('so-v123-preview');
+    const alternate = link && link.querySelector('[data-so-card-hover-image]');
+    if (!alternate || alternate.hidden || !active) {
+      if (link) link.classList.remove('so-v123-preview');
+      previewPhoto = null; return;
     }
-    const now = performance.now();
-    if (tappedPhoto === link && now - tappedAt <= 450) {
-      tappedPhoto = null; tappedAt = 0; return; // normal link navigation
-    }
-    e.preventDefault(); e.stopImmediatePropagation();
-    if (tappedPhoto && tappedPhoto !== link) tappedPhoto.classList.remove('so-v123-preview');
-    tappedPhoto = link; tappedAt = now;
-    const alternate = link.querySelector('[data-so-card-hover-image]');
-    if (alternate && !alternate.hidden) {
-      if (alternate.complete && alternate.naturalWidth > 0) alternate.classList.add('is-ready');
-      link.classList.add('so-v123-preview');
-    }
-  }, true);
+    if (alternate.complete && alternate.naturalWidth > 0) alternate.classList.add('is-ready');
+    link.classList.add('so-v123-preview');
+    previewPhoto = link;
+  }
+  document.addEventListener('touchstart', function(e) {
+    if (!mobileCardTap.matches || e.touches.length !== 1) return;
+    const link = cardPhotoLink(e.target);
+    if (link) showCardPreview(link, !link.classList.contains('so-v123-preview'));
+    else if (previewPhoto) showCardPreview(previewPhoto, false);
+    // Deliberately no preventDefault: scrolling remains native, and a tap navigates.
+  }, {passive:true});
+  document.addEventListener('pointerover', function(e) {
+    if (!mobileCardTap.matches || e.pointerType !== 'mouse') return;
+    const link = cardPhotoLink(e.target);
+    if (link && !link.contains(e.relatedTarget)) showCardPreview(link, true);
+  });
+  document.addEventListener('pointerout', function(e) {
+    if (!mobileCardTap.matches || e.pointerType !== 'mouse') return;
+    const link = cardPhotoLink(e.target);
+    if (link && !link.contains(e.relatedTarget)) showCardPreview(link, false);
+  });
   mobileCardTap.addEventListener('change', function() {
-    if (tappedPhoto) tappedPhoto.classList.remove('so-v123-preview');
-    tappedPhoto = null; tappedAt = 0;
+    if (previewPhoto) showCardPreview(previewPhoto, false);
   });
 
   /* ------------------------------------------------------------ carousel --- */
