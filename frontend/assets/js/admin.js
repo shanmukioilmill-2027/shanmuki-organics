@@ -1733,6 +1733,9 @@
         return '<label class="pa-control"><span class="pa-control-head"><span><i aria-hidden="true">'+icon+'</i>'+label+'</span><span class="pa-value"><input type="number" data-pa-number="'+attr+'" min="'+min+'" max="'+max+'" step="1" value="'+val+'" aria-label="'+label+' value"><span>'+unit+'</span></span></span><input data-align-'+attr+' type="range" min="'+min+'" max="'+max+'" step="1" value="'+val+'" aria-label="'+label+'"></label>';
       }
       layer.classList.add('pa-reference');
+      function sizeAlignmentReference(){layer.style.setProperty('--pa-reference-zoom',String(Math.min(1,Math.max(.60,(window.innerHeight-36)/1419),(window.innerWidth-36)/1144)));}
+      sizeAlignmentReference();
+      window.addEventListener('resize',sizeAlignmentReference);
       layer.innerHTML =
         '<div class="product-photo-editor-panel">'+
         '<div class="product-photo-editor-head"><div><h3>'+escHtml(sizeLabel)+' — Product image alignment</h3><p>Choose a photo, fine-tune its appearance and apply the changes to your product.</p></div><button type="button" data-align-cancel aria-label="Close">×</button></div>'+
@@ -1741,10 +1744,10 @@
         '<div class="pa-right"><div class="product-photo-editor-tabs" role="tablist" aria-label="Product image preview device"><button type="button" class="is-active" data-photo-device="desktop" aria-selected="true" role="tab">Desktop Preview</button><button type="button" data-photo-device="mobile" aria-selected="false" role="tab">Mobile Preview</button></div>'+
         '<section class="pa-finetune"><div class="pa-ft-head"><div><h4>Fine-Tune Image</h4><p>Adjust the selected photo and its frame.</p></div><span aria-hidden="true">☷</span></div>'+
         '<div class="pa-group"><h5><b>01</b> IMAGE TRANSFORM</h5>'+fineControl('Image Zoom','⊕','scale',50,300,100,'%')+'<div class="pa-axis">'+fineControl('Left / Right','↔','x',-50,50,0,'%')+fineControl('Up / Down','↕','y',-50,50,0,'%')+'</div></div>'+
-        '<div class="pa-group"><h5><b>02</b> CARD APPEARANCE</h5>'+fineControl('Corner radius','◜','radius',0,48,8,'px')+fineControl('Card size','□','card',50,120,100,'%')+'<div class="pa-dim"><span>Frame dimensions</span><strong data-pa-dims></strong></div><p class="pa-preview-only">Corner radius and card size: preview only.</p></div>'+
+        '<div class="pa-group"><h5><b>02</b> CARD APPEARANCE</h5>'+fineControl('Corner radius','◜','radius',0,48,8,'px')+fineControl('Card size','□','card',50,120,100,'%')+'<div class="pa-dim"><span>Frame dimensions</span><strong data-pa-dims></strong></div></div>'+
         '<div class="pa-group"><h5><b>02</b> Background</h5><div class="v119-bg-options" aria-label="Photo background"><button type="button" data-align-bg="white"><span class="pa-swatch"></span>White</button><button type="button" data-align-bg="transparent"><span class="pa-swatch pa-checker"></span>PNG /<br>Transparent</button><button type="button" data-align-bg="default"><span class="pa-swatch"></span>Default</button></div><div class="pa-info">ⓘ Desktop &amp; mobile settings are saved separately for every photo.</div></div></section></div></div>'+
         '<div class="pa-footer"><p>Apply updates this product form. Save changes to keep the edits.</p><div class="product-photo-editor-actions"><button type="button" data-align-reset>Reset this Device</button><button type="button" data-align-cancel>Cancel</button><button type="button" data-align-apply>Apply Alignment</button></div></div></div>';
-      var frameDrafts = photos.map(function(){return {desktop:{radius:8,card:100},mobile:{radius:8,card:100}};});
+      var frameDrafts = photos.map(function(){return {desktop:{radius:16,card:100},mobile:{radius:16,card:100}};});
       document.body.appendChild(layer);
       var stage = layer.querySelector('[data-align-stage]');
       var preview = layer.querySelector('[data-align-image]');
@@ -1777,7 +1780,8 @@
           layer.querySelector('[data-align-'+k+']').value = value;
         });
         stage.style.borderRadius=frame.radius+'px';
-        stage.style.width='min(100%, '+(frameWidth*frame.card/100)+'px)';
+        stage.style.width='min(100%, '+(frameWidth*frame.card/100*484/460)+'px)';
+        layer.querySelector('[data-pa-number=radius]').title='Preview only — backend not configured';layer.querySelector('[data-pa-number=card]').title='Preview only — backend not configured';
         layer.querySelector('[data-pa-dims]').textContent=Math.round(frameWidth*frame.card/100)+' × '+Math.round(frameHeight*frame.card/100)+' px';
         layer.querySelectorAll('[data-photo-device]').forEach(function (tab) {
           var active = tab.getAttribute('data-photo-device') === device;
@@ -1787,6 +1791,7 @@
       }
       function close() {
         document.removeEventListener('keydown', onKey);
+        window.removeEventListener('resize',sizeAlignmentReference);
         if (layer.parentNode) layer.remove();
       }
       function onKey(event) { if (event.key === 'Escape') close(); }
@@ -1801,7 +1806,7 @@
         var step = event.target.closest('[data-align-step]');
         if (step) { current().scale = safeVariantScale(current().scale + Number(step.getAttribute('data-align-step'))); paint(); return; }
         if (event.target.closest('[data-align-reset]')) {
-          variants[device] = { scale: 100, position: { x: 0, y: 0 } }; frameDrafts[index][device]={radius:8,card:100}; paint(); return;
+          variants[device] = { scale: 100, position: { x: 0, y: 0 } }; frameDrafts[index][device]={radius:16,card:100}; paint(); return;
         }
         if (event.target.closest('[data-align-apply]')) {
           if (photos.length !== block._variantPhotos.length || photos.some(function (src, i) { return src !== block._variantPhotos[i]; })) { toast('Gallery changed. Open alignment again.', 'warn'); close(); return; }
@@ -1954,6 +1959,8 @@
     var descs=[group('#pDesc'),group('#pDescTa')], highlights=[group('#pH1'),group('#pH1Ta')];
     var title=head.querySelector('h3'), close=head.querySelector('[data-close]');
     modal.classList.add('product-studio-overlay');
+    function sizeStudioReference(){modal.style.setProperty('--ps-reference-zoom',String(Math.min(1,Math.max(.60,(window.innerHeight-48)/1480),(window.innerWidth-48)/1200)));}
+    sizeStudioReference();window.addEventListener('resize',sizeStudioReference);
     head.classList.add('ps-head');
     var crumb=el('div','ps-crumb','Products / '+(product?'Edit product':'Add product'));head.prepend(crumb);
     var subtitle=el('p','ps-subtitle','Manage product information, pricing, photos');head.append(subtitle);
@@ -1965,7 +1972,7 @@
     var newList=button('+ Add New list',function(){if(confirm('Discard this draft and open a new product form?')){modal.remove();var add=document.getElementById('addProductBtn');if(add)add.click();}},'ps-btn ps-primary');
     sectionHead(details,'Product Details*','Basic information shown on your storefront.',product?newList:null);
     var grid=el('div','ps-fields');detailFields.slice(0,5).forEach(function(g){grid.append(g);});
-    detailFields[0].querySelector('label').textContent='Product name * English';detailFields[1].querySelector('label').textContent='Product name * Tamil';details.append(grid);
+    detailFields[0].querySelector('label').replaceChildren(document.createTextNode('Product name * '),el('small','ps-field-language','English'));detailFields[1].querySelector('label').replaceChildren(document.createTextNode('Product name * '),el('small','ps-field-language','Tamil'));details.append(grid);
     var addSize=q('#pAddSize');addSize.textContent='＋ Add Size';addSize.className='ps-btn ps-primary';addSize.removeAttribute('style');
     sectionHead(variants,'Variants & Pricing','Set the price, MRP and size label for each product variant.',addSize);
     var columns=el('div','ps-variant-columns');['Size* Variants','Price* (₹)','MRP* (₹)','Photos',''].forEach(function(t){columns.append(el('span','',t));});variants.append(columns,sizeContainer,el('p','ps-hint','Select a photo count to open that variant’s gallery directly.'));
@@ -1980,7 +1987,7 @@
     ['English','Tamil'].forEach(function(t,i){langs.append(button(t,function(){lang=i;renderLanguage();}));});content.append(langs);
     function makeHighlights(i){var p=langPanes[i], h=el('div','ps-gallery-bar');h.append(el('strong','',i?'முக்கிய சிறப்பம்சங்கள்':'Key highlights'));
       var list=el('div','ps-highlight-list');list.dataset.studioHighlights=i?'ta':'en';
-      function add(value){if(list.children.length>=10){toast('Maximum 10 highlights per language','warn');return;}var row=el('div','ps-highlight-row'), input=el('input','form-control');input.maxLength=200;input.value=value||'';input.placeholder=i?'முக்கிய சிறப்பம்சம்':'Key highlight';input.setAttribute('aria-label',(i?'Tamil':'English')+' highlight');if(i)input.lang='ta';row.append(input,button('×',function(){row.remove();},'ps-btn ps-remove'));list.append(row);}
+      function add(value){if(list.children.length>=10){toast('Maximum 10 highlights per language','warn');return;}var row=el('div','ps-highlight-row'), input=el('input','form-control');input.maxLength=200;input.value=value||'';input.placeholder=i?'முக்கிய சிறப்பம்சம்':'Desktop Image Size';input.setAttribute('aria-label',(i?'Tamil':'English')+' highlight');if(i)input.lang='ta';row.append(input,button('×',function(){row.remove();},'ps-btn ps-remove'));list.append(row);}
       h.append(button('＋ Add Highlight',function(){add('');if(list.lastElementChild)list.lastElementChild.querySelector('input').focus();}));
       var old=product&&(i?product.highlights_ta:product.highlights)||[];for(var j=0;j<Math.max(3,Math.min(10,old.length));j++)add(old[j]);
       p.append(descs[i],h,list);descs[i].querySelector('label').textContent=i?'தமிழ் விளக்கம்':'Description';
@@ -1989,7 +1996,8 @@
     function renderLanguage(){Array.from(langs.children).forEach(function(b,i){b.classList.toggle('is-active',i===lang);b.setAttribute('aria-pressed',String(i===lang));langPanes[i].hidden=i!==lang;});}
     var prevHead=el('div','ps-gallery-bar');prevHead.append(el('h2','','Live Preview'),el('small','ps-hint','Store Front'));
     var switcher=el('div','ps-device'), card=el('div','ps-store-card'), hero=el('div','ps-hero'), img=el('img'), discount=el('span','ps-discount'), empty=el('span','ps-empty','No image uploaded'), dots=el('div','ps-dots'), info=el('div','ps-store-info'), name=el('h3'), price=el('div','ps-price'), rating=el('div','ps-rating'), chips=el('div','ps-size-chips');img.alt='Product image preview';img.draggable=false;img.addEventListener('error',function(){img.hidden=true;empty.textContent='Image unavailable';empty.hidden=false;});img.addEventListener('load',function(){img.hidden=false;empty.hidden=true;});hero.append(img,empty,discount);info.append(name,price,rating,chips);card.append(hero,dots,info);
-    ['desktop','mobile'].forEach(function(d){switcher.append(button((d==='desktop'?'▣  ':'▯  ')+d[0].toUpperCase()+d.slice(1),function(){device=d;refresh();}));});preview.append(prevHead,switcher,card,el('p','ps-preview-note','Preview follows the selected photo. Drag the image to adjust its position. Desktop size changes do not affect mobile scale. ⓘ'));
+    ['desktop','mobile'].forEach(function(d){switcher.append(button((d==='desktop'?'▣  ':'▯  ')+d[0].toUpperCase()+d.slice(1),function(){device=d;refresh();}));});preview.append(prevHead,switcher,card,el('p','ps-preview-note','Preview follows the selected photo. Drag the image to adjust its position. Desktop size changes do not affect mobile scale.'));
+    var previewInfo=el('span','ps-info-icon','ⓘ');previewInfo.title='Desktop and mobile alignment settings are independent';preview.querySelector('.ps-preview-note').append(previewInfo);
     panel.append(details,variants,gallery,content);layout.append(panel,preview);
     Object.keys(sections).forEach(function(k,i){nav.append(button(['▤  Details','▦  Variants & Pricing','▧  Image Gallery','≡  Content'][i],function(){setTab(k);},'ps-tab'));});
     var extra=el('details','ps-extra');extra.append(el('summary','','Additional existing product settings'),detailFields[5],legacy);body.replaceChildren(nav,layout,extra);q('[data-save]').textContent='Save changes';
@@ -2025,7 +2033,7 @@
     modal.addEventListener('change',function(e){if(e.target.matches('#pCat'))renderPreview(blocks());});
     var pending=false;modal._studioRefresh=function(){if(pending)return;pending=true;queueMicrotask(function(){pending=false;if(modal.isConnected)refresh();});};
     var observer=new MutationObserver(modal._studioRefresh);observer.observe(sizeContainer,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});observer.observe(legacy,{childList:true,subtree:true});
-    var cleanup=new MutationObserver(function(){if(!modal.isConnected){observer.disconnect();cleanup.disconnect();}});cleanup.observe(document.body,{childList:true});
+    var cleanup=new MutationObserver(function(){if(!modal.isConnected){observer.disconnect();cleanup.disconnect();window.removeEventListener('resize',sizeStudioReference);}});cleanup.observe(document.body,{childList:true});
     modal._studioTab=setTab;renderLanguage();setTab('details');
   }
 
