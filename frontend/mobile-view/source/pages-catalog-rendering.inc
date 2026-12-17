@@ -685,12 +685,42 @@
 
     // PDP gallery only. Use the same per-device settings as Admin image alignment.
     let galleryTimer = null, galleryIndex = 0, galleryPaused = false;
+    let galleryZoom = 1, galleryOriginX = 50, galleryOriginY = 50;
+    const GALLERY_INTERVAL_MS = 1000;
+    const GALLERY_ZOOM_MIN = 1;
+    const GALLERY_ZOOM_MAX = 3;
+    const GALLERY_ZOOM_STEP = 0.25;
     const galleryMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     function stopGallery() {
       if (galleryTimer !== null) clearInterval(galleryTimer);
       galleryTimer = null;
-      const control = host.querySelector('[data-gallery-play]');
-      if (control) { control.textContent = '▶'; control.setAttribute('aria-label', 'Play automatic slideshow'); }
+      syncGalleryControls();
+    }
+    function resetGalleryZoom() {
+      galleryZoom = 1; galleryOriginX = 50; galleryOriginY = 50;
+      applyGalleryViewport();
+    }
+    function applyGalleryViewport() {
+      const stage = host.querySelector('.so-pdp-gallery .gallery__main');
+      if (!stage) return;
+      stage.style.setProperty('--so-gallery-zoom', String(galleryZoom));
+      stage.style.setProperty('--so-gallery-origin-x', galleryOriginX + '%');
+      stage.style.setProperty('--so-gallery-origin-y', galleryOriginY + '%');
+      stage.style.setProperty('--so-gallery-cursor', galleryZoom > 1 ? 'move' : 'default');
+      syncGalleryControls();
+    }
+    function syncGalleryControls() {
+      const play = host.querySelector('[data-gallery-play]');
+      if (play) {
+        const running = galleryTimer !== null;
+        play.classList.toggle('is-running', running);
+        play.setAttribute('aria-label', running ? 'Pause automatic slideshow' : 'Play automatic slideshow');
+        play.innerHTML = running ? '<span aria-hidden="true">❚❚</span>' : '<span aria-hidden="true">▶</span>';
+      }
+      const zoomOut = host.querySelector('[data-gallery-zoom="out"]');
+      const zoomIn = host.querySelector('[data-gallery-zoom="in"]');
+      if (zoomOut) zoomOut.disabled = galleryZoom <= GALLERY_ZOOM_MIN + 0.001;
+      if (zoomIn) zoomIn.disabled = galleryZoom >= GALLERY_ZOOM_MAX - 0.001;
     }
     function selectGalleryPhoto(index) {
       const thumbs = Array.from(host.querySelectorAll('[data-thumb]'));
@@ -705,28 +735,44 @@
         button.classList.toggle('is-on', i === galleryIndex);
         button.setAttribute('aria-pressed', String(i === galleryIndex));
       });
-      // Keep the selected thumbnail visible without scrolling the page vertically.
       const rail = th.parentElement, left = th.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft;
       if (left < rail.scrollLeft) rail.scrollLeft = left;
       else if (left + th.offsetWidth > rail.scrollLeft + rail.clientWidth) rail.scrollLeft = left + th.offsetWidth - rail.clientWidth;
+      resetGalleryZoom();
     }
     function startGallery() {
       stopGallery();
       if (host.querySelectorAll('[data-thumb]').length < 2) return;
       galleryPaused = false;
-      const control = host.querySelector('[data-gallery-play]');
-      if (control) { control.textContent = 'Ⅱ'; control.setAttribute('aria-label', 'Pause automatic slideshow'); }
+      syncGalleryControls();
       galleryTimer = setInterval(function () {
         if (!host.isConnected) { stopGallery(); return; }
         if (!document.hidden) selectGalleryPhoto(galleryIndex + 1);
-      }, 4000);
+      }, GALLERY_INTERVAL_MS);
+      syncGalleryControls();
     }
     function pauseGallery() { galleryPaused = true; stopGallery(); }
+    function updateGalleryFocusFromPointer(clientX, clientY) {
+      const stage = host.querySelector('.so-pdp-gallery .gallery__main');
+      if (!stage || galleryZoom <= 1) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+      const py = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+      galleryOriginX = px; galleryOriginY = py;
+      applyGalleryViewport();
+    }
+    function zoomGallery(direction) {
+      const next = direction === 'in' ? galleryZoom + GALLERY_ZOOM_STEP : galleryZoom - GALLERY_ZOOM_STEP;
+      galleryZoom = Math.min(GALLERY_ZOOM_MAX, Math.max(GALLERY_ZOOM_MIN, Math.round(next * 100) / 100));
+      if (galleryZoom <= 1) { galleryOriginX = 50; galleryOriginY = 50; }
+      applyGalleryViewport();
+    }
     window.addEventListener('pagehide', stopGallery);
     window.addEventListener('pageshow', function (event) { if (event.persisted && !galleryPaused && !galleryMotion.matches) startGallery(); });
     if (galleryMotion.addEventListener) galleryMotion.addEventListener('change', function (event) { if (event.matches) pauseGallery(); });
     const draw = function () {
-      stopGallery(); galleryIndex = 0;
+      stopGallery(); galleryIndex = 0; galleryZoom = 1; galleryOriginX = 50; galleryOriginY = 50;
       const gallerySrcs = galleryForSize(size);
       const hasMappedImages = p.variant_images && Object.keys(p.variant_images).some(function (key) {
         return Array.isArray(p.variant_images[key]) && p.variant_images[key].length;
@@ -734,17 +780,24 @@
       const mainImage = gallerySrcs[0] || (!hasMappedImages && p.img) || 'assets/img/categories/' + p.cat + '.svg';
       const price = priceOf(size), mrp = mrpOf(size);
       const offPct = mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
+      const arrowIconPrev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const arrowIconNext = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const stageTools = '<div class="so-pdp-gallery__tools">' +
+        '<div class="so-pdp-gallery__zoom">' +
+          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>' +
+          '<button type="button" class="so-pdp-gallery__zoom-btn" data-gallery-zoom="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>' +
+        '</div>' +
+        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__play" data-gallery-play aria-label="Play automatic slideshow"><span aria-hidden="true">▶</span></button>' : '') +
+      '</div>';
       host.innerHTML =
         '<div class="pdp">' +
-        /* gallery — only the product's uploaded images become thumbnails */
         '<div class="so-pdp-gallery"><div class="so-pdp-gallery__stage"><div class="gallery__main"><img src="' + esc(mainImage) + '" alt="' + esc(p.name) + '" style="' + SITE.productPhotoStyle(p, size, 0) + '"></div>' +
-        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__arrow so-pdp-gallery__arrow--prev" data-gallery-step="-1" aria-label="Previous product photo">&#8249;</button><button type="button" class="so-pdp-gallery__arrow so-pdp-gallery__arrow--next" data-gallery-step="1" aria-label="Next product photo">&#8250;</button><button type="button" class="so-pdp-gallery__play" data-gallery-play aria-label="Play automatic slideshow">▶</button>' : '') + '</div>' +
+        (gallerySrcs.length > 1 ? '<button type="button" class="so-pdp-gallery__arrow so-pdp-gallery__arrow--prev" data-gallery-step="-1" aria-label="Previous product photo">' + arrowIconPrev + '</button><button type="button" class="so-pdp-gallery__arrow so-pdp-gallery__arrow--next" data-gallery-step="1" aria-label="Next product photo">' + arrowIconNext + '</button>' : '') + stageTools + '</div>' +
         (gallerySrcs.length ? '<div class="gallery__thumbs" aria-label="Product photos">' +
         gallerySrcs.map(function (src, i) {
           return '<button type="button" class="' + (i === 0 ? 'is-on' : '') + '" data-thumb="' + esc(src) + '" data-thumb-index="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="Photo ' + (i + 1) + ' for ' + esc(size) + '"><img src="' + esc(src) + '" alt="' + esc(size + ' image ' + (i + 1)) + '" style="' + SITE.productPhotoBackgroundStyle(p, size, i) + '"></button>';
         }).join('') + '</div>' : '') + '</div>' +
 
-        /* main column */
         '<div><span class="pcard__cat">' + esc(p.catName) + ' · <span class="ta">' + esc(p.catTa) + '</span></span>' +
         '<h1 class="pdp__title">' + esc(p.name) + '</h1>' +
         '<div class="pdp__ta ta">' + esc(p.ta) + '</div>' +
@@ -781,7 +834,6 @@
         (p.use ? '<div class="notice mt-14">' + ic('info') + '<span><b>How to use:</b> ' + esc(p.use) + '</span></div>' : '') +
         '</div>' +
 
-        /* buybox */
         '<aside class="buybox"><h5>Delivery &amp; Assurance</h5>' +
         '<div class="buybox__row">' + ic('truck') + '<span><b>Free delivery above ₹999</b>Erode next day · Tamil Nadu 2–3 days · India 4–7 days</span></div>' +
         '<div class="buybox__row">' + ic('shield') + '<span><b>FSSAI Lic. ' + SITE.shop.fssai + '</b>Made and packed in our own unit</span></div>' +
@@ -793,7 +845,6 @@
         '<a class="btn btn--outline btn--sm btn--block mt-8" href="bulk-enquiry.html">Request a rate card</a></aside>' +
         '</div>' +
 
-        /* tabs */
         '<div class="tabs"><div class="tabs__bar">' +
         '<button data-tab="d" class="is-on">Description</button>' +
         '<button data-tab="s">Specifications</button>' +
@@ -843,7 +894,9 @@
       $$('[data-crumb-current]').forEach(function (el) { el.textContent = p.name; });
       A.Wish.sync();
       updateLocalizedCopy();
+      applyGalleryViewport();
       if (!galleryPaused && !galleryMotion.matches) startGallery();
+      else syncGalleryControls();
     };
     draw();
 
@@ -899,6 +952,8 @@
       if (s) { size = s.getAttribute('data-size'); draw(); return; }
       const play = e.target.closest('[data-gallery-play]');
       if (play) { if (galleryTimer !== null) pauseGallery(); else startGallery(); return; }
+      const zoom = e.target.closest('[data-gallery-zoom]');
+      if (zoom) { pauseGallery(); zoomGallery(zoom.getAttribute('data-gallery-zoom')); return; }
       const step = e.target.closest('[data-gallery-step]');
       if (step) { pauseGallery(); selectGalleryPhoto(galleryIndex + Number(step.getAttribute('data-gallery-step'))); return; }
       const th = e.target.closest('[data-thumb]');
@@ -911,14 +966,27 @@
       if (e.target.closest('[data-buynow]')) { A.Cart.add(p.slug, size, +q.value); location.href = 'checkout.html'; }
     });
 
+    host.addEventListener('mousemove', function (e) {
+      if (!e.target.closest('.so-pdp-gallery .gallery__main')) return;
+      updateGalleryFocusFromPointer(e.clientX, e.clientY);
+    });
     let galleryTouch = null;
     host.addEventListener('touchstart', function (e) {
-      galleryTouch = e.target.closest('.so-pdp-gallery .gallery__main') && e.touches.length === 1 ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : null;
+      if (!(e.target.closest('.so-pdp-gallery .gallery__main')) || e.touches.length !== 1) { galleryTouch = null; return; }
+      galleryTouch = {x:e.touches[0].clientX,y:e.touches[0].clientY,moved:false};
+      updateGalleryFocusFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, {passive:true});
+    host.addEventListener('touchmove', function (e) {
+      if (!galleryTouch || !e.touches.length) return;
+      galleryTouch.moved = true;
+      updateGalleryFocusFromPointer(e.touches[0].clientX, e.touches[0].clientY);
     }, {passive:true});
     host.addEventListener('touchend', function (e) {
       if (!galleryTouch || !e.changedTouches.length) return;
       const dx = e.changedTouches[0].clientX-galleryTouch.x, dy = e.changedTouches[0].clientY-galleryTouch.y;
+      const moved = galleryTouch.moved;
       galleryTouch = null;
+      if (galleryZoom > 1 && moved) { pauseGallery(); return; }
       if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) { pauseGallery(); selectGalleryPhoto(galleryIndex + (dx<0 ? 1 : -1)); }
     }, {passive:true});
     host.addEventListener('touchcancel', function () { galleryTouch = null; }, {passive:true});
